@@ -63,7 +63,7 @@ const FilterControls = styled(Box)({
   position: 'relative',
   paddingLeft: '12px',
   '&::before': {
-    content: "",
+    content: '""',
     position: 'absolute',
     left: 0,
     top: '4px',
@@ -95,7 +95,7 @@ const TableHeader = styled(Box)({
     alignItems: 'center',
     padding: '0 16px',
     '&:not(:last-child)::after': {
-      content: "",
+      content: '""',
       position: 'absolute',
       top: 0,
       bottom: 0,
