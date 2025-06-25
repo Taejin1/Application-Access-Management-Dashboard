@@ -1,0 +1,511 @@
+import type React from 'react'
+
+import { useState } from 'react'
+import {
+  Box,
+  InputAdornment,
+  OutlinedInput,
+  IconButton,
+  Menu,
+  MenuItem,
+  Pagination,
+  Select,
+  FormControl,
+  styled,
+} from '@mui/material'
+import { Search, SlidersHorizontal, ArrowUpDown, MoreHorizontal, UserCheck, Users } from 'lucide-react'
+import { CustomAvatar } from '../../Common/Avatar'
+import CustomTypography from '../../Common/Typography'
+import CustomChip from '../../Common/Chip'
+import CustomButton from '../../Common/Button'
+import { corePalette, chipColours } from '../../../Themes/colours'
+import { NAVBAR_HEIGHT } from '../../../Constants/Common/Dimensions.constants'
+
+const PageContainer = styled(Box)({
+  display: 'flex',
+  flexDirection: 'column',
+  width: '100%',
+  height: `calc(100vh - ${NAVBAR_HEIGHT}px)`,
+  backgroundColor: corePalette.grey10,
+})
+
+const HeaderSection = styled(Box)({
+  display: 'flex',
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'flex-start',
+  padding: '24px 32px',
+  gap: '16px',
+})
+
+const SearchInput = styled(OutlinedInput)({
+  width: '320px',
+  height: '40px',
+  backgroundColor: corePalette.white,
+  '& .MuiOutlinedInput-input': {
+    padding: '4px 12px',
+    fontSize: '14px',
+    '&::placeholder': {
+      color: corePalette.grey100,
+    },
+  },
+  '& .MuiInputAdornment-root': {
+    alignSelf: 'center',
+  },
+})
+
+const FilterControls = styled(Box)({
+  display: 'flex',
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: '12px',
+})
+
+const TableContainer = styled(Box)({
+  flex: 1,
+  margin: '0 32px 30px 32px',
+  backgroundColor: corePalette.white,
+  borderRadius: '8px',
+  border: `1px solid ${corePalette.grey50}`,
+  overflow: 'hidden',
+})
+
+const TableHeader = styled(Box)({
+  display: 'grid',
+  gridTemplateColumns: '380px 140px 360px 380px 380px 120px',
+  padding: '16px 24px',
+  backgroundColor: corePalette.grey10,
+  borderBottom: `1px solid ${corePalette.grey50}`,
+})
+
+const TableRow = styled(Box)<{ isHovered?: boolean }>(({ isHovered }) => ({
+  display: 'grid',
+  gridTemplateColumns: '380px 140px 360px 380px 380px 120px',
+  padding: '16px 24px',
+  borderBottom: `1px solid ${corePalette.grey30}`,
+  backgroundColor: isHovered ? corePalette.grey10 : corePalette.white,
+  cursor: 'pointer',
+  transition: 'background-color 0.2s ease',
+  '&:hover': {
+    backgroundColor: corePalette.grey10,
+  },
+}))
+
+const UserCell = styled(Box)({
+  display: 'flex',
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: '12px',
+})
+
+const UserInfo = styled(Box)({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2px',
+})
+
+const StatusCell = styled(Box)({
+  display: 'flex',
+  alignItems: 'center',
+})
+
+const GroupCell = styled(Box)({
+  display: 'flex',
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: '8px',
+  flexWrap: 'wrap',
+})
+
+const ApplicationsCell = styled(Box)({
+  display: 'flex',
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: '8px',
+  flexWrap: 'wrap',
+})
+
+const StudiesCell = styled(Box)({
+  display: 'flex',
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: '8px',
+  flexWrap: 'wrap',
+})
+
+const ActionsCell = styled(Box)({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+})
+
+const PaginationContainer = styled(Box)({
+  display: 'flex',
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  padding: '16px 32px',
+  backgroundColor: corePalette.white,
+  borderTop: `1px solid ${corePalette.grey50}`,
+})
+
+const RowsPerPageContainer = styled(Box)({
+  display: 'flex',
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: '10px',
+})
+
+// Mock data for the table
+const mockUsers = [
+  {
+    id: '1',
+    name: 'Marie Wong-Erasmus',
+    email: 'mwong-erasmus@ccia.org.au',
+    avatar: 'url;https://example.com/avatar1.jpg',
+    status: 'ACTIVE',
+    groups: ['ADMIN', 'CURATOR', 'MTB CHAIR'],
+    applications: ['ZERO DASH', 'INSIGHTS', 'MTBNOTES'],
+    studies: ['ZERO2', 'PRISM', 'TARGET', 'TELETHONKIDS'],
+  },
+  {
+    id: '2',
+    name: 'Kamile Taouk',
+    email: 'ktaouk@ccia.org.au',
+    avatar: 'colour:#E06AD3;#F9C1F2;#FFFFFF',
+    status: 'INACTIVE',
+    groups: ['CURATOR', 'MOLECULAR ONCOLOGIST'],
+    applications: ['ZERO DASH', 'INSIGHTS', 'MTBNOTES'],
+    studies: ['ZERO2', 'PRISM', 'TARGET', 'TELETHONKIDS'],
+  },
+  {
+    id: '3',
+    name: 'Kamile Taouk',
+    email: 'ktaouk@ccia.org.au',
+    avatar: 'colour:#E06AD3;#F9C1F2;#FFFFFF',
+    status: 'INACTIVE',
+    groups: ['MTB CHAIR', 'CANCER GENETICIST'],
+    applications: ['ZERO DASH', 'INSIGHTS', 'MTBNOTES'],
+    studies: ['ZERO2', 'PRISM', 'TARGET', 'TELETHONKIDS'],
+  },
+  {
+    id: '4',
+    name: 'Kamile Taouk',
+    email: 'ktaouk@ccia.org.au',
+    avatar: 'colour:#E06AD3;#F9C1F2;#FFFFFF',
+    status: 'INACTIVE',
+    groups: ['MTB CHAIR', 'CANCER GENETICIST'],
+    applications: ['ZERO DASH', 'INSIGHTS', 'MTBNOTES'],
+    studies: ['ZERO2', 'PRISM', 'TARGET', 'TELETHONKIDS'],
+  },
+  {
+    id: '5',
+    name: 'Kamile Taouk',
+    email: 'ktaouk@ccia.org.au',
+    avatar: 'colour:#E06AD3;#F9C1F2;#FFFFFF',
+    status: 'INACTIVE',
+    groups: ['MTB CHAIR', 'CANCER GENETICIST'],
+    applications: ['ZERO DASH', 'INSIGHTS', 'MTBNOTES'],
+    studies: ['ZERO2', 'PRISM', 'TARGET', 'TELETHONKIDS'],
+  },
+  {
+    id: '6',
+    name: 'Kamile Taouk',
+    email: 'ktaouk@ccia.org.au',
+    avatar: 'colour:#E06AD3;#F9C1F2;#FFFFFF',
+    status: 'INACTIVE',
+    groups: ['MTB CHAIR', 'CANCER GENETICIST'],
+    applications: ['ZERO DASH', 'INSIGHTS', 'MTBNOTES'],
+    studies: ['ZERO2', 'PRISM', 'TARGET', 'TELETHONKIDS'],
+  },
+]
+
+export default function DashboardPage(): JSX.Element {
+  const [searchValue, setSearchValue] = useState('')
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null)
+  const [currentPage, setCurrentPage] = useState(1)
+  const [rowsPerPage, setRowsPerPage] = useState(20)
+
+  const handleMenuClick = (event: React.MouseEvent<HTMLElement>, userId: string) => {
+    event.stopPropagation()
+    setAnchorEl(event.currentTarget)
+    setSelectedUserId(userId)
+  }
+
+  const handleMenuClose = () => {
+    setAnchorEl(null)
+    setSelectedUserId(null)
+  }
+
+  const getStatusChip = (status: string) => {
+    if (status === 'ACTIVE') {
+      return (
+        <CustomChip
+          label={status}
+          colour={chipColours.chipGreenText}
+          backgroundColour={chipColours.chipGreenBg}
+          fontWeight='bold'
+          size='small'
+        />
+      )
+    }
+    return (
+      <CustomChip
+        label={status}
+        colour={corePalette.red200}
+        backgroundColour={corePalette.red10}
+        fontWeight='bold'
+        size='small'
+      />
+    )
+  }
+
+  const getGroupChip = (group: string) => {
+    const groupColors = {
+      ADMIN: { text: chipColours.chipGreyText, bg: chipColours.chipGreyBg },
+      CURATOR: { text: chipColours.chipGreyText, bg: chipColours.chipGreyBg },
+      'MTB CHAIR': { text: chipColours.chipGreyText, bg: chipColours.chipGreyBg },
+      'MOLECULAR ONCOLOGIST': { text: chipColours.chipGreyText, bg: chipColours.chipGreyBg },
+      'CANCER GENETICIST': { text: chipColours.chipGreyText, bg: chipColours.chipGreyBg },
+    }
+
+    const colors = groupColors[group as keyof typeof groupColors] || {
+      text: chipColours.chipGreyText,
+      bg: chipColours.chipGreyBg,
+    }
+
+    return (
+      <CustomChip
+        key={group}
+        label={group}
+        colour={colors.text}
+        backgroundColour={colors.bg}
+        fontWeight='medium'
+        size='small'
+      />
+    )
+  }
+
+  const getApplicationChip = (app: string) => {
+    return (
+      <CustomChip
+        key={app}
+        label={app}
+        colour={chipColours.chipGreyText}
+        backgroundColour={chipColours.chipGreyBg}
+        fontWeight='medium'
+        size='small'
+      />
+    )
+  }
+
+  return (
+    <PageContainer>
+      <HeaderSection>
+        <SearchInput
+          placeholder='Search Users'
+          value={searchValue}
+          onChange={(e) => setSearchValue(e.target.value)}
+          startAdornment={
+            <InputAdornment position='start'>
+              <Search size={20} color={corePalette.grey100} />
+            </InputAdornment>
+          }
+        />
+
+        <FilterControls>
+          <CustomButton
+            variant='outline'
+            size='small'
+            label='Filter'
+            startIcon={<SlidersHorizontal size={16} />}
+            endIcon={
+              <Box component='span' sx={{ transform: 'rotate(90deg)' }}>
+                ⌄
+              </Box>
+            }
+          />
+          <CustomButton
+            variant='outline'
+            size='small'
+            label='Sort by'
+            startIcon={<ArrowUpDown size={16} />}
+            endIcon={
+              <Box component='span' sx={{ transform: 'rotate(90deg)' }}>
+                ⌄
+              </Box>
+            }
+          />
+        </FilterControls>
+      </HeaderSection>
+
+      <TableContainer>
+        <TableHeader>
+          <CustomTypography variant='label' color={corePalette.grey100}>
+            USER
+          </CustomTypography>
+          <CustomTypography variant='label' color={corePalette.grey100}>
+            STATUS
+          </CustomTypography>
+          <CustomTypography variant='label' color={corePalette.grey100}>
+            GROUP
+          </CustomTypography>
+          <CustomTypography variant='label' color={corePalette.grey100}>
+            APPLICATIONS
+          </CustomTypography>
+          <CustomTypography variant='label' color={corePalette.grey100}>
+            STUDIES
+          </CustomTypography>
+          <Box />
+        </TableHeader>
+
+        {mockUsers.map((user, index) => (
+          <TableRow key={user.id}>
+            <UserCell>
+              <CustomAvatar
+                user={{
+                  id: user.id,
+                  azureId: user.id,
+                  givenName: user.name.split(' ')[0],
+                  familyName: user.name.split(' ')[1] || '',
+                  email: user.email,
+                  avatar: user.avatar,
+                }}
+                size='medium'
+              />
+              <UserInfo>
+                <CustomTypography variant='bodyRegular' fontWeight='medium'>
+                  {user.name}
+                </CustomTypography>
+                <CustomTypography variant='bodySmall' color={corePalette.grey100}>
+                  {user.email}
+                </CustomTypography>
+              </UserInfo>
+            </UserCell>
+
+            <StatusCell>{getStatusChip(user.status)}</StatusCell>
+
+            <GroupCell>
+              {user.groups.slice(0, 2).map((group) => getGroupChip(group))}
+              {user.groups.length > 2 && (
+                <CustomChip
+                  label={`+${user.groups.length - 2}`}
+                  colour={corePalette.grey100}
+                  backgroundColour={corePalette.grey30}
+                  fontWeight='medium'
+                  size='small'
+                />
+              )}
+            </GroupCell>
+
+            <ApplicationsCell>
+              {user.applications.slice(0, 3).map((app) => getApplicationChip(app))}
+              {user.applications.length > 3 && (
+                <CustomChip
+                  label={`+${user.applications.length - 3}`}
+                  colour={corePalette.grey100}
+                  backgroundColour={corePalette.grey30}
+                  fontWeight='medium'
+                  size='small'
+                />
+              )}
+            </ApplicationsCell>
+
+            <StudiesCell>
+              {user.studies.slice(0, 4).map((study) => (
+                <CustomChip
+                  key={study}
+                  label={study}
+                  colour={chipColours.chipGreyText}
+                  backgroundColour={chipColours.chipGreyBg}
+                  fontWeight='medium'
+                  size='small'
+                />
+              ))}
+              {user.studies.length > 4 && (
+                <CustomChip
+                  label={`+${user.studies.length - 4}`}
+                  colour={corePalette.grey100}
+                  backgroundColour={corePalette.grey30}
+                  fontWeight='medium'
+                  size='small'
+                />
+              )}
+            </StudiesCell>
+
+            <ActionsCell>
+              <IconButton size='small' onClick={(e) => handleMenuClick(e, user.id)}>
+                <MoreHorizontal size={16} />
+              </IconButton>
+            </ActionsCell>
+          </TableRow>
+        ))}
+      </TableContainer>
+
+      <PaginationContainer>
+        <RowsPerPageContainer>
+          <CustomTypography variant='bodySmall' color={corePalette.grey100}>
+            Rows per page
+          </CustomTypography>
+          <FormControl size='small'>
+            <Select
+              value={rowsPerPage}
+              onChange={(e) => setRowsPerPage(Number(e.target.value))}
+              sx={{
+                minWidth: '60px',
+                height: '32px',
+                '& .MuiSelect-select': {
+                  padding: '0px 8px',
+                  fontSize: '14px',
+                  marginTop: '-2px',
+                },
+              }}
+            >
+              <MenuItem value={10}>10</MenuItem>
+              <MenuItem value={20}>20</MenuItem>
+              <MenuItem value={50}>50</MenuItem>
+            </Select>
+          </FormControl>
+        </RowsPerPageContainer>
+
+        <Pagination
+          count={10}
+          page={currentPage}
+          onChange={(_, page) => setCurrentPage(page)}
+          shape='rounded'
+          sx={{
+            '& .MuiPaginationItem-root': {
+              fontSize: '14px',
+              minWidth: '32px',
+              height: '32px',
+            },
+          }}
+        />
+      </PaginationContainer>
+
+      <Menu
+        anchorEl={anchorEl}
+        open={Boolean(anchorEl)}
+        onClose={handleMenuClose}
+        anchorOrigin={{
+          vertical: 'bottom',
+          horizontal: 'right',
+        }}
+        transformOrigin={{
+          vertical: 'top',
+          horizontal: 'right',
+        }}
+      >
+        <MenuItem onClick={handleMenuClose}>
+          <UserCheck size={16} style={{ marginRight: '8px' }} />
+          <CustomTypography variant='bodySmall'>Activate user</CustomTypography>
+        </MenuItem>
+        <MenuItem onClick={handleMenuClose}>
+          <Users size={16} style={{ marginRight: '8px' }} />
+          <CustomTypography variant='bodySmall'>Edit user groups</CustomTypography>
+        </MenuItem>
+      </Menu>
+    </PageContainer>
+  )
+}
