@@ -10,6 +10,7 @@ import CustomButton from '../Common/Button'
 import { CustomTabs } from '../Common/Tabs'
 import { NAVBAR_HEIGHT } from '../../Constants/Common/Dimensions.constants'
 import { corePalette } from '../../Themes/colours'
+import logoSrc from '../Icons/Logo.svg'
 
 const NavBarWrapper = styled(AppBar)(({ theme }) => ({
   position: 'sticky',
@@ -22,18 +23,6 @@ const NavBarWrapper = styled(AppBar)(({ theme }) => ({
   boxShadow: 'none',
   backgroundColor: theme.colours.core.offBlack200,
 }))
-
-const Logo = styled(Box)({
-  width: '40px',
-  height: '40px',
-  borderRadius: '50%',
-  backgroundColor: corePalette.yellow100,
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  marginLeft: '32px',
-  marginRight: '24px',
-})
 
 export default function NavBar(): JSX.Element {
   const location = useLocation()
@@ -69,18 +58,12 @@ export default function NavBar(): JSX.Element {
 
   return (
     <NavBarWrapper>
-      <Logo>
-        <Box
-          component='span'
-          sx={{
-            fontSize: '20px',
-            fontWeight: 'bold',
-            color: corePalette.offBlack100,
-          }}
-        >
-          O.
-        </Box>
-      </Logo>
+      <Box
+        component='img'
+        src={logoSrc}
+        alt='App logo'
+        sx={{marginLeft: '32px'}}
+      />
 
       {location.pathname.includes('dashboard') && (
         <CustomTabs

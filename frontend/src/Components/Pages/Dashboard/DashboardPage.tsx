@@ -20,6 +20,8 @@ import CustomChip from '../../Common/Chip'
 import CustomButton from '../../Common/Button'
 import { corePalette, chipColours } from '../../../Themes/colours'
 import { NAVBAR_HEIGHT } from '../../../Constants/Common/Dimensions.constants'
+import logoMiniSrc from '../../Icons/logo_mini.svg'
+import geneSrc from '../../Icons/Gene.svg'
 
 const PageContainer = styled(Box)({
   display: 'flex',
@@ -31,11 +33,11 @@ const PageContainer = styled(Box)({
 
 const HeaderSection = styled(Box)({
   display: 'flex',
-  flexDirection: 'row',
+  width: '1440px',
+  padding: '8px 32px',
   alignItems: 'center',
-  justifyContent: 'flex-start',
-  padding: '24px 32px',
-  gap: '16px',
+  borderRadius: '0 0 16px 16px',
+  backgroundColor: corePalette.white,
 })
 
 const SearchInput = styled(OutlinedInput)({
@@ -49,9 +51,8 @@ const SearchInput = styled(OutlinedInput)({
       color: corePalette.grey100,
     },
   },
-  '& .MuiInputAdornment-root': {
-    alignSelf: 'center',
-  },
+  '& .MuiInputAdornment-root': { alignSelf: 'center' },
+  '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
 })
 
 const FilterControls = styled(Box)({
@@ -59,6 +60,17 @@ const FilterControls = styled(Box)({
   flexDirection: 'row',
   alignItems: 'center',
   gap: '12px',
+  position: 'relative',
+  paddingLeft: '12px',
+  '&::before': {
+    content: '""',
+    position: 'absolute',
+    left: 0,
+    top: '4px',
+    bottom: '4px',
+    width: '1px',
+    backgroundColor: corePalette.grey50,
+  },
 })
 
 const TableContainer = styled(Box)({
@@ -73,10 +85,26 @@ const TableContainer = styled(Box)({
 const TableHeader = styled(Box)({
   display: 'grid',
   gridTemplateColumns: '380px 140px 360px 380px 380px 120px',
-  padding: '16px 24px',
-  backgroundColor: corePalette.grey10,
+  backgroundColor: corePalette.white,
   borderBottom: `1px solid ${corePalette.grey50}`,
-})
+  padding: '0 24px',
+  height: 38, // used photopea from figma to get height
+  '& > *': {
+    position: 'relative',
+    display: 'flex',
+    alignItems: 'center',
+    padding: '0 16px',
+    '&:not(:last-child)::after': {
+      content: '""',
+      position: 'absolute',
+      top: 0,
+      bottom: 0,
+      right: 0,
+      width: 1,
+      backgroundColor: corePalette.grey50,
+    },
+  },
+});
 
 const TableRow = styled(Box)<{ isHovered?: boolean }>(({ isHovered }) => ({
   display: 'grid',
@@ -141,9 +169,9 @@ const ActionsCell = styled(Box)({
 
 const PaginationContainer = styled(Box)({
   display: 'flex',
-  flexDirection: 'row',
   alignItems: 'center',
-  justifyContent: 'space-between',
+  justifyContent: 'flex-end',
+  gap: '21px',
   padding: '16px 32px',
   backgroundColor: corePalette.white,
   borderTop: `1px solid ${corePalette.grey50}`,
@@ -151,7 +179,6 @@ const PaginationContainer = styled(Box)({
 
 const RowsPerPageContainer = styled(Box)({
   display: 'flex',
-  flexDirection: 'row',
   alignItems: 'center',
   gap: '10px',
 })
@@ -238,6 +265,37 @@ export default function DashboardPage(): JSX.Element {
     setSelectedUserId(null)
   }
 
+  const applicationIcons: Record<string, { src: string; sx: object }> = {
+    'ZERO DASH': {
+      src: logoMiniSrc,
+      sx: {
+        width: 20,
+        height: 20,
+        aspectRatio: '1 / 1',
+        borderRadius: '4.8px',
+        border: '0.6px solid #FAFBFC',
+        background: '#000000',
+      },
+    },
+    INSIGHTS: {
+      src: geneSrc,
+      sx: {
+        width: 20,
+        height: 20,
+      },
+    },
+    MTBNOTES: {
+      src: logoMiniSrc,
+      sx: {
+        width: 20,
+        height: 20,
+        borderRadius: '4.8px',
+        border: '0.6px solid #FAFBFC',
+        background: '#FFF',
+      },
+    },
+  }
+
   const getStatusChip = (status: string) => {
     if (status === 'ACTIVE') {
       return (
@@ -288,14 +346,27 @@ export default function DashboardPage(): JSX.Element {
   }
 
   const getApplicationChip = (app: string) => {
+    const icon = applicationIcons[app]
     return (
       <CustomChip
         key={app}
-        label={app}
         colour={chipColours.chipGreyText}
         backgroundColour={chipColours.chipGreyBg}
         fontWeight='medium'
         size='small'
+        label={
+          <Box display='flex' alignItems='center' gap='4px'>
+            {icon && (
+              <Box
+                component='img'
+                src={icon.src}
+                alt=''
+                sx={icon.sx}
+              />
+            )}
+            {app}
+          </Box>
+        }
       />
     )
   }
@@ -309,7 +380,7 @@ export default function DashboardPage(): JSX.Element {
           onChange={(e) => setSearchValue(e.target.value)}
           startAdornment={
             <InputAdornment position='start'>
-              <Search size={20} color={corePalette.grey100} />
+              <Search size={20} color='#000000' />
             </InputAdornment>
           }
         />
@@ -319,9 +390,10 @@ export default function DashboardPage(): JSX.Element {
             variant='outline'
             size='small'
             label='Filter'
-            startIcon={<SlidersHorizontal size={16} />}
+            sx={{ border: 'none', color: '#000000' }} 
+            startIcon={<SlidersHorizontal size={16} color='#000000' />}
             endIcon={
-              <Box component='span' sx={{ transform: 'rotate(90deg)' }}>
+              <Box component='span' sx={{ transform: 'rotate(90deg)', color: '#000000' }}>
                 ⌄
               </Box>
             }
@@ -330,9 +402,10 @@ export default function DashboardPage(): JSX.Element {
             variant='outline'
             size='small'
             label='Sort by'
-            startIcon={<ArrowUpDown size={16} />}
+            sx={{ border: 'none', color: '#000000' }}
+            startIcon={<ArrowUpDown size={16} color='#000000' />}
             endIcon={
-              <Box component='span' sx={{ transform: 'rotate(90deg)' }}>
+              <Box component='span' sx={{ transform: 'rotate(90deg)', color: '#000000' }}>
                 ⌄
               </Box>
             }
