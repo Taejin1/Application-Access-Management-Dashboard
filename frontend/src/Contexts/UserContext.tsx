@@ -57,7 +57,9 @@ export function UserProvider({ children }: IProps): JSX.Element {
 
     async function getAllUsers(): Promise<void> {
       const usersResp = await baseSDK.auth.users.getAllUsers();
-      setUsers(usersResp.sort((a, b) => a.givenName.localeCompare(b.givenName)));
+      const filteredUsers = usersResp.filter(u => u.givenName);
+      setUsers(filteredUsers.sort((a, b) => a.givenName.localeCompare(b.givenName)));
+      // setUsers(usersResp.sort((a, b) => a.givenName.localeCompare(b.givenName)));
     }
 
     async function getAllGroups(): Promise<void> {
@@ -70,9 +72,9 @@ export function UserProvider({ children }: IProps): JSX.Element {
       setRoles(rolesResp);
 
       // Fetch scopes for pseudo roles
-      const pseudoRoleId = rolesResp.find((r) => r.name === 'Application Pseudo Role');
-      const scopes = await baseSDK.auth.scopes.getScopesByRoleId(pseudoRoleId?.id || '');
-      setPseudoRoleScopes(scopes);
+      // const pseudoRoleId = rolesResp.find((r) => r.name === 'Application Pseudo Role'); // currently returns null from sql dump file
+      // const scopes = await baseSDK.auth.scopes.getScopesByRoleId(pseudoRoleId?.id || '');
+      // setPseudoRoleScopes(scopes);
     }
 
     setLoading(true);

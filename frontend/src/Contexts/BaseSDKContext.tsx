@@ -62,12 +62,11 @@ export function BaseSDKProvider({ children }: IProps): JSX.Element {
   useEffect(() => {
     function initBaseSDK(): IBaseSDK {
       const instance = axios.create({
-        baseURL: import.meta.env.VITE_API_URL,
+        baseURL: import.meta.env.VITE_BASE_URL,
       });
       const authInstance = axios.create({
         baseURL: import.meta.env.VITE_AUTH_URL,
       });
-
       instance.interceptors.request.use(createInterceptors);
       authInstance.interceptors.request.use(createInterceptors);
 

@@ -6,6 +6,12 @@ import { ConfigModule } from '@nestjs/config';
 import configuration from 'src/Config/configuration';
 import { AuthModule } from './Auth/Auth.module';
 import { ExampleModule } from './example.module';
+import { GroupsModule } from './Groups/Groups.module';
+import { RolesModule } from './Roles/Roles.module';
+import { ScopesModule } from './Scopes/Scopes.module';
+import { SitesModule } from './Sites/Sites.module';
+import { StudiesModule } from './Studies/Studies.module';
+import { UsersModule } from './Users/Users.module';
 
 @Module({
   imports: [
@@ -28,6 +34,12 @@ import { ExampleModule } from './example.module';
       ],
     }),
     AuthModule,
+    GroupsModule,
+    RolesModule,
+    ScopesModule,
+    SitesModule,
+    StudiesModule,
+    UsersModule,
     ExampleModule,
   ],
   controllers: [],

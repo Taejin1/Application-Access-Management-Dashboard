@@ -2,12 +2,20 @@ import { HttpService } from '@nestjs/axios';
 import { Injectable } from '@nestjs/common';
 import { IUserWithMetadata } from 'src/Models/User/User.model';
 import { normalizeString } from 'src/Utils/string.util';
+import { UsersClient } from 'src/Clients/Users/Users.client';
 
 @Injectable()
-export class UserService {
+export class UsersService {
+  // Commenting out boiler plate code that uses only HttpService
+  // constructor(
+  //   private readonly httpService: HttpService,
+  // ) {}
+
   constructor(
+    private readonly usersClient: UsersClient,
     private readonly httpService: HttpService,
   ) {}
+
 
   public async getCurrentUser(token: string): Promise<IUserWithMetadata | null> {
     const baseurl = `${normalizeString(process.env.AUTH_BASE_API)}/users/me`;
@@ -19,5 +27,18 @@ export class UserService {
     });
 
     return resp.data || null;
+  }
+
+  async getAllUsers(query?: any): Promise<any[]> {
+    return this.usersClient.getAllUsers(query);
+  }
+  // async getCurrentUser(): Promise<any> {
+  //   return this.usersClient.getCurrentUser();
+  // }
+  async getUserById(userId: string): Promise<any> {
+    return this.usersClient.getUserById(userId);
+  }
+  async getUserByAzureId(azureId: string): Promise<any> {
+    return this.usersClient.getUserByAzureId(azureId);
   }
 }
