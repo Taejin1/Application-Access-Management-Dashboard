@@ -1,14 +1,10 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import { ExampleService } from 'src/Services/example.service';
 
-@Controller('/')
+@Controller('/auth')
 export class ExampleController {
   constructor(
     private readonly exampleService: ExampleService,
   ) {}
 
-  @Get('')
-  async get(): Promise<void> {
-    return this.exampleService.get();
-  }
 }

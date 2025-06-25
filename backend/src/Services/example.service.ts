@@ -6,9 +6,4 @@ export class ExampleService {
   constructor(
     private readonly exampleClient: ExampleClient,
   ) {}
-
-  async get(): Promise<void> {
-    return this.exampleClient.get();
-  }
-
 }
