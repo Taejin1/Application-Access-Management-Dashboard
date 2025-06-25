@@ -1,0 +1,6 @@
+{
+  "devDependencies": {
+    "eslint-import-resolver-typescript": "^4.4.3",
+    "eslint-plugin-import": "^2.31.0"
+  }
+}
