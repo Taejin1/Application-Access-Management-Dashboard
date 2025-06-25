@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { IUserWithMetadata } from 'src/Models/User/User.model';
-import { UserService } from '../User/User.service';
+import { UsersService } from '../Users/Users.service';
 
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly userService: UserService,
+    private readonly userService: UsersService,
   ) {}
 
   async findUser(token: string): Promise<IUserWithMetadata | null> {
