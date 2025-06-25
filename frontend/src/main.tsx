@@ -1,24 +1,25 @@
-import { PublicClientApplication } from '@azure/msal-browser';
-import { MsalConsumer, MsalProvider } from '@azure/msal-react';
-import { CssBaseline, ThemeProvider } from '@mui/material';
-import { SnackbarProvider } from 'notistack';
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import { RouterProvider, createBrowserRouter } from 'react-router-dom';
-import 'simplebar-react/dist/simplebar.min.css';
-import App from './App';
-import { msalConfig } from './Auth/Config/authConfig';
-import SnackbarItem from './Components/Common/SnackbarItem';
-import SnackBarError from './Components/Icons/SnackBarError';
-import SnackBarSuccess from './Components/Icons/SnackBarSuccess';
-import SnackBarWarning from './Components/Icons/SnackBarWarning';
-import LoadingPage from './Components/Pages/Loading/LoadingPage';
-import LoginPage from './Components/Pages/Login/LoginPage';
-import { BaseSDKProvider } from './Contexts/BaseSDKContext';
-import { UserProvider } from './Contexts/UserContext';
-import { zccTheme } from './Themes/zccTheme';
+import { PublicClientApplication } from '@azure/msal-browser'
+import { MsalConsumer, MsalProvider } from '@azure/msal-react'
+import { CssBaseline, ThemeProvider } from '@mui/material'
+import { SnackbarProvider } from 'notistack'
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import { RouterProvider, createBrowserRouter } from 'react-router-dom'
+import 'simplebar-react/dist/simplebar.min.css'
+import { msalConfig } from './Auth/Config/authConfig'
+import SnackbarItem from './Components/Common/SnackbarItem'
+import SnackBarError from './Components/Icons/SnackBarError'
+import SnackBarSuccess from './Components/Icons/SnackBarSuccess'
+import SnackBarWarning from './Components/Icons/SnackBarWarning'
+import LoadingPage from './Components/Pages/Loading/LoadingPage'
+import LoginPage from './Components/Pages/Login/LoginPage'
+import { BaseSDKProvider } from './Contexts/BaseSDKContext'
+import { UserProvider } from './Contexts/UserContext'
+import { zccTheme } from './Themes/zccTheme'
+import DashboardPage from './Components/Pages/Dashboard/DashboardPage'
+import NavBar from './Components/NavBar/NavBar'
 
-const msalInstance = new PublicClientApplication(msalConfig);
+const msalInstance = new PublicClientApplication(msalConfig)
 
 const router = createBrowserRouter([
   {
@@ -28,10 +29,13 @@ const router = createBrowserRouter([
   {
     path: '/dashboard',
     element: (
-      <App />
+      <>
+        <NavBar />
+        <DashboardPage />
+      </>
     ),
   },
-]);
+])
 
 ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
   <React.StrictMode>
@@ -39,7 +43,7 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
     <ThemeProvider theme={zccTheme}>
       <MsalProvider instance={msalInstance}>
         <MsalConsumer>
-          {(val): JSX.Element => (
+          {(val): JSX.Element =>
             val.inProgress === 'startup' ? (
               <LoadingPage />
             ) : (
@@ -64,9 +68,9 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
                 </UserProvider>
               </BaseSDKProvider>
             )
-          )}
+          }
         </MsalConsumer>
       </MsalProvider>
     </ThemeProvider>
   </React.StrictMode>,
-);
+)
