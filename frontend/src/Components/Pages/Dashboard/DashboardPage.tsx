@@ -12,8 +12,13 @@ import {
   Select,
   FormControl,
   styled,
+  Checkbox,
+  Radio,
+  RadioGroup,
+  FormControlLabel,
+  Chip
 } from '@mui/material'
-import { Search, SlidersHorizontal, ArrowUpDown, MoreHorizontal, UserCheck, Users } from 'lucide-react'
+import { Search, SlidersHorizontal, ArrowUpDown, MoreHorizontal, UserCheck, Users, X, ChevronDown} from 'lucide-react'
 import { CustomAvatar } from '../../Common/Avatar'
 import CustomTypography from '../../Common/Typography'
 import CustomChip from '../../Common/Chip'
@@ -38,6 +43,14 @@ const HeaderSection = styled(Box)({
   alignItems: 'center',
   borderRadius: '0 0 16px 16px',
   backgroundColor: corePalette.white,
+})
+
+const MenuFooter = styled(Box)({
+  display: "flex",
+  justifyContent: "flex-end",
+  gap: "12px",
+  padding: "16px",
+  borderTop: "1px solid #ECF0F3",
 })
 
 const SearchInput = styled(OutlinedInput)({
@@ -251,8 +264,12 @@ export default function DashboardPage(): JSX.Element {
   const [searchValue, setSearchValue] = useState('')
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null)
+  const [filterAnchorEl, setFilterAnchorEl] = useState<null | HTMLElement>(null)
+  const [sortAnchorEl, setSortAnchorEl] = useState<null | HTMLElement>(null)
   const [currentPage, setCurrentPage] = useState(1)
   const [rowsPerPage, setRowsPerPage] = useState(20)
+  const [selectedFilters, setSelectedFilters] = useState<string[]>([])
+  const [selectedSort, setSelectedSort] = useState<string>("name")
 
   const handleMenuClick = (event: React.MouseEvent<HTMLElement>, userId: string) => {
     event.stopPropagation()
@@ -295,6 +312,20 @@ export default function DashboardPage(): JSX.Element {
       },
     },
   }
+  const openFilterMenu = (e: React.MouseEvent<HTMLElement>) =>
+    setFilterAnchorEl(e.currentTarget)
+  const closeFilterMenu = () => setFilterAnchorEl(null)
+
+  const openSortMenu = (e: React.MouseEvent<HTMLElement>) =>
+    setSortAnchorEl(e.currentTarget)
+  const closeSortMenu = () => setSortAnchorEl(null)
+
+  const toggleFilter = (option: string) =>
+    setSelectedFilters((prev) =>
+      prev.includes(option)
+        ? prev.filter((o) => o !== option)
+        : [...prev, option]
+    )
 
   const getStatusChip = (status: string) => {
     if (status === 'ACTIVE') {
@@ -391,10 +422,11 @@ export default function DashboardPage(): JSX.Element {
             size='small'
             label='Filter'
             sx={{ border: 'none', color: '#000000' }} 
+            onClick={openFilterMenu} 
             startIcon={<SlidersHorizontal size={16} color='#000000' />}
             endIcon={
-              <Box component='span' sx={{ transform: 'rotate(90deg)', color: '#000000' }}>
-                ⌄
+              <Box component='span' sx={{ color: '#000000' }}>
+                <ChevronDown size={16} color='#000000' />
               </Box>
             }
           />
@@ -403,10 +435,11 @@ export default function DashboardPage(): JSX.Element {
             size='small'
             label='Sort by'
             sx={{ border: 'none', color: '#000000' }}
+            onClick={openSortMenu}
             startIcon={<ArrowUpDown size={16} color='#000000' />}
             endIcon={
-              <Box component='span' sx={{ transform: 'rotate(90deg)', color: '#000000' }}>
-                ⌄
+              <Box component='span' sx={{ color: '#000000' }}>
+                <ChevronDown size={16} color='#000000' />
               </Box>
             }
           />
@@ -578,6 +611,136 @@ export default function DashboardPage(): JSX.Element {
           <Users size={16} style={{ marginRight: '8px' }} />
           <CustomTypography variant='bodySmall'>Edit user groups</CustomTypography>
         </MenuItem>
+      </Menu>
+      {/* Filter dropdown menu */} 
+      <Menu
+        anchorEl={filterAnchorEl}
+        open={Boolean(filterAnchorEl)}
+        onClose={closeFilterMenu}
+        anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+        transformOrigin={{ vertical: "top", horizontal: "left" }}
+      >
+        <Box
+          display="flex"
+          flexDirection="column"
+          padding="8px"
+          gap="10px"
+          sx={{ minHeight: 56, minWidth: 369 }}
+        >
+          <Box display="flex" flexWrap="wrap" gap="8px">
+            {selectedFilters.map((f) => (
+              <Chip
+                key={f}
+                label={f}
+                onDelete={() => toggleFilter(f)}
+                deleteIcon={<X size={14} />}
+                sx={{
+                  height: 24,
+                  "& .MuiChip-deleteIcon": { marginLeft: "4px" },
+                }}
+              />
+            ))}
+          </Box>
+        </Box>
+
+        <Box display="flex" flexDirection="column" gap="40px" padding="16px 20px">
+          {["Active", "Inactive", "Admin"].map((option) => (
+            <Box key={option} display="flex" alignItems="center" gap="8px">
+              <Checkbox
+                checked={selectedFilters.includes(option)}
+                onChange={() => toggleFilter(option)}
+                sx={{
+                  p: 0,
+                  "&.Mui-checked": {color: "#19A55F"},
+                }}
+              />
+              <CustomTypography variant="bodyRegular">{option}</CustomTypography>
+            </Box>
+          ))}
+        </Box>
+
+        <MenuFooter>
+          <CustomButton
+            variant="outline"
+            size="small"
+            label="Cancel"
+            sx={{ backgroundColor: "#ECF0F3", border: "none", color: "#000000" }}
+            onClick={closeFilterMenu}
+          />
+          <CustomButton
+            variant="bold"
+            size="small"
+            label="Save"
+            sx={{ backgroundColor: corePalette.yellow150 }}
+            onClick={closeFilterMenu}
+          />
+        </MenuFooter>
+      </Menu>
+      {/*Sort by menu*/}
+      <Menu
+        anchorEl={sortAnchorEl}
+        open={Boolean(sortAnchorEl)}
+        onClose={closeSortMenu}
+        anchorOrigin={{vertical: "bottom", horizontal: "left"}}
+        transformOrigin={{vertical: "top", horizontal: "left"}}
+      >
+        <Box
+          display="flex"
+          flexDirection="column"
+          padding="8px"
+          gap="10px"
+          sx={{minHeight: 56, minWidth: 369}}
+        >
+          <CustomTypography variant="bodyRegular" fontWeight="bold">
+            Sort users by
+          </CustomTypography>
+        </Box>
+
+        <Box padding="16px 20px">
+          <RadioGroup
+            value={selectedSort}
+            onChange={(e) => setSelectedSort(e.target.value)}
+          >
+            {[
+              ["name",  "Name"],
+              ["status","Status"],
+              ["date",  "Date added"],
+            ].map(([value, label]) => (
+              <FormControlLabel
+                key={value}
+                value={value}
+                label={label}
+                sx={{ gap: 0 }}
+                control={
+                  <Radio
+                    sx={{
+                      p: 0,
+                      mr: "4px",
+                      "&.Mui-checked": { color: "#19A55F" },
+                    }}
+                  />
+                }
+              />
+            ))}
+          </RadioGroup>
+        </Box>
+
+        <MenuFooter>
+          <CustomButton
+            variant="outline"
+            size="small"
+            label="Cancel"
+            sx={{ backgroundColor: "#ECF0F3", border: "none", color: "#000000" }}
+            onClick={closeSortMenu}
+          />
+          <CustomButton
+            variant="bold"
+            size="small"
+            label="Save"
+            sx={{ backgroundColor: corePalette.yellow150 }}
+            onClick={closeSortMenu}
+          />
+        </MenuFooter>
       </Menu>
     </PageContainer>
   )
