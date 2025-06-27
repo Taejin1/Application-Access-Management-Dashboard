@@ -83,6 +83,7 @@ const HeaderChips = styled(Box)({
   borderRadius: '1px',
   border: '1px solid #CED8E2',
   background: '#FFFFFF',
+  minHeight: 40,
   maxWidth: 379,  
   margin: '0 4px'
 })
