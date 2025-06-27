@@ -7,6 +7,6 @@ export class ApplicationsClient {
   constructor(@Inject(KNEX_CONNECTION) private readonly knex: Knex) {}
 
   async getAllApplications(): Promise<{ id: string; name: string }[]> {
-    return [];
+    return this.knex('zcc_application').select('id', 'name');
   }
 }
