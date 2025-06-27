@@ -6,6 +6,7 @@ export interface IUsersClient {
   getAllUsers(params?: IFetchUsersFilter): Promise<IUserWithMetadata[]>;
   getUserById(userId: string): Promise<IUserWithMetadata>;
   getUserByAzureId(azureId: string): Promise<IUserWithMetadata>;
+  getUserAppRoleScopes(userId: string): Promise<any[]>;
 }
 
 export function createUsersClient(instance: AxiosInstance): IUsersClient {
@@ -32,10 +33,16 @@ export function createUsersClient(instance: AxiosInstance): IUsersClient {
     return resp.data;
   }
 
+  async function getUserAppRoleScopes(userId: string): Promise<any[]> {
+    const resp = await instance.get(`/auth/users/${userId}/app-role-scopes`);
+    return resp.data;
+  }
+
   return {
     getAllUsers,
     getCurrentUser,
     getUserById,
     getUserByAzureId,
+    getUserAppRoleScopes,
   };
 }

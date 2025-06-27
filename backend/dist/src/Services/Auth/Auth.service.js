@@ -11,7 +11,7 @@ var __metadata = (this && this.__metadata) || function (k, v) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuthService = void 0;
 const common_1 = require("@nestjs/common");
-const User_service_1 = require("../User/User.service");
+const Users_service_1 = require("../Users/Users.service");
 let AuthService = class AuthService {
     userService;
     constructor(userService) {
@@ -25,6 +25,6 @@ let AuthService = class AuthService {
 exports.AuthService = AuthService;
 exports.AuthService = AuthService = __decorate([
     (0, common_1.Injectable)(),
-    __metadata("design:paramtypes", [User_service_1.UserService])
+    __metadata("design:paramtypes", [Users_service_1.UsersService])
 ], AuthService);
 //# sourceMappingURL=Auth.service.js.map

@@ -1,6 +1,6 @@
 import type React from 'react'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
   Box,
   InputAdornment,
@@ -22,6 +22,32 @@ import { corePalette, chipColours } from '../../../Themes/colours'
 import { NAVBAR_HEIGHT } from '../../../Constants/Common/Dimensions.constants'
 import logoMiniSrc from '../../Icons/logo_mini.svg'
 import geneSrc from '../../Icons/Gene.svg'
+
+// API request imports
+import axios from 'axios'
+import { ICommonResp } from '../../../Types/Common/Response.types'; 
+import { IUser } from '../../../Types/User/User.types';
+import { Group } from '../../../Types/Auth/Group.types';
+import { Role } from '../../../Types/Auth/Role.types';
+import { Scope } from '../../../Types/Auth/Scope.types';
+import { IUserWithMetadata } from '../../../Types/User/User.types';
+import { createGroupsClient } from '../../../Utils/SDK/Clients/Groups/Groups.client';
+import { createRolesClient } from '../../../Utils/SDK/Clients/Roles/Roles.client';
+import { createScopesClient } from '../../../Utils/SDK/Clients/Scopes/Scopes.client';
+import { createSitesClient } from '../../../Utils/SDK/Clients/Sites/Sites.client';
+import { createStudiesClient } from '../../../Utils/SDK/Clients/Studies/Studies.client';
+import { createUsersClient } from '../../../Utils/SDK/Clients/Users/Users.client';
+import { createApplicationsClient } from '../../../Utils/SDK/Clients/Applications/Applications.client';
+
+// API request variables
+const BASE_URL = import.meta.env.VITE_BASE_URL || 'http://localhost:3001/';
+const axiosInstance = axios.create({ baseURL: BASE_URL });
+const groupsClient = createGroupsClient(axiosInstance);
+const rolesClient = createRolesClient(axiosInstance);
+const scopesClient = createScopesClient(axiosInstance);
+const usersClient = createUsersClient(axiosInstance);
+const applicationsClient = createApplicationsClient(axiosInstance);
+const exampleUserId = '0159803e-ce66-46aa-ac6a-a5a543f7feef';
 
 const PageContainer = styled(Box)({
   display: 'flex',
@@ -253,6 +279,75 @@ export default function DashboardPage(): JSX.Element {
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null)
   const [currentPage, setCurrentPage] = useState(1)
   const [rowsPerPage, setRowsPerPage] = useState(20)
+
+  // API request test useEffect
+useEffect(() => {
+    async function fetchAll() {
+      try {
+        console.log('🔍 Testing new API routes...');
+
+        // 1. Retrieve all applications
+      const allApplications = await applicationsClient.getAllApplications();
+      console.log('✅ Applications:', allApplications);
+
+      // 2. Retrieve all groups by user ID
+      const groupsByUserId = await groupsClient.getGroupsByUserId(exampleUserId);
+      console.log('✅ Groups by User ID:', groupsByUserId);
+
+      // 3. Retrieve applications with roles and scopes for a user
+      const userWithRolesAndScopes = await usersClient.getUserAppRoleScopes(exampleUserId);
+      console.log('✅ Applications with Roles and Scopes:', userWithRolesAndScopes);
+
+        // Groups
+        // const groupsResp = await groupsClient.getAllGroups();
+        // setGroups(groupsResp);
+        // const groupUsersResp = await groupsClient.getUsersByGroupId(exampleGroupId);
+        // setGroupUsers(groupUsersResp);
+
+        // // Roles
+        // const rolesResp = await rolesClient.getAllRoles();
+        // setRoles(rolesResp);
+        // const roleUsersResp = await rolesClient.getUsersByRoleId(exampleRoleId);
+        // setRoleUsers(roleUsersResp);
+
+        // // Scopes
+        // const scopesResp = await scopesClient.getAllScopes();
+        // setScopes(scopesResp);
+        // const roleScopesResp = await scopesClient.getScopesByRoleId(exampleRoleId);
+        // setRoleScopes(roleScopesResp);
+
+        // Sites
+        // const sitesResp = await sitesClient.getAllSites();
+        // setSites(sitesResp);
+        // const siteUsersResp = await sitesClient.getUsersBySiteId(exampleSiteId);
+        // setSiteUsers(siteUsersResp);
+
+        // Studies
+        // const studiesResp = await studiesClient.getAllStudies();
+        // setStudies(studiesResp);
+        // const studyUsersResp = await studiesClient.getUsersByStudyId(exampleStudyId);
+        // setStudyUsers(studyUsersResp);
+
+        // Users
+        // const allUsersResp = await usersClient.getAllUsers();
+        // setAllUsers(allUsersResp);
+
+        // const currentUserResp = await usersClient.getCurrentUser();
+        // setCurrentUser(currentUserResp);
+
+        // const userByIdResp = await usersClient.getUserById(exampleUserId);
+        // setUserById(userByIdResp);
+
+        // const userByAzureIdResp = await usersClient.getUserByAzureId(exampleAzureUserId);
+        // setUserByAzureId(userByAzureIdResp);
+
+      } catch (error) {
+        console.error('API call failed:', error);
+      }
+    }
+
+    fetchAll();
+  }, []);
 
   const handleMenuClick = (event: React.MouseEvent<HTMLElement>, userId: string) => {
     event.stopPropagation()

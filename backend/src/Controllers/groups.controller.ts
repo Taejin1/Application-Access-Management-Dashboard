@@ -14,4 +14,10 @@ export class GroupsController {
   async getUsersByGroupId(@Param('groupId') groupId: string): Promise<any[]> {
     return this.groupsService.getUsersByGroupId(groupId);
   }
+
+  @Get('user/:userId')
+  async getGroupsByUser(@Param('userId') userId: string): Promise<{ id: string; name: string }[]> {
+    return this.groupsService.getGroupsByUserId(userId);
+  }
+
 }
