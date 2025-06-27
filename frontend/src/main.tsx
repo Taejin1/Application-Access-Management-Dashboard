@@ -18,6 +18,7 @@ import { UserProvider } from './Contexts/UserContext'
 import { zccTheme } from './Themes/zccTheme'
 import DashboardPage from './Components/Pages/Dashboard/DashboardPage'
 import NavBar from './Components/NavBar/NavBar'
+import UserProfilePage from './Components/Pages/UserProfile/UserProfilePage';
 
 const msalInstance = new PublicClientApplication(msalConfig)
 
@@ -32,6 +33,15 @@ const router = createBrowserRouter([
       <>
         <NavBar />
         <DashboardPage />
+      </>
+    ),
+  },
+  {
+    path: '/dashboard/users/:id',
+    element: (
+      <>
+        <NavBar />
+        <UserProfilePage />
       </>
     ),
   },
