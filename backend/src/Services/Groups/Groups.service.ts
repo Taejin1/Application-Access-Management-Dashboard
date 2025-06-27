@@ -12,4 +12,9 @@ export class GroupsService {
   async getUsersByGroupId(groupId: string): Promise<any[]> {
     return this.groupsClient.getUsersByGroupId(groupId);
   }
+
+  async getGroupsByUserId(userId: string): Promise<{ id: string; name: string }[]> {
+  return this.groupsClient.getGroupsByUserId(userId);
+}
+
 }

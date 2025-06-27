@@ -17,19 +17,10 @@ let ExampleController = class ExampleController {
     constructor(exampleService) {
         this.exampleService = exampleService;
     }
-    async get() {
-        return this.exampleService.get();
-    }
 };
 exports.ExampleController = ExampleController;
-__decorate([
-    (0, common_1.Get)(''),
-    __metadata("design:type", Function),
-    __metadata("design:paramtypes", []),
-    __metadata("design:returntype", Promise)
-], ExampleController.prototype, "get", null);
 exports.ExampleController = ExampleController = __decorate([
-    (0, common_1.Controller)('/'),
+    (0, common_1.Controller)('/auth'),
     __metadata("design:paramtypes", [example_service_1.ExampleService])
 ], ExampleController);
 //# sourceMappingURL=example.controller.js.map

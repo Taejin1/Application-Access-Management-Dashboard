@@ -32,4 +32,44 @@ export class UsersClient {
   async getUserById(userId: string): Promise<any> {
     return this.knex('zcc_user').where('id', userId).first();
   }
+
+  async getUserAppRoleScopes(userId: string): Promise<any[]> {
+    const rows = await this.knex
+      .select(
+        'app.id as appId', 'app.name as appName',
+        'role.id as roleId', 'role.name as roleName',
+        'scope.id as scopeId', 'scope.name as scopeName'
+      )
+      .from('zcc_user_role_xref as urx')
+      .join('zcc_role as role', 'urx.role_id', 'role.id')
+      .join('zcc_application as app', 'role.application_id', 'app.id')
+      .leftJoin('zcc_role_scope_xref as rsx', 'role.id', 'rsx.role_id')
+      .leftJoin('zcc_scope as scope', 'rsx.scope_id', 'scope.id')
+      .where('urx.user_id', userId);
+
+    const map = new Map();
+
+    for (const row of rows) {
+      if (!map.has(row.appId)) {
+        map.set(row.appId, {
+          appId: row.appId,
+          appName: row.appName,
+          roles: [],
+        });
+      }
+
+      const app = map.get(row.appId);
+      let role = app.roles.find((r) => r.roleId === row.roleId);
+      if (!role) {
+        role = { roleId: row.roleId, roleName: row.roleName, scopes: [] };
+        app.roles.push(role);
+      }
+
+      if (row.scopeId && !role.scopes.find((s) => s.scopeId === row.scopeId)) {
+        role.scopes.push({ scopeId: row.scopeId, scopeName: row.scopeName });
+      }
+    }
+    return Array.from(map.values());
+  }
+
 }

@@ -38,7 +38,12 @@ export class UsersService {
   async getUserById(userId: string): Promise<any> {
     return this.usersClient.getUserById(userId);
   }
+
   async getUserByAzureId(azureId: string): Promise<any> {
     return this.usersClient.getUserByAzureId(azureId);
+  }
+
+  async getUserAppRoleScopes(userId: string): Promise<any> {
+    return this.usersClient.getUserAppRoleScopes(userId);
   }
 }
