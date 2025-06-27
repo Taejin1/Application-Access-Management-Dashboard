@@ -4,12 +4,12 @@ import { UsersService } from 'src/Services/Users/Users.service';
 @Controller('/auth/users')
 export class UsersController {
   constructor(
-    private readonly userService: UsersService,
+    private readonly usersService: UsersService,
   ) {}
 
   @Get()
   async getAllUsers(@Query() query: any): Promise<any[]> {
-    return this.userService.getAllUsers(query);
+    return this.usersService.getAllUsers(query);
   }
 
   // @Get('me')
@@ -19,11 +19,17 @@ export class UsersController {
 
   @Get(':userId')
   async getUserById(@Param('userId') userId: string): Promise<any> {
-    return this.userService.getUserById(userId);
+    return this.usersService.getUserById(userId);
   }
 
   @Get('azure/:azureId')
   async getUserByAzureId(@Param('azureId') azureId: string): Promise<any> {
-    return this.userService.getUserByAzureId(azureId);
+    return this.usersService.getUserByAzureId(azureId);
   }
+
+  @Get(':userId/app-role-scopes')
+  async getAppRoleScopes(@Param('userId') userId: string): Promise<any[]> {
+    return this.usersService.getUserAppRoleScopes(userId);
+  }
+
 }

@@ -12,7 +12,7 @@ const passport_1 = require("@nestjs/passport");
 const Auth_service_1 = require("../../Services/Auth/Auth.service");
 const axios_1 = require("@nestjs/axios");
 const HTTPBearer_strategy_1 = require("../../Services/Auth/Strategies/HTTPBearer.strategy");
-const User_module_1 = require("../User/User.module");
+const Users_module_1 = require("../Users/Users.module");
 let AuthModule = class AuthModule {
 };
 exports.AuthModule = AuthModule;
@@ -20,7 +20,7 @@ exports.AuthModule = AuthModule = __decorate([
     (0, common_1.Module)({
         imports: [
             passport_1.PassportModule.register({ defaultStrategy: ['http-bearer'] }),
-            User_module_1.UserModule,
+            Users_module_1.UsersModule,
             axios_1.HttpModule,
         ],
         providers: [HTTPBearer_strategy_1.HTTPBearerStrategy, Auth_service_1.AuthService],

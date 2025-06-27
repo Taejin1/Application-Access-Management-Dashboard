@@ -12,6 +12,7 @@ import { ScopesModule } from './Scopes/Scopes.module';
 import { SitesModule } from './Sites/Sites.module';
 import { StudiesModule } from './Studies/Studies.module';
 import { UsersModule } from './Users/Users.module';
+import { ApplicationsModule } from './Applications/Applications.module';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { UsersModule } from './Users/Users.module';
     SitesModule,
     StudiesModule,
     UsersModule,
+    ApplicationsModule,
     ExampleModule,
   ],
   controllers: [],

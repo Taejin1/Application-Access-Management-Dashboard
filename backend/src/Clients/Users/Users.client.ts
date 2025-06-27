@@ -32,4 +32,9 @@ export class UsersClient {
   async getUserById(userId: string): Promise<any> {
     return this.knex('zcc_user').where('id', userId).first();
   }
+
+  async getUserAppRoleScopes(userId: string): Promise<any[]> {
+  return [];
+}
+
 }

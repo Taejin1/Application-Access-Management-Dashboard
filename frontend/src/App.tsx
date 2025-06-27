@@ -2,34 +2,36 @@ import { Routes, Route } from 'react-router-dom';
 import LoginPage from './Components/Pages/Login/LoginPage';
 import DashboardPage from './Components/Pages/Dashboard/DashboardPage';
 
-// import { useState, useEffect } from 'react';
-// import axios from 'axios'
-// import { ICommonResp } from './Types/Common/Response.types'; 
-// import { IUser } from './Types/User/User.types';
-// import { Group } from './Types/Auth/Group.types';
-// import { Role } from './Types/Auth/Role.types';
-// import { Scope } from './Types/Auth/Scope.types';
-// import { IUserWithMetadata } from './Types/User/User.types';
+import { useState, useEffect } from 'react';
+import axios from 'axios'
+import { ICommonResp } from './Types/Common/Response.types'; 
+import { IUser } from './Types/User/User.types';
+import { Group } from './Types/Auth/Group.types';
+import { Role } from './Types/Auth/Role.types';
+import { Scope } from './Types/Auth/Scope.types';
+import { IUserWithMetadata } from './Types/User/User.types';
 
-// import { createGroupsClient } from './Utils/SDK/Clients/Groups/Groups.client';
-// import { createRolesClient } from './Utils/SDK/Clients/Roles/Roles.client';
-// import { createScopesClient } from './Utils/SDK/Clients/Scopes/Scopes.client';
-// import { createSitesClient } from './Utils/SDK/Clients/Sites/Sites.client';
-// import { createStudiesClient } from './Utils/SDK/Clients/Studies/Studies.client';
-// import { createUsersClient } from './Utils/SDK/Clients/Users/Users.client';
+import { createGroupsClient } from './Utils/SDK/Clients/Groups/Groups.client';
+import { createRolesClient } from './Utils/SDK/Clients/Roles/Roles.client';
+import { createScopesClient } from './Utils/SDK/Clients/Scopes/Scopes.client';
+import { createSitesClient } from './Utils/SDK/Clients/Sites/Sites.client';
+import { createStudiesClient } from './Utils/SDK/Clients/Studies/Studies.client';
+import { createUsersClient } from './Utils/SDK/Clients/Users/Users.client';
+import { createApplicationsClient } from './Utils/SDK/Clients/Applications/Applications.client';
 
-// const BASE_URL = import.meta.env.VITE_BASE_URL || 'http://localhost:3001/';
+const BASE_URL = import.meta.env.VITE_BASE_URL || 'http://localhost:3001/';
 
-// const axiosInstance = axios.create({ baseURL: BASE_URL });
+const axiosInstance = axios.create({ baseURL: BASE_URL });
 
-// const groupsClient = createGroupsClient(axiosInstance);
-// const rolesClient = createRolesClient(axiosInstance);
-// const scopesClient = createScopesClient(axiosInstance);
-// // const sitesClient = createSitesClient(axiosInstance);
-// // const studiesClient = createStudiesClient(axiosInstance);
-// const usersClient = createUsersClient(axiosInstance);
+const groupsClient = createGroupsClient(axiosInstance);
+const rolesClient = createRolesClient(axiosInstance);
+const scopesClient = createScopesClient(axiosInstance);
+// const sitesClient = createSitesClient(axiosInstance);
+// const studiesClient = createStudiesClient(axiosInstance);
+const usersClient = createUsersClient(axiosInstance);
+const applicationsClient = createApplicationsClient(axiosInstance);
 
-// const exampleUserId = '0159803e-ce66-46aa-ac6a-a5a543f7feef';
+const exampleUserId = '0159803e-ce66-46aa-ac6a-a5a543f7feef';
 // const exampleAzureUserId = 'e89a84a8-579d-4940-a6ad-fa3df2b1c491';
 // const exampleGroupId = 'df6b0414-cf9d-4b23-bf8a-ebaaccbcdb9c'; // Admin Group
 // const exampleRoleId = 'df6b0414-cf9d-4b23-bf8a-ebaaccbcdb9c'; // ZeroDash Admin
@@ -56,70 +58,84 @@ export default function App(): JSX.Element {
   // const [scopes, setScopes] = useState<ICommonResp<Scope>[]>([]);
   // const [roleScopes, setRoleScopes] = useState<ICommonResp<Scope>[]>([]);
 
-  // // const [sites, setSites] = useState<ICommonResp<string>[]>([]);
-  // // const [siteUsers, setSiteUsers] = useState<IUser[]>([]);
+  // const [sites, setSites] = useState<ICommonResp<string>[]>([]);
+  // const [siteUsers, setSiteUsers] = useState<IUser[]>([]);
 
-  // // const [studies, setStudies] = useState<ICommonResp<string>[]>([]);
-  // // const [studyUsers, setStudyUsers] = useState<IUser[]>([]);
+  // const [studies, setStudies] = useState<ICommonResp<string>[]>([]);
+  // const [studyUsers, setStudyUsers] = useState<IUser[]>([]);
 
   // const [allUsers, setAllUsers] = useState<IUserWithMetadata[]>([]);
   // const [currentUser, setCurrentUser] = useState<IUserWithMetadata | null>(null);
   // const [userById, setUserById] = useState<IUserWithMetadata | null>(null);
   // const [userByAzureId, setUserByAzureId] = useState<IUserWithMetadata | null>(null);
 
-  // useEffect(() => {
-  //   async function fetchAll() {
-  //     try {
-  //       // Groups
-  //       const groupsResp = await groupsClient.getAllGroups();
-  //       setGroups(groupsResp);
-  //       const groupUsersResp = await groupsClient.getUsersByGroupId(exampleGroupId);
-  //       setGroupUsers(groupUsersResp);
+  useEffect(() => {
+    async function fetchAll() {
+      try {
+        console.log('🔍 Testing new API routes...');
 
-  //       // Roles
-  //       const rolesResp = await rolesClient.getAllRoles();
-  //       setRoles(rolesResp);
-  //       const roleUsersResp = await rolesClient.getUsersByRoleId(exampleRoleId);
-  //       setRoleUsers(roleUsersResp);
+        // 1. Retrieve all applications
+      const allApplications = await applicationsClient.getAllApplications();
+      console.log('✅ Applications:', allApplications);
 
-  //       // Scopes
-  //       const scopesResp = await scopesClient.getAllScopes();
-  //       setScopes(scopesResp);
-  //       const roleScopesResp = await scopesClient.getScopesByRoleId(exampleRoleId);
-  //       setRoleScopes(roleScopesResp);
+      // 2. Retrieve all groups by user ID
+      const groupsByUserId = await groupsClient.getGroupsByUserId(exampleUserId);
+      console.log('✅ Groups by User ID:', groupsByUserId);
 
-  //       // Sites
-  //       // const sitesResp = await sitesClient.getAllSites();
-  //       // setSites(sitesResp);
-  //       // const siteUsersResp = await sitesClient.getUsersBySiteId(exampleSiteId);
-  //       // setSiteUsers(siteUsersResp);
+      // 3. Retrieve applications with roles and scopes for a user
+      const userWithRolesAndScopes = await usersClient.getUserAppRoleScopes(exampleUserId);
+      console.log('✅ Applications with Roles and Scopes:', userWithRolesAndScopes);
 
-  //       // Studies
-  //       // const studiesResp = await studiesClient.getAllStudies();
-  //       // setStudies(studiesResp);
-  //       // const studyUsersResp = await studiesClient.getUsersByStudyId(exampleStudyId);
-  //       // setStudyUsers(studyUsersResp);
+        // Groups
+        // const groupsResp = await groupsClient.getAllGroups();
+        // setGroups(groupsResp);
+        // const groupUsersResp = await groupsClient.getUsersByGroupId(exampleGroupId);
+        // setGroupUsers(groupUsersResp);
 
-  //       // Users
-  //       const allUsersResp = await usersClient.getAllUsers();
-  //       setAllUsers(allUsersResp);
+        // // Roles
+        // const rolesResp = await rolesClient.getAllRoles();
+        // setRoles(rolesResp);
+        // const roleUsersResp = await rolesClient.getUsersByRoleId(exampleRoleId);
+        // setRoleUsers(roleUsersResp);
 
-  //       const currentUserResp = await usersClient.getCurrentUser();
-  //       setCurrentUser(currentUserResp);
+        // // Scopes
+        // const scopesResp = await scopesClient.getAllScopes();
+        // setScopes(scopesResp);
+        // const roleScopesResp = await scopesClient.getScopesByRoleId(exampleRoleId);
+        // setRoleScopes(roleScopesResp);
 
-  //       const userByIdResp = await usersClient.getUserById(exampleUserId);
-  //       setUserById(userByIdResp);
+        // Sites
+        // const sitesResp = await sitesClient.getAllSites();
+        // setSites(sitesResp);
+        // const siteUsersResp = await sitesClient.getUsersBySiteId(exampleSiteId);
+        // setSiteUsers(siteUsersResp);
 
-  //       const userByAzureIdResp = await usersClient.getUserByAzureId(exampleAzureUserId);
-  //       setUserByAzureId(userByAzureIdResp);
+        // Studies
+        // const studiesResp = await studiesClient.getAllStudies();
+        // setStudies(studiesResp);
+        // const studyUsersResp = await studiesClient.getUsersByStudyId(exampleStudyId);
+        // setStudyUsers(studyUsersResp);
 
-  //     } catch (error) {
-  //       console.error('API call failed:', error);
-  //     }
-  //   }
+        // Users
+        // const allUsersResp = await usersClient.getAllUsers();
+        // setAllUsers(allUsersResp);
 
-  //   fetchAll();
-  // }, []);
+        // const currentUserResp = await usersClient.getCurrentUser();
+        // setCurrentUser(currentUserResp);
+
+        // const userByIdResp = await usersClient.getUserById(exampleUserId);
+        // setUserById(userByIdResp);
+
+        // const userByAzureIdResp = await usersClient.getUserByAzureId(exampleAzureUserId);
+        // setUserByAzureId(userByAzureIdResp);
+
+      } catch (error) {
+        console.error('API call failed:', error);
+      }
+    }
+
+    fetchAll();
+  }, []);
 
   // return (
   //   <div style={{ padding: 20 }}>

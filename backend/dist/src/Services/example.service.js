@@ -17,9 +17,6 @@ let ExampleService = class ExampleService {
     constructor(exampleClient) {
         this.exampleClient = exampleClient;
     }
-    async get() {
-        return this.exampleClient.get();
-    }
 };
 exports.ExampleService = ExampleService;
 exports.ExampleService = ExampleService = __decorate([
