@@ -1,6 +1,7 @@
 import type React from 'react'
 
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom';
 import {
   Box,
   InputAdornment,
@@ -287,6 +288,7 @@ const mockUsers = [
 ]
 
 export default function DashboardPage(): JSX.Element {
+  const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState('')
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null)
@@ -562,7 +564,9 @@ export default function DashboardPage(): JSX.Element {
         </TableHeader>
 
         {mockUsers.map((user, index) => (
-          <TableRow key={user.id}>
+          <TableRow 
+            key={user.id}
+            onClick={() => navigate(`users/${user.id}`)}>
             <UserCell>
               <CustomAvatar
                 user={{
