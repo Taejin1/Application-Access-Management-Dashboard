@@ -281,73 +281,73 @@ export default function DashboardPage(): JSX.Element {
   const [rowsPerPage, setRowsPerPage] = useState(20)
 
   // API request test useEffect
-useEffect(() => {
-    async function fetchAll() {
-      try {
-        console.log('🔍 Testing new API routes...');
+// useEffect(() => {
+//     async function fetchAll() {
+//       try {
+//         console.log('🔍 Testing new API routes...');
 
-        // 1. Retrieve all applications
-      const allApplications = await applicationsClient.getAllApplications();
-      console.log('✅ Applications:', allApplications);
+//         // 1. Retrieve all applications
+//       const allApplications = await applicationsClient.getAllApplications();
+//       console.log('✅ Applications:', allApplications);
 
-      // 2. Retrieve all groups by user ID
-      const groupsByUserId = await groupsClient.getGroupsByUserId(exampleUserId);
-      console.log('✅ Groups by User ID:', groupsByUserId);
+//       // 2. Retrieve all groups by user ID
+//       const groupsByUserId = await groupsClient.getGroupsByUserId(exampleUserId);
+//       console.log('✅ Groups by User ID:', groupsByUserId);
 
-      // 3. Retrieve applications with roles and scopes for a user
-      const userWithRolesAndScopes = await usersClient.getUserAppRoleScopes(exampleUserId);
-      console.log('✅ Applications with Roles and Scopes:', userWithRolesAndScopes);
+//       // 3. Retrieve applications with roles and scopes for a user
+//       const userWithRolesAndScopes = await usersClient.getUserAppRoleScopes(exampleUserId);
+//       console.log('✅ Applications with Roles and Scopes:', userWithRolesAndScopes);
 
-        // Groups
-        // const groupsResp = await groupsClient.getAllGroups();
-        // setGroups(groupsResp);
-        // const groupUsersResp = await groupsClient.getUsersByGroupId(exampleGroupId);
-        // setGroupUsers(groupUsersResp);
+//         // Groups
+//         // const groupsResp = await groupsClient.getAllGroups();
+//         // setGroups(groupsResp);
+//         // const groupUsersResp = await groupsClient.getUsersByGroupId(exampleGroupId);
+//         // setGroupUsers(groupUsersResp);
 
-        // // Roles
-        // const rolesResp = await rolesClient.getAllRoles();
-        // setRoles(rolesResp);
-        // const roleUsersResp = await rolesClient.getUsersByRoleId(exampleRoleId);
-        // setRoleUsers(roleUsersResp);
+//         // // Roles
+//         // const rolesResp = await rolesClient.getAllRoles();
+//         // setRoles(rolesResp);
+//         // const roleUsersResp = await rolesClient.getUsersByRoleId(exampleRoleId);
+//         // setRoleUsers(roleUsersResp);
 
-        // // Scopes
-        // const scopesResp = await scopesClient.getAllScopes();
-        // setScopes(scopesResp);
-        // const roleScopesResp = await scopesClient.getScopesByRoleId(exampleRoleId);
-        // setRoleScopes(roleScopesResp);
+//         // // Scopes
+//         // const scopesResp = await scopesClient.getAllScopes();
+//         // setScopes(scopesResp);
+//         // const roleScopesResp = await scopesClient.getScopesByRoleId(exampleRoleId);
+//         // setRoleScopes(roleScopesResp);
 
-        // Sites
-        // const sitesResp = await sitesClient.getAllSites();
-        // setSites(sitesResp);
-        // const siteUsersResp = await sitesClient.getUsersBySiteId(exampleSiteId);
-        // setSiteUsers(siteUsersResp);
+//         // Sites
+//         // const sitesResp = await sitesClient.getAllSites();
+//         // setSites(sitesResp);
+//         // const siteUsersResp = await sitesClient.getUsersBySiteId(exampleSiteId);
+//         // setSiteUsers(siteUsersResp);
 
-        // Studies
-        // const studiesResp = await studiesClient.getAllStudies();
-        // setStudies(studiesResp);
-        // const studyUsersResp = await studiesClient.getUsersByStudyId(exampleStudyId);
-        // setStudyUsers(studyUsersResp);
+//         // Studies
+//         // const studiesResp = await studiesClient.getAllStudies();
+//         // setStudies(studiesResp);
+//         // const studyUsersResp = await studiesClient.getUsersByStudyId(exampleStudyId);
+//         // setStudyUsers(studyUsersResp);
 
-        // Users
-        // const allUsersResp = await usersClient.getAllUsers();
-        // setAllUsers(allUsersResp);
+//         // Users
+//         // const allUsersResp = await usersClient.getAllUsers();
+//         // setAllUsers(allUsersResp);
 
-        // const currentUserResp = await usersClient.getCurrentUser();
-        // setCurrentUser(currentUserResp);
+//         // const currentUserResp = await usersClient.getCurrentUser();
+//         // setCurrentUser(currentUserResp);
 
-        // const userByIdResp = await usersClient.getUserById(exampleUserId);
-        // setUserById(userByIdResp);
+//         // const userByIdResp = await usersClient.getUserById(exampleUserId);
+//         // setUserById(userByIdResp);
 
-        // const userByAzureIdResp = await usersClient.getUserByAzureId(exampleAzureUserId);
-        // setUserByAzureId(userByAzureIdResp);
+//         // const userByAzureIdResp = await usersClient.getUserByAzureId(exampleAzureUserId);
+//         // setUserByAzureId(userByAzureIdResp);
 
-      } catch (error) {
-        console.error('API call failed:', error);
-      }
-    }
+//       } catch (error) {
+//         console.error('API call failed:', error);
+//       }
+//     }
 
-    fetchAll();
-  }, []);
+//     fetchAll();
+//   }, []);
 
   const handleMenuClick = (event: React.MouseEvent<HTMLElement>, userId: string) => {
     event.stopPropagation()
