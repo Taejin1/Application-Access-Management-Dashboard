@@ -17,9 +17,10 @@ import {
   Radio,
   RadioGroup,
   FormControlLabel,
-  Chip
+  Chip,
+  Button,
 } from '@mui/material'
-import { Search, SlidersHorizontal, ArrowUpDown, MoreHorizontal, UserCheck, Users, X, ChevronDown} from 'lucide-react'
+import { Search, SlidersHorizontal, ArrowUpDown, MoreHorizontal, UserCheck, Users, ChevronDown} from 'lucide-react'
 import { CustomAvatar } from '../../Common/Avatar'
 import CustomTypography from '../../Common/Typography'
 import CustomChip from '../../Common/Chip'
@@ -28,6 +29,7 @@ import { corePalette, chipColours } from '../../../Themes/colours'
 import { NAVBAR_HEIGHT } from '../../../Constants/Common/Dimensions.constants'
 import logoMiniSrc from '../../Icons/logo_mini.svg'
 import geneSrc from '../../Icons/Gene.svg'
+import vectorSrc from '../../Icons/Vector.svg'
 
 // API request imports
 import axios from 'axios'
@@ -72,12 +74,69 @@ const HeaderSection = styled(Box)({
   backgroundColor: corePalette.white,
 })
 
+const HeaderChips = styled(Box)({
+  display: 'flex',
+  flexWrap: 'wrap',
+  padding: '4px',
+  alignItems: 'center',
+  gap: '4px',
+  borderRadius: '1px',
+  border: '1px solid #CED8E2',
+  background: '#FFFFFF',
+  minHeight: 40,
+  maxWidth: 379,  
+  margin: '0 4px'
+})
+
+const CancelBtn = styled(Button)({
+  display: 'flex',
+  height: 32,
+  padding: '12px 16px',
+  justifyContent: 'center',
+  alignItems: 'center',
+  gap: '4px',
+  borderRadius: 90,
+  minWidth: 77,
+  background: '#ECF0F3',
+  color: '#000000',
+  textTransform: 'none'
+})
+
+const SaveBtn = styled(Button)({
+  display: 'flex',
+  height: 32,
+  padding: '12px 16px',
+  justifyContent: 'center',
+  alignItems: 'center',
+  gap: '4px',
+  borderRadius: 90,
+  minWidth: 64,
+  background: '#FFDD57',
+  color: '#000000',
+  textTransform: 'none',
+  '&:hover': { background: '#F5C940' }
+})
+
+const filterOptions = [
+  'Admin',
+  'Curator',
+  'Clinician',
+  'Viewer',
+  'MTB Chair',
+  'DAC',
+  'PDTC',
+  'Molecular Oncologist',
+  'Clinical Fellow',
+  'Cancer Geneticist',
+  'Reviewer',
+]
+
 const MenuFooter = styled(Box)({
-  display: "flex",
-  justifyContent: "flex-end",
-  gap: "12px",
-  padding: "16px",
-  borderTop: "1px solid #ECF0F3",
+  display: 'flex',
+  justifyContent: 'flex-end',
+  gap: '12px',
+  padding: '16px',
+  borderTop: '1px solid #ECF0F3',
 })
 
 const SearchInput = styled(OutlinedInput)({
@@ -701,6 +760,7 @@ export default function DashboardPage(): JSX.Element {
           vertical: 'top',
           horizontal: 'right',
         }}
+        slotProps={{ paper: { sx: { width: 385, borderRadius: 8 } } }}
       >
         <MenuItem onClick={handleMenuClose}>
           <UserCheck size={16} style={{ marginRight: '8px' }} />
@@ -716,63 +776,67 @@ export default function DashboardPage(): JSX.Element {
         anchorEl={filterAnchorEl}
         open={Boolean(filterAnchorEl)}
         onClose={closeFilterMenu}
-        anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
-        transformOrigin={{ vertical: "top", horizontal: "left" }}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+        slotProps={{ paper: { sx: { width: 385, borderRadius: 2 } } }}
       >
-        <Box
-          display="flex"
-          flexDirection="column"
-          padding="8px"
-          gap="10px"
-          sx={{ minHeight: 56, minWidth: 369 }}
-        >
-          <Box display="flex" flexWrap="wrap" gap="8px">
-            {selectedFilters.map((f) => (
-              <Chip
-                key={f}
-                label={f}
-                onDelete={() => toggleFilter(f)}
-                deleteIcon={<X size={14} />}
-                sx={{
-                  height: 24,
-                  "& .MuiChip-deleteIcon": { marginLeft: "4px" },
-                }}
-              />
-            ))}
-          </Box>
-        </Box>
-
-        <Box display="flex" flexDirection="column" gap="40px" padding="16px 20px">
-          {["Active", "Inactive", "Admin"].map((option) => (
-            <Box key={option} display="flex" alignItems="center" gap="8px">
-              <Checkbox
-                checked={selectedFilters.includes(option)}
-                onChange={() => toggleFilter(option)}
-                sx={{
-                  p: 0,
-                  "&.Mui-checked": {color: "#19A55F"},
-                }}
-              />
-              <CustomTypography variant="bodyRegular">{option}</CustomTypography>
-            </Box>
+        <HeaderChips>
+          {selectedFilters.map((f) => (
+            <Chip
+              key={f}
+              label={f}
+              onDelete={() => toggleFilter(f)}
+              deleteIcon={<Box component='img' src={vectorSrc} sx={{ width: 12, height: 12 }} />}
+              sx={{
+                bgcolor: '#FFF',
+                border: '1px solid #CED8E2',
+                borderRadius: '4px',
+                color: '#273957',
+                fontFamily: 'Roboto',
+                fontSize: 12,
+                fontWeight: 700,
+                lineHeight: '130%',
+                letterSpacing: '0.24px',
+                textTransform: 'uppercase',
+                height: 24,
+                '.MuiChip-deleteIcon': { marginLeft: -0.5 }
+              }}
+            />
           ))}
+        </HeaderChips>
+
+        <Box display='flex' flexDirection='column' gap='16px' p='16px 20px' sx={{ maxHeight: 436, overflowY: 'auto' }}>
+          {filterOptions.map((opt) => {
+            const selected = selectedFilters.includes(opt)
+            return (
+              <Box
+                key={opt}
+                display='flex'
+                alignItems='center'
+                gap='8px'
+                height={24}
+                px='8px'
+                sx={{
+                  borderRadius: '4px',
+                  backgroundColor: selected ? '#E8F8EF' : 'transparent',
+                }}
+              >
+                <Checkbox
+                  checked={selected}
+                  onChange={() => toggleFilter(opt)}
+                  sx={{ p: 0, '&.Mui-checked': { color: '#19A55F' } }}
+                />
+                <Box component='span' sx={{ fontFamily: 'Roboto', fontSize: 14, color: '#273957' }}>
+                  {opt}
+                </Box>
+              </Box>
+            )
+          })}
         </Box>
 
         <MenuFooter>
-          <CustomButton
-            variant="outline"
-            size="small"
-            label="Cancel"
-            sx={{ backgroundColor: "#ECF0F3", border: "none", color: "#000000" }}
-            onClick={closeFilterMenu}
-          />
-          <CustomButton
-            variant="bold"
-            size="small"
-            label="Save"
-            sx={{ backgroundColor: corePalette.yellow150 }}
-            onClick={closeFilterMenu}
-          />
+          <CancelBtn onClick={closeFilterMenu}>Cancel</CancelBtn>
+          <SaveBtn onClick={closeFilterMenu}>Save</SaveBtn>
         </MenuFooter>
       </Menu>
       {/*Sort by menu*/}
@@ -780,65 +844,39 @@ export default function DashboardPage(): JSX.Element {
         anchorEl={sortAnchorEl}
         open={Boolean(sortAnchorEl)}
         onClose={closeSortMenu}
-        anchorOrigin={{vertical: "bottom", horizontal: "left"}}
-        transformOrigin={{vertical: "top", horizontal: "left"}}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+        transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+        slotProps={{ paper: { sx: { width: 385, borderRadius: 8 } } }}
       >
-        <Box
-          display="flex"
-          flexDirection="column"
-          padding="8px"
-          gap="10px"
-          sx={{minHeight: 56, minWidth: 369}}
-        >
-          <CustomTypography variant="bodyRegular" fontWeight="bold">
-            Sort users by
-          </CustomTypography>
-        </Box>
-
-        <Box padding="16px 20px">
-          <RadioGroup
-            value={selectedSort}
-            onChange={(e) => setSelectedSort(e.target.value)}
-          >
+        <Box p='16px 20px' sx={{ maxHeight: 436, overflowY: 'auto' }}>
+          <RadioGroup value={selectedSort} onChange={(e) => setSelectedSort(e.target.value)}>
             {[
-              ["name",  "Name"],
-              ["status","Status"],
-              ["date",  "Date added"],
-            ].map(([value, label]) => (
+              ['name', 'Name'],
+              ['status', 'Status'],
+              ['date', 'Date added'],
+            ].map(([val, label]) => (
               <FormControlLabel
-                key={value}
-                value={value}
-                label={label}
-                sx={{ gap: 0 }}
+                key={val}
+                value={val}
                 control={
                   <Radio
                     sx={{
                       p: 0,
-                      mr: "4px",
-                      "&.Mui-checked": { color: "#19A55F" },
+                      mr: '4px',
+                      '&.Mui-checked': { color: '#19A55F' },
                     }}
                   />
                 }
+                label={label}
+                sx={{ gap: 0 }}
               />
             ))}
           </RadioGroup>
         </Box>
 
         <MenuFooter>
-          <CustomButton
-            variant="outline"
-            size="small"
-            label="Cancel"
-            sx={{ backgroundColor: "#ECF0F3", border: "none", color: "#000000" }}
-            onClick={closeSortMenu}
-          />
-          <CustomButton
-            variant="bold"
-            size="small"
-            label="Save"
-            sx={{ backgroundColor: corePalette.yellow150 }}
-            onClick={closeSortMenu}
-          />
+          <CancelBtn onClick={closeSortMenu}>Cancel</CancelBtn>
+          <SaveBtn onClick={closeSortMenu}>Save</SaveBtn>
         </MenuFooter>
       </Menu>
     </PageContainer>
