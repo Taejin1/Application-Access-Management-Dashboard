@@ -356,7 +356,6 @@ export default function DataPermissionPage(): JSX.Element {
         })}
       </PageContainer>
 
-      {/* Sticky footer visible when there are changes */}
       <StickyFooter visible={modifiedStudies.size > 0}>
         <UpdatesContainer>
           <CustomTypography variant='bodyRegular' fontWeight='medium' sx={{ color: corePalette.offBlack100 }}>

@@ -187,34 +187,40 @@ export default function StudySampleDropdown({
 
   const selectedCount = samples.filter((sample) => sample.selected).length
 
+  // Handler for toggling sample selection
   const handleSampleToggle = (sampleId: string, index: number) => {
     setSamples((prev) => prev.map((sample, i) => (i === index ? { ...sample, selected: !sample.selected } : sample)))
     setHasChanges(true)
     onAccessChange?.(studyName, true)
   }
 
+  // Resets all samples to their initial state
   const handleReset = () => {
     setSamples(mockSamples)
     setHasChanges(false)
     onAccessChange?.(studyName, false)
   }
 
+  // Select all samples (should give full access)
   const handleGiveFullAccess = () => {
     setSamples((prev) => prev.map((sample) => ({ ...sample, selected: true })))
     setHasChanges(true)
     onAccessChange?.(studyName, true)
   }
 
+  // Deselects all samples (should revoke access)
   const handleRevokeAccess = () => {
     setSamples((prev) => prev.map((sample) => ({ ...sample, selected: false })))
     setHasChanges(true)
     onAccessChange?.(studyName, true)
   }
 
+  // Toggle the main dropdown expansion
   const handleToggleExpanded = () => {
     setExpanded(!expanded)
   }
 
+  // Toggle the sample list section expansion
   const handleToggleSampleList = () => {
     setSampleListExpanded(!sampleListExpanded)
   }
