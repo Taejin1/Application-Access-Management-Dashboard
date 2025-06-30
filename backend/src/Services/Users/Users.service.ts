@@ -46,4 +46,8 @@ export class UsersService {
   async getUserAppRoleScopes(userId: string): Promise<any> {
     return this.usersClient.getUserAppRoleScopes(userId);
   }
+
+  async getUserDetails(userId: string): Promise<any> {
+    return this.usersClient.getUserDetails(userId);
+  }
 }
