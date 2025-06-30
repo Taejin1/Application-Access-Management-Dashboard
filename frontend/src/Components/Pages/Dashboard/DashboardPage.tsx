@@ -19,8 +19,9 @@ import {
   FormControlLabel,
   Chip,
   Button,
+  Divider
 } from '@mui/material'
-import { Search, SlidersHorizontal, ArrowUpDown, MoreHorizontal, UserCheck, Users, ChevronDown} from 'lucide-react'
+import { Search, SlidersHorizontal, ArrowUpDown, MoreHorizontal, UserCheck, Users, ChevronDown, EllipsisVertical, Pencil} from 'lucide-react'
 import { CustomAvatar } from '../../Common/Avatar'
 import CustomTypography from '../../Common/Typography'
 import CustomChip from '../../Common/Chip'
@@ -699,8 +700,11 @@ export default function DashboardPage(): JSX.Element {
             </StudiesCell>
 
             <ActionsCell>
-              <IconButton size='small' onClick={(e) => handleMenuClick(e, user.id)}>
-                <MoreHorizontal size={16} />
+              <IconButton
+                size='small'
+                onClick={(e) => handleMenuClick(e, user.id)}
+                >
+                <EllipsisVertical/>
               </IconButton>
             </ActionsCell>
           </TableRow>
@@ -760,18 +764,32 @@ export default function DashboardPage(): JSX.Element {
           vertical: 'top',
           horizontal: 'right',
         }}
-        slotProps={{ paper: { sx: { width: 385, borderRadius: 8 } } }}
+        slotProps={{
+          paper: { 
+            sx: { 
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'flex-start',
+              alignSelf: 'stretch',
+              backgroundColor: corePalette.white,
+              boxShadow: '0px 0px 12px rgba(0, 0, 0, 0.08)',
+            }
+          }
+        }}
       >
         <MenuItem onClick={handleMenuClose}>
           <UserCheck size={16} style={{ marginRight: '8px' }} />
           <CustomTypography variant='bodySmall'>Activate user</CustomTypography>
         </MenuItem>
+        
+        <Divider sx={{ width: '100%', borderColor: corePalette.grey30}} />
+
         <MenuItem onClick={handleMenuClose}>
-          <Users size={16} style={{ marginRight: '8px' }} />
+          <Pencil size={16} style={{ marginRight: '8px' }} />
           <CustomTypography variant='bodySmall'>Edit user groups</CustomTypography>
         </MenuItem>
       </Menu>
-      {/* Filter dropdown menu */} 
+      {/* Filter dropdown menu */}
       <Menu
         anchorEl={filterAnchorEl}
         open={Boolean(filterAnchorEl)}

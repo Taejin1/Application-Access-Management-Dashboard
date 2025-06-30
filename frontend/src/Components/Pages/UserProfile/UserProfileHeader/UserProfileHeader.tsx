@@ -52,7 +52,7 @@ const StatusWrapper = styled(Box)({
   alignItems: 'center',
   gap: '8px',
   borderRadius: '4px',
-  background: 'var(--Chips-and-badges-chip-green-bg, #D1FCE6)',
+  background: corePalette.green10,
 })
 
 const getStatusChip = (status: string) => {
@@ -123,7 +123,7 @@ export default function UserProfileHeader(): JSX.Element {
               gap: '13.5px',
               aspectRatio: '1 / 1',
               borderRadius: '43.2px',
-              background: 'var(--Base-colours-magenta-magenta-50, #EF91E5)',
+              background: corePalette.magenta50,
             }}
           >
             <CustomTypography
@@ -147,7 +147,7 @@ export default function UserProfileHeader(): JSX.Element {
 
             <CustomTypography
               sx={{
-                  color: 'var(--Base-colours-neutrals-off-black-100, #022034)',
+                  color: corePalette.offBlack100,
                   fontFamily: 'Roboto',
                   fontSize: '34px',
                   fontStyle: 'normal',
@@ -165,7 +165,7 @@ export default function UserProfileHeader(): JSX.Element {
 
             <CustomTypography
               sx={{
-                color: 'var(--Base-colours-neutrals-grey-100, #596983)',
+                color: corePalette.grey100,
                 fontFeatureSettings: `'liga' off, 'clig' off`,
                 fontFamily: 'Roboto',
                 fontSize: '16px',
