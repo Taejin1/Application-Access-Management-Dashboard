@@ -47,7 +47,7 @@ const StyledTab = styled(Tab)({
 
   '&.Mui-selected': {
     backgroundColor: corePalette.grey10,
-    color: 'var(--Base-colours-green-green-300, #015831)',
+    color: corePalette.green300,
   },
 
   '&:hover': {
