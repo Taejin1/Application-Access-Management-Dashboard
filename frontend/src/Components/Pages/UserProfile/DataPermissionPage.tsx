@@ -7,6 +7,7 @@ import CustomTypography from '../../Common/Typography'
 import { corePalette, chipColours } from '../../../Themes/colours'
 import logoMiniSrc from '../../Icons/logo_mini.svg'
 import StudySampleDropdown from './StudySampleDropdown'
+import ConfirmAccessModal from './ConfirmAccessModal'
 
 const PageContainer = styled(Box)({
   display: 'flex',
@@ -146,6 +147,13 @@ interface StudyData {
   totalSamples?: string
 }
 
+interface StudyChangeData {
+  oldCount: number
+  newCount: number
+  addedSamples: string[]
+  removedSamples: string[]
+}
+
 // Mock Data
 const mockStudies: StudyData[] = [
   {
@@ -211,7 +219,7 @@ const getAccessDisplay = (study: StudyData) => {
       </PartialAccessContainer>
     )
   }
-  
+
   switch (accessLevel) {
     case 'FULL ACCESS':
       return (
@@ -287,11 +295,12 @@ const getActionButtons = (accessLevel: AccessLevel) => {
 }
 
 export default function DataPermissionPage(): JSX.Element {
-  // State to track modified studies
   const [modifiedStudies, setModifiedStudies] = useState<Set<string>>(new Set())
+  const [studyChanges, setStudyChanges] = useState<Map<string, StudyChangeData>>(new Map())
+  const [showConfirmModal, setShowConfirmModal] = useState<boolean>(false)
 
   // Handler for access changes in the studies dropdown
-  const handleAccessChange = (studyName: string, hasChanges: boolean) => {
+  const handleAccessChange = (studyName: string, hasChanges: boolean, changeData?: StudyChangeData) => {
     setModifiedStudies((prev) => {
       const newSet = new Set(prev)
       if (hasChanges) {
@@ -301,18 +310,68 @@ export default function DataPermissionPage(): JSX.Element {
       }
       return newSet
     })
+
+    setStudyChanges((prev) => {
+      const newMap = new Map(prev)
+      if (hasChanges && changeData) {
+        newMap.set(studyName, changeData)
+      } else {
+        newMap.delete(studyName)
+      }
+      return newMap
+    })
   }
 
   // Handler for resetting all changes
   const handleResetAllChanges = () => {
     setModifiedStudies(new Set())
-    // Need to do reset logic
+    setStudyChanges(new Map())
   }
 
   // Handler for updating access
   const handleUpdateAccess = () => {
-    // Need to Update access logic
-    console.log('Updating access for studies:', Array.from(modifiedStudies))
+    setShowConfirmModal(true)
+  }
+
+  const handleConfirmAccess = () => {
+    console.log('Access confirmed and updated')
+    setShowConfirmModal(false)
+    setModifiedStudies(new Set())
+    setStudyChanges(new Map())
+  }
+
+  const handleCancelConfirm = () => {
+    setShowConfirmModal(false)
+  }
+
+  // Type for study change modal data
+  type StudyChangeModalData = {
+    id: string
+    name: string
+    icon: string
+    oldCount: number
+    newCount: number
+    addedSamples: string[]
+    removedSamples: string[]
+  }
+  
+  // Get the study changes for the modal
+  const getStudyChangesForModal = (): StudyChangeModalData[] => {
+    const changes: StudyChangeModalData[] = []
+  
+    for (const [studyName, changeData] of studyChanges.entries()) {
+      changes.push({
+        id: studyName.toLowerCase(),
+        name: studyName,
+        icon: logoMiniSrc,
+        oldCount: changeData.oldCount,
+        newCount: changeData.newCount,
+        addedSamples: changeData.addedSamples,
+        removedSamples: changeData.removedSamples,
+      })
+    }
+  
+    return changes
   }
 
   return (
@@ -334,7 +393,7 @@ export default function DataPermissionPage(): JSX.Element {
             )
           }
 
-          // Other studies are static rows cus Kamile hasn't given it yet
+          // Other studies are static rows
           return (
             <StudyRow key={study.id}>
               <StudyIcon>
@@ -392,6 +451,12 @@ export default function DataPermissionPage(): JSX.Element {
           <CustomButton variant='bold' size='small' label='Update access' onClick={handleUpdateAccess} />
         </FooterActions>
       </StickyFooter>
+      <ConfirmAccessModal
+        open={showConfirmModal}
+        onClose={handleCancelConfirm}
+        onConfirm={handleConfirmAccess}
+        studyChanges={getStudyChangesForModal()}
+      />
     </>
   )
 }
