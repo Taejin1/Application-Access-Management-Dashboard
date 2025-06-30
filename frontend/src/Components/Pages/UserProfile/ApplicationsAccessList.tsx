@@ -4,6 +4,11 @@ import CustomTypography from '../../Common/Typography';
 import CustomChip from '../../Common/Chip';
 import { ChevronDown } from 'lucide-react';
 
+import ProfileContentWrapper from "./ProfileContentWrapper";
+import UserGroupsSection from "./UserGroupsSection/UserGroupsSection";
+import LogoMini from '../../../Icons/logo_mini.svg';
+import GeneIcon from '../../../Icons/Gene.svg';
+
 export interface AppAccess {
   icon: string;
   name: string;
@@ -66,8 +71,16 @@ const DropdownWrapper = styled(Box)({
   marginLeft: 'auto'
 });
 
+const userGroups = ['ADMIN', 'CURATOR', 'MTB CHAIR'];
+
 export default function ApplicationsAccessList({ apps }) {
   return (
+    <ProfileContentWrapper>
+      <UserGroupsSection
+        groups={userGroups}
+        onEdit={() => console.log('Edit groups clicked')}
+      />
+
     <ListWrapper>
       {apps.map(({ icon, name, roles }, idx) => (
         <Row key={name}>
@@ -105,5 +118,7 @@ export default function ApplicationsAccessList({ apps }) {
         </Row>
       ))}
     </ListWrapper>
+
+    </ProfileContentWrapper>
   );
 }

@@ -2,6 +2,11 @@ import { Box, styled, Tabs, Tab } from '@mui/material'
 import { useState } from 'react'
 import { corePalette } from '../../../../Themes/colours'
 import DataPermissionPage from '../DataPermissionPage'
+import ApplicationsAccessList from '../ApplicationsAccessList'
+import ProfileContentWrapper from "../ProfileContentWrapper";
+import UserGroupsSection from "../UserGroupsSection/UserGroupsSection";
+import LogoMini from '../../../Icons/logo_mini.svg';
+import GeneIcon from '../../../Icons/Gene.svg';
 
 const RowWrapper = styled(Box)({
   display: 'flex',
@@ -60,6 +65,23 @@ const ContentWrapper = styled(Box)({
   minHeight: 'calc(100vh - 300px)', 
 })
 
+// dummy data
+const apps = [
+  {
+    icon: LogoMini,
+    name: 'ZERO Dash',
+    roles: ['ADMIN', 'CURATOR', 'MTB CHAIR'],
+  },
+  { icon: GeneIcon, name: 'Insights', roles: ['ASSIGNED ROLE'] },
+  {
+    icon: LogoMini,
+    name: 'Zero Conductor',
+    roles: ['ASSIGNED ROLE'],
+  },
+  { icon: LogoMini, name: 'MTBNotes', roles: ['NO ACCESS'] },
+  { icon: LogoMini, name: 'Beacon', roles: ['NO ACCESS'] },
+];
+
 export default function ApplicationsDataGroup(): JSX.Element {
   const [tab, setTab] = useState('applications')
 
@@ -68,11 +90,7 @@ export default function ApplicationsDataGroup(): JSX.Element {
       case 'data':
         return <DataPermissionPage />
       case 'applications':
-        return (
-          <Box p={4}>
-            <p>Applications content will go here</p>
-          </Box>
-        )
+        return <ApplicationsAccessList apps={apps} />
       default:
         return null
     }
