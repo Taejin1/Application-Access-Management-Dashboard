@@ -1,6 +1,6 @@
-import { Box, Checkbox, Collapse, FormControlLabel, IconButton, InputAdornment, OutlinedInput, styled } from '@mui/material'
+import { Box, Checkbox, Collapse, FormControlLabel, IconButton, InputAdornment, OutlinedInput, styled, } from '@mui/material'
 import { ChevronDown, ChevronUp, Search, RotateCcw, Minus } from 'lucide-react'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import CustomButton from '../../Common/Button'
 import CustomTypography from '../../Common/Typography'
 import { corePalette } from '../../../Themes/colours'
@@ -90,7 +90,7 @@ const SampleCell = styled(Box)({
   padding: '12px 16px',
   borderRight: `1px solid ${corePalette.grey50}`,
   borderBottom: `1px solid ${corePalette.grey50}`,
-  backgroundColor: corePalette.white, 
+  backgroundColor: corePalette.white,
   '&:nth-of-type(5n)': {
     borderRight: 'none',
   },
@@ -153,66 +153,102 @@ const PartialAccessContainer = styled(Box)({
   gap: '8px',
 })
 
+interface StudyChangeData {
+  oldCount: number
+  newCount: number
+  addedSamples: string[]
+  removedSamples: string[]
+}
+
 interface StudySampleDropdownProps {
   studyName: string
   accessLevel: string
   sampleCount: string
   totalSamples: string
   iconSrc: string
-  onAccessChange?: (studyName: string, hasChanges: boolean) => void
+  onAccessChange?: (studyName: string, hasChanges: boolean, changeData?: StudyChangeData) => void
 }
 
-// Mock Sample Data
-const mockSamples = Array.from({ length: 40 }, (_, i) => {
-  const sampleNumber = String(i + 1).padStart(2, '0')
+// Mock Sample Data - starting with 18 selected out of 40
+const initialMockSamples = Array.from({ length: 40 }, (_, i) => {
   return {
-    id: `010-1089 S1XXX${sampleNumber}`,
+    id: `S1XXXX`,
     selected: i < 18, 
   }
 })
 
-export default function StudySampleDropdown({
+const StudySampleDropdown = ({
   studyName,
   accessLevel,
   sampleCount,
   totalSamples,
   iconSrc,
   onAccessChange,
-}: StudySampleDropdownProps): JSX.Element {
-  const [expanded, setExpanded] = useState(true) 
+}: StudySampleDropdownProps): JSX.Element => {
+  const [expanded, setExpanded] = useState(true)
   const [sampleListExpanded, setSampleListExpanded] = useState(true)
   const [searchValue, setSearchValue] = useState('')
-  const [samples, setSamples] = useState(mockSamples)
-  const [hasChanges, setHasChanges] = useState(false)
+  const [samples, setSamples] = useState(initialMockSamples)
+  const [initialSamples] = useState(initialMockSamples) 
 
   const selectedCount = samples.filter((sample) => sample.selected).length
+  const initialSelectedCount = initialSamples.filter((sample) => sample.selected).length
+
+  // Check if there are changes from the initial state
+  const hasChanges = samples.some((sample, index) => sample.selected !== initialSamples[index].selected)
+
+  // Calculate actual changes
+  const getChangeData = (): StudyChangeData => {
+    const addedSamples: string[] = []
+    const removedSamples: string[] = []
+
+    samples.forEach((sample, index) => {
+      const wasSelected = initialSamples[index].selected
+      const isSelected = sample.selected
+
+      if (!wasSelected && isSelected) {
+        addedSamples.push(sample.id)
+      } else if (wasSelected && !isSelected) {
+        removedSamples.push(sample.id)
+      }
+    })
+
+    return {
+      oldCount: initialSelectedCount,
+      newCount: selectedCount,
+      addedSamples,
+      removedSamples,
+    }
+  }
+
+  // Updates the parent component when changes occur
+  useEffect(() => {
+    if (hasChanges) {
+      const changeData = getChangeData()
+      onAccessChange?.(studyName, true, changeData)
+    } else {
+      onAccessChange?.(studyName, false)
+    }
+  }, [samples, hasChanges, studyName, onAccessChange])
 
   // Handler for toggling sample selection
   const handleSampleToggle = (sampleId: string, index: number) => {
     setSamples((prev) => prev.map((sample, i) => (i === index ? { ...sample, selected: !sample.selected } : sample)))
-    setHasChanges(true)
-    onAccessChange?.(studyName, true)
   }
 
   // Resets all samples to their initial state
   const handleReset = () => {
-    setSamples(mockSamples)
-    setHasChanges(false)
-    onAccessChange?.(studyName, false)
+    setSamples([...initialSamples])
   }
 
   // Select all samples (should give full access)
   const handleGiveFullAccess = () => {
     setSamples((prev) => prev.map((sample) => ({ ...sample, selected: true })))
-    setHasChanges(true)
-    onAccessChange?.(studyName, true)
   }
 
   // Deselects all samples (should revoke access)
   const handleRevokeAccess = () => {
     setSamples((prev) => prev.map((sample) => ({ ...sample, selected: false })))
-    setHasChanges(true)
-    onAccessChange?.(studyName, true)
   }
 
   // Toggle the main dropdown expansion
@@ -352,11 +388,7 @@ export default function StudySampleDropdown({
             <CustomTypography variant='bodySmall' color={corePalette.grey100}>
               To provide access to specific sample select from the list below.
             </CustomTypography>
-            <CustomTypography
-              variant='bodySmall'
-              fontWeight='medium'
-              sx={{ color: corePalette.green150 }} 
-            >
+            <CustomTypography variant='bodySmall' fontWeight='medium' sx={{ color: corePalette.green150 }}>
               {selectedCount}/{totalSamples} Samples selected
             </CustomTypography>
           </SampleSectionHeader>
@@ -400,7 +432,7 @@ export default function StudySampleDropdown({
                       label={
                         <Box>
                           <span style={{ color: corePalette.offBlack100 }}>010-1089 </span>
-                          <span style={{ color: corePalette.grey100 }}>S1XXX</span>
+                          <span style={{ color: corePalette.grey100 }}>{sample.id}</span>
                         </Box>
                       }
                     />
@@ -414,3 +446,5 @@ export default function StudySampleDropdown({
     </DropdownContainer>
   )
 }
+
+export default StudySampleDropdown
