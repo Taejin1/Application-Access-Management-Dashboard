@@ -135,4 +135,11 @@ export class UsersClient {
     return Array.from(map.values());
   }
 
+  async updateUserSample(userId: string, sampleId: string): Promise<any> {
+    return this.knex('zcc_user_access_control')
+      .where({ user_id: userId, biosample_id: sampleId })
+      // default value is 0, 1 is write as well
+      .update({ is_readonly: 1 });
+  }
+  
 }

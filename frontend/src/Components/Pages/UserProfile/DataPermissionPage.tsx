@@ -308,7 +308,6 @@ export default function DataPermissionPage(): JSX.Element {
   useEffect(() => {
     async function fetchRolesStudiesSamples() {
       try {
-        // hard coded first user id
         const userId = '0159803e-ce66-46aa-ac6a-a5a543f7feef';
         const data = await usersClient.getRolesStudiesSamples(userId);
         console.log('Roles → Studies → Samples:', data);
@@ -316,8 +315,21 @@ export default function DataPermissionPage(): JSX.Element {
         console.error('Failed to fetch roles-studies-samples:', error);
       }
     }
-
     fetchRolesStudiesSamples();
+  }, []);
+
+  useEffect(() => {
+    async function updateUserSample() {
+      try {
+        const userId = '0159803e-ce66-46aa-ac6a-a5a543f7feef';
+        const sampleId = 'WR17V8E7_T_2CB419F5_R';
+        const result = await usersClient.updateUserSample(userId, sampleId);
+        console.log('Updated User Sample:', result);
+      } catch (error) {
+        console.error('Failed to update user sample:', error);
+      }
+    }
+    updateUserSample();
   }, []);
 
   // Handler for access changes in the studies dropdown
