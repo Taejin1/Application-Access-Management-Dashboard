@@ -68,11 +68,12 @@ const PageContainer = styled(Box)({
 
 const HeaderSection = styled(Box)({
   display: 'flex',
-  width: '1440px',
+  width: '100vw',
   padding: '8px 32px',
   alignItems: 'center',
   borderRadius: '0 0 16px 16px',
   backgroundColor: corePalette.white,
+  marginTop: 65,
 })
 
 const HeaderChips = styled(Box)({
@@ -85,8 +86,7 @@ const HeaderChips = styled(Box)({
   border: '1px solid #CED8E2',
   background: '#FFFFFF',
   minHeight: 40,
-  maxWidth: 379,  
-  margin: '0 4px'
+
 })
 
 const CancelBtn = styled(Button)({
@@ -141,7 +141,7 @@ const MenuFooter = styled(Box)({
 })
 
 const SearchInput = styled(OutlinedInput)({
-  width: '320px',
+  width: '380px',
   height: '40px',
   backgroundColor: corePalette.white,
   '& .MuiOutlinedInput-input': {
@@ -173,22 +173,36 @@ const FilterControls = styled(Box)({
   },
 })
 
+const TableSection = styled(Box)({
+  display: 'flex',
+  width: '100vw',
+  padding: '16px 32px',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  gap: '32px',
+  background: '#FFF',
+  marginTop: 22,
+})
+
+const DataTableBox = styled(Box)({
+  width: '100%',
+  border: `1px solid ${corePalette.grey50}`,
+  borderRadius: '8px',
+  overflow: 'hidden',
+});
+
 const TableContainer = styled(Box)({
   flex: 1,
-  margin: '0 32px 30px 32px',
   backgroundColor: corePalette.white,
-  borderRadius: '8px',
-  border: `1px solid ${corePalette.grey50}`,
-  overflow: 'hidden',
-})
+  border: 'none',
+});
 
 const TableHeader = styled(Box)({
   display: 'grid',
-  gridTemplateColumns: '380px 140px 360px 380px 380px 120px',
+  gridTemplateColumns: '290px 90px 271px 367px 350px',
   backgroundColor: corePalette.white,
   borderBottom: `1px solid ${corePalette.grey50}`,
-  padding: '0 24px',
-  height: 38, // used photopea from figma to get height
+  height: 38,
   '& > *': {
     position: 'relative',
     display: 'flex',
@@ -206,18 +220,27 @@ const TableHeader = styled(Box)({
   },
 });
 
+const TableFooter = styled(Box)({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'flex-end',
+  gap: '21px',
+  padding: '16px 24px',
+  backgroundColor: corePalette.white,
+});
+
 const TableRow = styled(Box)<{ isHovered?: boolean }>(({ isHovered }) => ({
   display: 'grid',
-  gridTemplateColumns: '380px 140px 360px 380px 380px 120px',
-  padding: '16px 24px',
+  gridTemplateColumns: '290px 90px 271px 367px 350px',
+  padding: '12px 8px',
   borderBottom: `1px solid ${corePalette.grey30}`,
   backgroundColor: isHovered ? corePalette.grey10 : corePalette.white,
   cursor: 'pointer',
   transition: 'background-color 0.2s ease',
-  '&:hover': {
-    backgroundColor: corePalette.grey10,
-  },
-}))
+  '&:hover': { backgroundColor: corePalette.grey10 },
+  '&:last-child': { borderBottom: 'none' },
+}));
+
 
 const UserCell = styled(Box)({
   display: 'flex',
@@ -258,23 +281,6 @@ const StudiesCell = styled(Box)({
   flexDirection: 'row',
   alignItems: 'center',
   gap: '8px',
-  flexWrap: 'wrap',
-})
-
-const ActionsCell = styled(Box)({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-})
-
-const PaginationContainer = styled(Box)({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'flex-end',
-  gap: '21px',
-  padding: '16px 32px',
-  backgroundColor: corePalette.white,
-  borderTop: `1px solid ${corePalette.grey50}`,
 })
 
 const RowsPerPageContainer = styled(Box)({
@@ -337,6 +343,16 @@ const mockUsers = [
   },
   {
     id: '6',
+    name: 'Kamile Taouk',
+    email: 'ktaouk@ccia.org.au',
+    avatar: 'colour:#E06AD3;#F9C1F2;#FFFFFF',
+    status: 'INACTIVE',
+    groups: ['MTB CHAIR', 'CANCER GENETICIST'],
+    applications: ['ZERO DASH', 'INSIGHTS', 'MTBNOTES'],
+    studies: ['ZERO2', 'PRISM', 'TARGET', 'TELETHONKIDS'],
+  },
+  {
+    id: '7',
     name: 'Kamile Taouk',
     email: 'ktaouk@ccia.org.au',
     avatar: 'colour:#E06AD3;#F9C1F2;#FFFFFF',
@@ -602,82 +618,82 @@ export default function DashboardPage(): JSX.Element {
           />
         </FilterControls>
       </HeaderSection>
-
-      <TableContainer>
-        <TableHeader>
-          <CustomTypography variant='label' color={corePalette.grey100}>
-            USER
-          </CustomTypography>
-          <CustomTypography variant='label' color={corePalette.grey100}>
-            STATUS
-          </CustomTypography>
-          <CustomTypography variant='label' color={corePalette.grey100}>
-            GROUP
-          </CustomTypography>
-          <CustomTypography variant='label' color={corePalette.grey100}>
-            APPLICATIONS
-          </CustomTypography>
-          <CustomTypography variant='label' color={corePalette.grey100}>
-            STUDIES
-          </CustomTypography>
-          <Box />
-        </TableHeader>
-
-        {mockUsers.map((user, index) => (
-          <TableRow 
-            key={user.id}
-            onClick={() => navigate(`users/${user.id}`)}>
-            <UserCell>
-              <CustomAvatar
-                user={{
-                  id: user.id,
-                  azureId: user.id,
-                  givenName: user.name.split(' ')[0],
-                  familyName: user.name.split(' ')[1] || '',
-                  email: user.email,
-                  avatar: user.avatar,
-                }}
-                size='medium'
-              />
-              <UserInfo>
-                <CustomTypography variant='bodyRegular' fontWeight='medium'>
-                  {user.name}
-                </CustomTypography>
-                <CustomTypography variant='bodySmall' color={corePalette.grey100}>
-                  {user.email}
-                </CustomTypography>
-              </UserInfo>
-            </UserCell>
-
-            <StatusCell>{getStatusChip(user.status)}</StatusCell>
-
-            <GroupCell>
-              {user.groups.slice(0, 2).map((group) => getGroupChip(group))}
-              {user.groups.length > 2 && (
-                <CustomChip
-                  label={`+${user.groups.length - 2}`}
-                  colour={corePalette.grey100}
-                  backgroundColour={corePalette.grey30}
-                  fontWeight='medium'
-                  size='small'
+      <TableSection>           
+        <TableContainer>
+          <DataTableBox>
+          <TableHeader>
+            <CustomTypography variant='label' color={corePalette.grey100}>
+              USER
+            </CustomTypography>
+            <CustomTypography variant='label' color={corePalette.grey100}>
+              STATUS
+            </CustomTypography>
+            <CustomTypography variant='label' color={corePalette.grey100}>
+              GROUP
+            </CustomTypography>
+            <CustomTypography variant='label' color={corePalette.grey100}>
+              APPLICATIONS
+            </CustomTypography>
+            <CustomTypography variant='label' color={corePalette.grey100}>
+              STUDIES
+            </CustomTypography>
+          </TableHeader>
+          {mockUsers.map((user, index) => (
+            
+            <TableRow 
+              key={user.id}
+              onClick={() => navigate(`users/${user.id}`)}>
+              <UserCell>
+                <CustomAvatar
+                  user={{
+                    id: user.id,
+                    azureId: user.id,
+                    givenName: user.name.split(' ')[0],
+                    familyName: user.name.split(' ')[1] || '',
+                    email: user.email,
+                    avatar: user.avatar,
+                  }}
+                  size='medium'
                 />
-              )}
-            </GroupCell>
+                <UserInfo>
+                  <CustomTypography variant='bodyRegular' fontWeight='medium'>
+                    {user.name}
+                  </CustomTypography>
+                  <CustomTypography variant='bodySmall' color={corePalette.grey100}>
+                    {user.email}
+                  </CustomTypography>
+                </UserInfo>
+              </UserCell>
 
-            <ApplicationsCell>
-              {user.applications.slice(0, 3).map((app) => getApplicationChip(app))}
-              {user.applications.length > 3 && (
-                <CustomChip
-                  label={`+${user.applications.length - 3}`}
-                  colour={corePalette.grey100}
-                  backgroundColour={corePalette.grey30}
-                  fontWeight='medium'
-                  size='small'
-                />
-              )}
-            </ApplicationsCell>
+              <StatusCell>{getStatusChip(user.status)}</StatusCell>
 
-            <StudiesCell>
+              <GroupCell>
+                {user.groups.slice(0, 2).map((group) => getGroupChip(group))}
+                {user.groups.length > 2 && (
+                  <CustomChip
+                    label={`+${user.groups.length - 2}`}
+                    colour={corePalette.grey100}
+                    backgroundColour={corePalette.grey30}
+                    fontWeight='medium'
+                    size='small'
+                  />
+                )}
+              </GroupCell>
+
+              <ApplicationsCell>
+                {user.applications.slice(0, 3).map((app) => getApplicationChip(app))}
+                {user.applications.length > 3 && (
+                  <CustomChip
+                    label={`+${user.applications.length - 3}`}
+                    colour={corePalette.grey100}
+                    backgroundColour={corePalette.grey30}
+                    fontWeight='medium'
+                    size='small'
+                  />
+                )}
+              </ApplicationsCell>
+
+             <StudiesCell>
               {user.studies.slice(0, 4).map((study) => (
                 <CustomChip
                   key={study}
@@ -697,60 +713,55 @@ export default function DashboardPage(): JSX.Element {
                   size='small'
                 />
               )}
-            </StudiesCell>
 
-            <ActionsCell>
               <IconButton
                 size='small'
                 onClick={(e) => handleMenuClick(e, user.id)}
                 >
                 <EllipsisVertical/>
               </IconButton>
-            </ActionsCell>
-          </TableRow>
-        ))}
-      </TableContainer>
+            </StudiesCell>
+            </TableRow>
+          ))}
+          </DataTableBox>
+            <TableFooter>
+              <RowsPerPageContainer>
+                <CustomTypography variant='bodySmall' color={corePalette.grey100}>
+                  Rows per page
+                </CustomTypography>
+                <FormControl size='small'>
+                  <Select
+                    value={rowsPerPage}
+                    onChange={(e) => setRowsPerPage(Number(e.target.value))}
+                    sx={{
+                      '& .MuiSelect-select': {
+                        padding: '0px 8px',
+                        fontSize: '14px',
+                      },
+                    }}
+                  >
+                    <MenuItem value={10}>10</MenuItem>
+                    <MenuItem value={20}>20</MenuItem>
+                    <MenuItem value={50}>50</MenuItem>
+                  </Select>
+                </FormControl>
+              </RowsPerPageContainer>
 
-      <PaginationContainer>
-        <RowsPerPageContainer>
-          <CustomTypography variant='bodySmall' color={corePalette.grey100}>
-            Rows per page
-          </CustomTypography>
-          <FormControl size='small'>
-            <Select
-              value={rowsPerPage}
-              onChange={(e) => setRowsPerPage(Number(e.target.value))}
-              sx={{
-                minWidth: '60px',
-                height: '32px',
-                '& .MuiSelect-select': {
-                  padding: '0px 8px',
-                  fontSize: '14px',
-                  marginTop: '-2px',
-                },
-              }}
-            >
-              <MenuItem value={10}>10</MenuItem>
-              <MenuItem value={20}>20</MenuItem>
-              <MenuItem value={50}>50</MenuItem>
-            </Select>
-          </FormControl>
-        </RowsPerPageContainer>
-
-        <Pagination
-          count={10}
-          page={currentPage}
-          onChange={(_, page) => setCurrentPage(page)}
-          shape='rounded'
-          sx={{
-            '& .MuiPaginationItem-root': {
-              fontSize: '14px',
-              minWidth: '32px',
-              height: '32px',
-            },
-          }}
-        />
-      </PaginationContainer>
+              <Pagination
+                count={10}
+                page={currentPage}
+                onChange={(_, page) => setCurrentPage(page)}
+                shape='rounded'
+                sx={{
+                  '& .MuiPaginationItem-root': {
+                    fontSize: '14px',
+                    minWidth: '32px',
+                  },
+                }}
+              />
+          </TableFooter>
+        </TableContainer>
+      </TableSection>
 
       <Menu
         anchorEl={anchorEl}
@@ -806,7 +817,7 @@ export default function DashboardPage(): JSX.Element {
               onDelete={() => toggleFilter(f)}
               deleteIcon={<Box component='img' src={vectorSrc} sx={{ width: 12, height: 12 }} />}
               sx={{
-                bgcolor: '#FFF',
+                bgcolor: '#ECF0F3',
                 border: '1px solid #CED8E2',
                 borderRadius: '4px',
                 color: '#273957',
