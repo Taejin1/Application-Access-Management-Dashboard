@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Controller, Get, Put, Param, Query } from '@nestjs/common';
 import { UsersService } from 'src/Services/Users/Users.service';
 
 @Controller('/auth/users')
@@ -30,6 +30,11 @@ export class UsersController {
   @Get(':userId/app-role-scopes')
   async getAppRoleScopes(@Param('userId') userId: string): Promise<any[]> {
     return this.usersService.getUserAppRoleScopes(userId);
+  }
+
+  @Get(':userId/roles-studies-samples')
+  async getRolesStudiesSamples(@Param('userId') userId: string): Promise<any[]> {
+    return this.usersService.getRolesStudiesSamples(userId);
   }
 
 }

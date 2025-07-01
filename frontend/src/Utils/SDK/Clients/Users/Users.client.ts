@@ -7,6 +7,7 @@ export interface IUsersClient {
   getUserById(userId: string): Promise<IUserWithMetadata>;
   getUserByAzureId(azureId: string): Promise<IUserWithMetadata>;
   getUserAppRoleScopes(userId: string): Promise<any[]>;
+  getRolesStudiesSamples(userId: string): Promise<any[]>;
 }
 
 export function createUsersClient(instance: AxiosInstance): IUsersClient {
@@ -38,11 +39,17 @@ export function createUsersClient(instance: AxiosInstance): IUsersClient {
     return resp.data;
   }
 
+  async function getRolesStudiesSamples(userId: string): Promise<any[]> {
+    const resp = await instance.get(`/auth/users/${userId}/roles-studies-samples`);
+    return resp.data;
+  }
+
   return {
     getAllUsers,
     getCurrentUser,
     getUserById,
     getUserByAzureId,
     getUserAppRoleScopes,
+    getRolesStudiesSamples,
   };
 }

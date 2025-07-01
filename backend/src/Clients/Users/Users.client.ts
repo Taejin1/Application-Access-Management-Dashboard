@@ -72,4 +72,54 @@ export class UsersClient {
     return Array.from(map.values());
   }
 
+  async getRolesStudiesSamples(userId: string): Promise<any[]> {
+    const rows = await this.knex
+      .select(
+        'role.id as roleId',
+        'role.name as roleName',
+        'study.id as studyId',
+        'study.name as studyName',
+        'uac.biosample_id as sampleId'
+      )
+      .from('zcc_user_role_xref as urx')
+      .join('zcc_role as role', 'urx.role_id', 'role.id')
+      .leftJoin('zcc_user_access_control as uac', 'urx.user_id', 'uac.user_id')
+      .leftJoin('zcc_study as study', 'uac.study_id', 'study.id')
+      .where('urx.user_id', userId);
+
+    const map = new Map();
+
+    for (const row of rows) {
+      if (!map.has(row.roleId)) {
+        map.set(row.roleId, {
+          roleId: row.roleId,
+          roleName: row.roleName,
+          studies: [],
+        });
+      }
+
+      const role = map.get(row.roleId);
+
+      if (!row.studyId) continue;
+
+      let study = role.studies.find((s) => s.studyId === row.studyId);
+      if (!study) {
+        study = {
+          studyId: row.studyId,
+          studyName: row.studyName,
+          sampleLists: [],
+        };
+        role.studies.push(study);
+      }
+
+      if (row.sampleId) {
+        study.sampleLists.push({
+          samples: [row.sampleId],
+        });
+      }
+    }
+
+    return Array.from(map.values());
+  }
+
 }

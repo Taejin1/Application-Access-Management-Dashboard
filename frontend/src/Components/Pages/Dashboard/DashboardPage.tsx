@@ -299,6 +299,21 @@ export default function DashboardPage(): JSX.Element {
   const [selectedFilters, setSelectedFilters] = useState<string[]>([])
   const [selectedSort, setSelectedSort] = useState<string>("name")
 
+  useEffect(() => {
+    async function fetchRolesStudiesSamples() {
+      try {
+        // hard coded first user id
+        const userId = '0159803e-ce66-46aa-ac6a-a5a543f7feef';
+        const data = await usersClient.getRolesStudiesSamples(userId);
+        console.log('Roles → Studies → Samples:', data);
+      } catch (error) {
+        console.error('Failed to fetch roles-studies-samples:', error);
+      }
+    }
+
+    fetchRolesStudiesSamples();
+  }, []);
+
   // API request test useEffect
 // useEffect(() => {
 //     async function fetchAll() {
