@@ -33,6 +33,19 @@ export class UsersClient {
     return this.knex('zcc_user').where('id', userId).first();
   }
 
+  async getUserDetails(userId: string): Promise<any> {
+    return this.knex('zcc_user')
+      .select({
+        id: 'id',
+        name: this.knex.raw("CONCAT(given_name, ' ', family_name)"),
+        email: 'email',
+        is_active: 'is_active',
+        avatar: 'avatar_source'
+      })
+      .where('id', userId)
+      .first();
+  }
+
   async getUserAppRoleScopes(userId: string): Promise<any[]> {
     const rows = await this.knex
       .select(

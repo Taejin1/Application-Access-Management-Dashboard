@@ -22,6 +22,11 @@ export class UsersController {
     return this.usersService.getUserById(userId);
   }
 
+  @Get(':userId/details')
+  async getUserDetails(@Param('userId') userId: string): Promise<any> {
+    return this.usersService.getUserDetails(userId);
+  }
+
   @Get('azure/:azureId')
   async getUserByAzureId(@Param('azureId') azureId: string): Promise<any> {
     return this.usersService.getUserByAzureId(azureId);
