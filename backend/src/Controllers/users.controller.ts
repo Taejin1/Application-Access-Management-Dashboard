@@ -42,4 +42,9 @@ export class UsersController {
     return this.usersService.getRolesStudiesSamples(userId);
   }
 
+  @Put(':userId/samples/:sampleId')
+  async updateUserSample(@Param('userId') userId: string, @Param('sampleId') sampleId: string): Promise<any> {
+    return this.usersService.updateUserSample(userId, sampleId);
+  }
+
 }

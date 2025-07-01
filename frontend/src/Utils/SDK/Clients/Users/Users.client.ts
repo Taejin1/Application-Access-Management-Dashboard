@@ -9,6 +9,7 @@ export interface IUsersClient {
   getUserAppRoleScopes(userId: string): Promise<any[]>;
   getRolesStudiesSamples(userId: string): Promise<any[]>;
   getUserDetails(userId: string): Promise<{ id: string; name: string; email: string, is_active: boolean, avatar: string }>;
+  updateUserSample(userId: string, sampleId: string): Promise<any>;
 }
 
 export function createUsersClient(instance: AxiosInstance): IUsersClient {
@@ -50,6 +51,11 @@ export function createUsersClient(instance: AxiosInstance): IUsersClient {
     return resp.data;
   }
 
+  async function updateUserSample(userId: string, sampleId: string): Promise<any> {
+    const resp = await instance.put(`/auth/users/${userId}/samples/${sampleId}`);
+    return resp.data;
+  }
+
   return {
     getAllUsers,
     getCurrentUser,
@@ -58,5 +64,6 @@ export function createUsersClient(instance: AxiosInstance): IUsersClient {
     getUserDetails,
     getUserAppRoleScopes,
     getRolesStudiesSamples,
+    updateUserSample,
   };
 }
