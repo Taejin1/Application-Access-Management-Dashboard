@@ -1,6 +1,6 @@
 import { Box, IconButton, styled } from '@mui/material'
 import { ChevronDown } from 'lucide-react'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import CustomButton from '../../Common/Button'
 import CustomChip from '../../Common/Chip'
 import CustomTypography from '../../Common/Typography'
@@ -8,6 +8,12 @@ import { corePalette, chipColours } from '../../../Themes/colours'
 import logoMiniSrc from '../../Icons/logo_mini.svg'
 import StudySampleDropdown from './StudySampleDropdown'
 import ConfirmAccessModal from './ConfirmAccessModal'
+import { createUsersClient } from '../../../Utils/SDK/Clients/Users/Users.client';
+import axios from 'axios';
+
+const BASE_URL = import.meta.env.VITE_BASE_URL || 'http://localhost:3001/';
+const axiosInstance = axios.create({ baseURL: BASE_URL });
+const usersClient = createUsersClient(axiosInstance);
 
 const PageContainer = styled(Box)({
   display: 'flex',
@@ -298,6 +304,21 @@ export default function DataPermissionPage(): JSX.Element {
   const [modifiedStudies, setModifiedStudies] = useState<Set<string>>(new Set())
   const [studyChanges, setStudyChanges] = useState<Map<string, StudyChangeData>>(new Map())
   const [showConfirmModal, setShowConfirmModal] = useState<boolean>(false)
+
+  useEffect(() => {
+    async function fetchRolesStudiesSamples() {
+      try {
+        // hard coded first user id
+        const userId = '0159803e-ce66-46aa-ac6a-a5a543f7feef';
+        const data = await usersClient.getRolesStudiesSamples(userId);
+        console.log('Roles → Studies → Samples:', data);
+      } catch (error) {
+        console.error('Failed to fetch roles-studies-samples:', error);
+      }
+    }
+
+    fetchRolesStudiesSamples();
+  }, []);
 
   // Handler for access changes in the studies dropdown
   const handleAccessChange = (studyName: string, hasChanges: boolean, changeData?: StudyChangeData) => {
