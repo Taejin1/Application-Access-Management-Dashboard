@@ -17,6 +17,11 @@ export class UsersController {
   //   return this.userService.getCurrentUser();
   // }
 
+  @Get('allUsersInfo')
+  async getAllUsersInfo(@Query() query: any): Promise<any[]> {
+    return this.usersService.getAllUsersInfo(query);
+  }
+
   @Get(':userId')
   async getUserById(@Param('userId') userId: string): Promise<any> {
     return this.usersService.getUserById(userId);

@@ -32,6 +32,11 @@ export class UsersService {
   async getAllUsers(query?: any): Promise<any[]> {
     return this.usersClient.getAllUsers(query);
   }
+
+  async getAllUsersInfo(query?: any): Promise<any[]> {
+    return this.usersClient.getAllUsersInfo(query);
+  }
+
   // async getCurrentUser(): Promise<any> {
   //   return this.usersClient.getCurrentUser();
   // }
