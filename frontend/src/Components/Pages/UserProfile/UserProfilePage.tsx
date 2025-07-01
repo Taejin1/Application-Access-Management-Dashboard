@@ -9,23 +9,6 @@ import { useParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useBaseSDK } from "../../../Contexts/BaseSDKContext";
 
-// dummy data
-  const apps = [
-    {
-      icon: LogoMini,
-      name: 'ZERO Dash',
-      roles: ['ADMIN', 'CURATOR', 'MTB CHAIR'],
-    },
-    { icon: GeneIcon, name: 'Insights', roles: ['ASSIGNED ROLE'] },
-    {
-      icon: LogoMini,
-      name: 'Zero Conductor',
-      roles: ['ASSIGNED ROLE'],
-    },
-    { icon: LogoMini, name: 'MTBNotes', roles: ['NO ACCESS'] },
-    { icon: LogoMini, name: 'Beacon', roles: ['NO ACCESS'] },
-  ];
-
 export default function UserProfilePage(): JSX.Element {
 
   // // Test for getUserDetails API call 
@@ -48,18 +31,10 @@ export default function UserProfilePage(): JSX.Element {
   //   fetchUser();
   // }, [id, auth]);
 
-    const userGroups = ['ADMIN', 'CURATOR', 'MTB CHAIR'];
     return (
         <>
-            <UserProfileHeader/>
-            <ApplicationsDataGroup/>
-            <ProfileContentWrapper>
-              <UserGroupsSection
-                groups={userGroups}
-                onEdit={() => console.log('Edit groups clicked')}
-              />
-              <ApplicationsAccessList apps={apps} />
-            </ProfileContentWrapper>
+          <UserProfileHeader/>
+          <ApplicationsDataGroup/>
         </>
     );
 }
