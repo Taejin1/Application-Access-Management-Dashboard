@@ -358,7 +358,7 @@ export default function DashboardPage(): JSX.Element {
   const [selectedFilters, setSelectedFilters] = useState<string[]>([])
   const [selectedSort, setSelectedSort] = useState<string>("name")
 
-  // API request test useEffect
+//   // API request test useEffect
 // useEffect(() => {
 //     async function fetchAll() {
 //       try {
@@ -375,6 +375,10 @@ export default function DashboardPage(): JSX.Element {
 //       // 3. Retrieve applications with roles and scopes for a user
 //       const userWithRolesAndScopes = await usersClient.getUserAppRoleScopes(exampleUserId);
 //       console.log('✅ Applications with Roles and Scopes:', userWithRolesAndScopes);
+
+//       // 3. Retrieve all user info with full name, email, status, groups, applications & studies 
+//       const allUsersInfos = await usersClient.getAllUsersInfo();
+//       console.log('✅ All Users Info:', allUsersInfos);
 
 //         // Groups
 //         // const groupsResp = await groupsClient.getAllGroups();

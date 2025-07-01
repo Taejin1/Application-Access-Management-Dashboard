@@ -18,7 +18,7 @@ export class UsersController {
   // }
 
   @Get('allUsersInfo')
-  async getAllUsersInfo(@Query() query: any): Promise<any> {
+  async getAllUsersInfo(@Query() query: any): Promise<any[]> {
     return this.usersService.getAllUsersInfo(query);
   }
 

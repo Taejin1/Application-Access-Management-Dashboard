@@ -4,6 +4,7 @@ import { IFetchUsersFilter, IUserWithMetadata } from '../../../../Types/User/Use
 export interface IUsersClient {
   getCurrentUser(): Promise<IUserWithMetadata>;
   getAllUsers(params?: IFetchUsersFilter): Promise<IUserWithMetadata[]>;
+  getAllUsersInfo(params?: IFetchUsersFilter): Promise<any[]>;
   getUserById(userId: string): Promise<IUserWithMetadata>;
   getUserByAzureId(azureId: string): Promise<IUserWithMetadata>;
   getUserAppRoleScopes(userId: string): Promise<any[]>;
@@ -22,6 +23,12 @@ export function createUsersClient(instance: AxiosInstance): IUsersClient {
 
   async function getCurrentUser(): Promise<IUserWithMetadata> {
     const resp = await instance.get('/auth/users/me');
+    return resp.data;
+  }
+  async function getAllUsersInfo(params?: IFetchUsersFilter): Promise<any[]> {
+    const resp = await instance.get('/auth/users/allUsersInfo', {
+      params,
+    });
     return resp.data;
   }
 
@@ -59,6 +66,7 @@ export function createUsersClient(instance: AxiosInstance): IUsersClient {
   return {
     getAllUsers,
     getCurrentUser,
+    getAllUsersInfo,
     getUserById,
     getUserByAzureId,
     getUserDetails,

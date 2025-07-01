@@ -48,7 +48,6 @@ export class UsersClient {
     .leftJoin('zcc_application as a', 'r.application_id', 'a.id')
     .leftJoin('zcc_user_access_control as uac', 'ur.user_id', 'uac.user_id')
     .leftJoin('zcc_study as study', 'uac.study_id', 'study.id')
-    .where('u.is_application', 0)
     .groupBy('u.id', 'u.given_name', 'u.family_name', 'u.email', 'u.is_active')
     .orderBy('u.family_name', 'u.given_name', 'asc');
   }
