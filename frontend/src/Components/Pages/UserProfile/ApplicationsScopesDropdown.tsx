@@ -1,7 +1,7 @@
-import { Box, styled, IconButton, Collapse } from '@mui/material';
+import { Box, styled, IconButton, Collapse, FormControlLabel, Checkbox } from '@mui/material';
 import { ChevronDown, ChevronUp, Check } from 'lucide-react';
 import { useState } from 'react';
-import { corePalette } from '../../../Themes/colours';
+import { corePalette, significanceColours } from '../../../Themes/colours';
 import CustomTypography from '../../Common/Typography';
 import CustomChip from '../../Common/Chip';
 
@@ -37,24 +37,8 @@ const DropdownContainer = styled(Box)({
   marginBottom: '16px',
 });
 
-const AppSectionHeader = styled(Box)({
-  display: 'flex',
-  justifyContent: 'space-between',
-  alignItems: 'center',
-  marginBottom: '16px',
-})
-
-const SectionHeader = styled(Box)<{ expanded?: boolean }>(({ expanded }) => ({
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  padding: '20px 24px',
-  cursor: 'pointer',
-  borderBottom: expanded ? `1px solid ${corePalette.grey30}` : 'none',
-}));
-
 const Row = styled(Box)({
-  /*display: 'flex',
+  display: 'flex',
   alignItems: 'center',
   padding: '16px',
   gap: '16px',
@@ -62,17 +46,7 @@ const Row = styled(Box)({
   border: `1px solid ${corePalette.grey30}`,
   borderRadius: '16px',
   background: corePalette.white,
-  cursor: 'pointer',*/
-
-  display: 'flex',
-  alignItems: 'center',
-  padding: '16px',
-  gap: '16px',
   cursor: 'pointer',
-  borderRadius: '12px',
-  border: `1px solid ${corePalette.grey50}`,
-  background: corePalette.white,
-  width: '100%',
 });
 
 const IconWrapper = styled(Box)({
@@ -109,30 +83,185 @@ const DropdownWrapper = styled(Box)({
   marginLeft: 'auto',
 });
 
-const ScopesGrid = styled(Box)({
-  display: 'grid',
-  gridTemplateColumns: 'repeat(4, 1fr)',
-  gap: '16px',
-
-  padding: '0 24px 24px 24px', //?
+const ExpandedContent = styled(Box)({
+  padding: '24px',
 });
 
-const ScopeRow = styled(Box)({
+const AppSectionHeader = styled(Box)({
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
-  padding: '12px 16px',
-  border: `1px solid ${corePalette.grey30}`,
+  marginBottom: '16px',
+})
+
+const SectionHeader = styled(Box)<{ expanded?: boolean }>(({ expanded }) => ({
+  display: 'flex',
+  padding: '12px',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  alignSelf: 'stretch',
+
+  borderBottom: `1px solid ${corePalette.grey50}`,
+  cursor: 'pointer',
+}));
+
+const AllScopesWrapper = styled(Box) ({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  alignSelf: 'stretch',
   borderRadius: '8px',
-  
-  //background: corePalette.white,
+  border: '1px solid #CED8E2',
+  background: 'rgba(255, 255, 255, 0.50)',
+  backdropFilter: 'blur(50px)',
+})
+
+const CountBadge = styled(Box)({
+  display: 'flex',
+  height: '24px',
+  padding: '4px 8px',
+  justifyContent: 'center',
+  alignItems: 'center',
+  gap: '4px',
+  borderRadius: '24px',
+  background: significanceColours.green0,
 });
 
-const CheckIcon = styled(Check)({
-  color: corePalette.green150,
-  width: '16px',
-  height: '16px',
+export const CountBadgeNeutral = styled(Box)({
+  display: 'flex',
+  height: '24px',
+  padding: '4px 8px',
+  justifyContent: 'center',
+  alignItems: 'center',
+  gap: '4px',
+  borderRadius: '24px',
+  background: corePalette.grey30,
 });
+
+/*export const ScopeNameStyle = {
+  color: corePalette.offBlack100,
+  fontFamily: 'Roboto',
+  fontSize: '16px',
+  fontStyle: 'normal',
+  fontWeight: 500,
+  lineHeight: '150%',
+  letterSpacing: '0.32px',
+};
+
+export const countBadgeTextStyle = {
+  color: corePalette.offBlack100,
+  fontFamily: 'Roboto',
+  fontSize: '12px',
+  fontWeight: 500,
+  lineHeight: '150%',
+};*/
+
+/*const ScopesGrid = styled(Box)({
+  display: 'flex',
+  alignItems: 'flex-start',
+  alignContent: 'flex-start',
+  alignSelf: 'stretch',
+  flexWrap: 'wrap',
+  borderBottom: `1px solid #CED8E2`,
+  background: corePalette.grey10,
+});
+
+const ScopeCell = styled(Box)({
+  display: 'flex',
+  width: '336px',
+  height: '88px',
+  padding: '16px',
+  flexDirection: 'column',
+  justifyContent: 'center',
+  alignItems: 'center',
+  gap: '12px',
+  borderRight: '1px solid #CED8E2',
+  borderBottom: '1px solid #CED8E2',
+
+  '&:nth-of-type(4n)': {
+    borderRight: 'none',
+  },
+  '&:nth-last-of-type(-n+4)': {
+    borderBottom: 'none',
+  },
+})*/
+
+const ScopesGrid = styled(Box)({
+  display: 'flex',
+  flexWrap: 'wrap',
+  //borderTop: '1px solid #CED8E2',
+  //borderLeft: '1px solid #CED8E2',
+  borderBottom: '1px solid #CED8E2',
+})
+
+// todo : implement responsiveness
+const ScopeCell = styled(Box)({
+  width: '25%',
+  height: '88px',
+  boxSizing: 'border-box',
+  display: 'flex',
+  flexDirection: 'column',
+  justifyContent: 'center',
+  alignItems: 'center',
+  padding: '16px',
+  borderRight: '1px solid #CED8E2',
+  borderBottom: '1px solid #CED8E2',
+  backgroundColor: corePalette.grey10, //todo: colour?
+  '&:nth-of-type(4n)': {
+    borderRight: 'none',
+  },
+  '&:nth-last-of-type(-n+4)': {
+    borderBottom: 'none',
+  },
+})
+
+const ScopeItem = styled(FormControlLabel)({
+  margin: 0,
+  width: '100%',
+  '& .MuiFormControlLabel-label': {
+    fontSize: '14px',
+    flex: 1,
+  },
+})
+
+export const CHECKBOX_ICONS = {
+  icon: (
+    <Box
+      sx={{
+        display: 'flex',
+        width: '24px',
+        height: '24px',
+        padding: '3px',
+        justifyContent: 'center',
+        alignItems: 'center',
+        flexShrink: 0,
+        aspectRatio: '1/1',
+        border: `1px solid ${corePalette.grey50}`, //not in figma
+        borderRadius: '4px', //not in figma
+        backgroundColor: corePalette.white,
+      }}
+    />
+  ),
+  checkedIcon: (
+    <Box
+      sx={{
+        display: 'flex',
+        width: '24px',
+        height: '24px',
+        padding: '3px',
+        justifyContent: 'center',
+        alignItems: 'center',
+        flexShrink: 0,
+        aspectRatio: '1/1',
+        backgroundColor: corePalette.green150,
+        borderRadius: '4px', //not in figma
+        opacity: 0.5,
+      }}
+    >
+      <Check size={16} color="#fff" />
+    </Box>
+  ),
+};
 
 export default function ApplicationsScopesDropdown({ icon, name, roles, idx } : ApplicationsScopesDropdownProps) {
   const [expanded, setExpanded] = useState(false);
@@ -142,6 +271,21 @@ export default function ApplicationsScopesDropdown({ icon, name, roles, idx } : 
   const [evidenceOpen, setEvidenceOpen] = useState(false);
   const [fileOpen, setFileOpen] = useState(false);
   const [commonOpen, setCommonOpen] = useState(false);
+
+  const [scopes, setScopes] = useState(
+    curationScopes.map((scope) => ({ id: scope, checked: false }))
+  );
+
+  const selectedCount = scopes.filter(scope => scope.checked).length;
+  const totalCount = scopes.length;
+
+  const handleScopeToggle = (index: number) => {
+  setScopes((prev) =>
+    prev.map((scope, i) =>
+      i === index ? { ...scope, checked: !scope.checked } : scope
+      )
+    );
+  };
 
   return (
     <DropdownContainer>
@@ -181,121 +325,308 @@ export default function ApplicationsScopesDropdown({ icon, name, roles, idx } : 
         </DropdownWrapper>
       </Row>
 
-            <Collapse in={expanded}>
-        {/* Curation scopes */}
-        <SectionHeader expanded={curationOpen} onClick={() => setCurationOpen(!curationOpen)}>
-          <CustomTypography variant="bodyRegular" fontWeight="medium">
-            Curation scopes
-          </CustomTypography>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <CustomTypography variant="bodySmall">15/15</CustomTypography>
-            <IconButton size="small">
-              {curationOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-            </IconButton>
-          </Box>
-        </SectionHeader>
+      <Collapse in={expanded}>
+          <ExpandedContent>
+            <AppSectionHeader>
+              <CustomTypography
+                sx={{
+                  fontFamily: 'Roboto',
+                  fontSize: '20px',
+                  fontWeight: 500,
+                  lineHeight: '150%',
+                  letterSpacing: '0.2px',
+                  display: 'flex',
+                  gap: '4px',
+                }}
+              >
+                <span style={{ color: corePalette.offBlack100 }}>Role scopes for</span>
+                <span style={{ color: corePalette.green150 }}>{name}</span>
+              </CustomTypography>
+            </AppSectionHeader>
+
+          <AllScopesWrapper>
+            <SectionHeader expanded={curationOpen} onClick={() => setCurationOpen(!curationOpen)}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <CustomTypography
+                  sx={{
+                    color: corePalette.offBlack100,
+                    fontFamily: 'Roboto',
+                    fontSize: '16px',
+                    fontStyle: 'normal',
+                    fontWeight: 500,
+                    lineHeight: '150%',
+                    letterSpacing: '0.32px',
+                  }}
+                >
+                  Curation scopes
+                </CustomTypography>
+
+                <CountBadge>
+                  <CustomTypography
+                    sx={{
+                      color: corePalette.green300,
+                      fontFamily: 'Roboto',
+                      fontSize: '12px',
+                      fontWeight: 500,
+                      lineHeight: '150%',
+                    }}
+                  >
+                  {selectedCount}/{totalCount}
+                  </CustomTypography>
+                </CountBadge>
+              </Box>
+            
+              <IconButton size="small">
+                {curationOpen ? <ChevronUp size={20} strokeWidth={2} /> : <ChevronDown size={20} strokeWidth={2} />}
+              </IconButton>
+          </SectionHeader>
+
         <Collapse in={curationOpen}>
           <ScopesGrid>
-            {curationScopes.map((scope) => (
-              <ScopeRow key={scope}>
-                <CustomTypography variant="bodySmall">{scope}</CustomTypography>
-                <CheckIcon />
-              </ScopeRow>
+            {scopes.map((scope, index) => (
+              <ScopeCell key={`${scope}-${index}`}>
+                <ScopeItem
+                  control={
+                    <Checkbox
+                      checked={scope.checked}
+                      onChange={() => handleScopeToggle(index)}
+                      {...CHECKBOX_ICONS}
+                      sx={{
+                        width: '18px',
+                        height: '18px',
+                        flexShrink: 0,
+                        p: 0,
+                      }}
+                    />
+                  }
+
+              label={
+                <CustomTypography
+                  sx={{
+                    color: '#1F313D',
+                    textAlign: 'center',
+                    fontFamily: 'Roboto',
+                    fontSize: '14px',
+                    fontStyle: 'normal',
+                    fontWeight: 500,
+                    lineHeight: '140%',
+                    letterSpacing: '0.14px',
+                    alignSelf: 'stretch',
+                  }}
+                >
+                  {scope.id}
+                </CustomTypography>
+              }
+              labelPlacement="top"
+            />
+              </ScopeCell>
             ))}
+
+              {/* PAD the last row to always fill */}
+              {Array.from({
+                length: (4 - (curationScopes.length % 4)) % 4,
+              }).map((_, i) => (
+                <ScopeCell
+                  key={`placeholder-${i}`}
+                  sx={{
+                    background: 'transparent',
+                    borderRight: '1px solid #CED8E2',
+                    borderBottom: '1px solid #CED8E2',
+                  }}
+                />
+              ))}
           </ScopesGrid>
         </Collapse>
 
+        {/* TODO: Make functions for repeated code below*/}
         {/* Clinical scopes */}
         <SectionHeader expanded={clinicalOpen} onClick={() => setClinicalOpen(!clinicalOpen)}>
-          <CustomTypography variant="bodyRegular" fontWeight="medium">
-            Clinical scopes
-          </CustomTypography>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <CustomTypography variant="bodySmall">0/6</CustomTypography>
-            <IconButton size="small">
-              {clinicalOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-            </IconButton>
-          </Box>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <CustomTypography
+                  sx={{
+                    color: corePalette.offBlack100,
+                    fontFamily: 'Roboto',
+                    fontSize: '16px',
+                    fontStyle: 'normal',
+                    fontWeight: 500,
+                    lineHeight: '150%',
+                    letterSpacing: '0.32px',
+                  }}
+                >
+                  Clinical scopes
+                </CustomTypography>
+
+                <CountBadgeNeutral>
+                  <CustomTypography
+                    sx={{
+                      color: corePalette.offBlack100,
+                      fontFamily: 'Roboto',
+                      fontSize: '12px',
+                      fontWeight: 500,
+                      lineHeight: '150%',
+                    }}
+                  >
+                  0/6
+                  </CustomTypography>
+                </CountBadgeNeutral>
+              </Box>
+            
+              <IconButton size="small">
+                {clinicalOpen ? <ChevronUp size={20} strokeWidth={2} /> : <ChevronDown size={20} strokeWidth={2} />}
+              </IconButton>
         </SectionHeader>
-        <Collapse in={clinicalOpen}>
-          <ScopesGrid>
-            <CustomTypography variant="bodySmall">No scopes yet</CustomTypography>
-          </ScopesGrid>
-        </Collapse>
 
         {/* Report scopes */}
         <SectionHeader expanded={reportOpen} onClick={() => setReportOpen(!reportOpen)}>
-          <CustomTypography variant="bodyRegular" fontWeight="medium">
-            Report scopes
-          </CustomTypography>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <CustomTypography variant="bodySmall">0/15</CustomTypography>
-            <IconButton size="small">
-              {reportOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-            </IconButton>
-          </Box>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <CustomTypography
+                  sx={{
+                    color: corePalette.offBlack100,
+                    fontFamily: 'Roboto',
+                    fontSize: '16px',
+                    fontStyle: 'normal',
+                    fontWeight: 500,
+                    lineHeight: '150%',
+                    letterSpacing: '0.32px',
+                  }}
+                >
+                  Report scopes
+                </CustomTypography>
+
+                <CountBadgeNeutral>
+                  <CustomTypography
+                    sx={{
+                      color: corePalette.offBlack100,
+                      fontFamily: 'Roboto',
+                      fontSize: '12px',
+                      fontWeight: 500,
+                      lineHeight: '150%',
+                    }}
+                  >
+                  0/15
+                  </CustomTypography>
+                </CountBadgeNeutral>
+              </Box>
+            
+              <IconButton size="small">
+                {reportOpen ? <ChevronUp size={20} strokeWidth={2} /> : <ChevronDown size={20} strokeWidth={2} />}
+              </IconButton>
         </SectionHeader>
-        <Collapse in={reportOpen}>
-          <ScopesGrid>
-            <CustomTypography variant="bodySmall">No scopes yet</CustomTypography>
-          </ScopesGrid>
-        </Collapse>
 
         {/* Evidence scopes */}
         <SectionHeader expanded={evidenceOpen} onClick={() => setEvidenceOpen(!evidenceOpen)}>
-          <CustomTypography variant="bodyRegular" fontWeight="medium">
-            Evidence scopes
-          </CustomTypography>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <CustomTypography variant="bodySmall">0/2</CustomTypography>
-            <IconButton size="small">
-              {evidenceOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-            </IconButton>
-          </Box>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <CustomTypography
+                  sx={{
+                    color: corePalette.offBlack100,
+                    fontFamily: 'Roboto',
+                    fontSize: '16px',
+                    fontStyle: 'normal',
+                    fontWeight: 500,
+                    lineHeight: '150%',
+                    letterSpacing: '0.32px',
+                  }}
+                >
+                  Evidence scopes
+                </CustomTypography>
+
+                <CountBadgeNeutral>
+                  <CustomTypography
+                    sx={{
+                      color: corePalette.offBlack100,
+                      fontFamily: 'Roboto',
+                      fontSize: '12px',
+                      fontWeight: 500,
+                      lineHeight: '150%',
+                    }}
+                  >
+                  0/2
+                  </CustomTypography>
+                </CountBadgeNeutral>
+              </Box>
+            
+              <IconButton size="small">
+                {evidenceOpen ? <ChevronUp size={20} strokeWidth={2} /> : <ChevronDown size={20} strokeWidth={2} />}
+              </IconButton>
         </SectionHeader>
-        <Collapse in={evidenceOpen}>
-          <ScopesGrid>
-            <CustomTypography variant="bodySmall">No scopes yet</CustomTypography>
-          </ScopesGrid>
-        </Collapse>
 
         {/* File scopes */}
         <SectionHeader expanded={fileOpen} onClick={() => setFileOpen(!fileOpen)}>
-          <CustomTypography variant="bodyRegular" fontWeight="medium">
-            File scopes
-          </CustomTypography>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <CustomTypography variant="bodySmall">0/1</CustomTypography>
-            <IconButton size="small">
-              {fileOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-            </IconButton>
-          </Box>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <CustomTypography
+                  sx={{
+                    color: corePalette.offBlack100,
+                    fontFamily: 'Roboto',
+                    fontSize: '16px',
+                    fontStyle: 'normal',
+                    fontWeight: 500,
+                    lineHeight: '150%',
+                    letterSpacing: '0.32px',
+                  }}
+                >
+                  File scopes
+                </CustomTypography>
+
+                <CountBadgeNeutral>
+                  <CustomTypography
+                    sx={{
+                      color: corePalette.offBlack100,
+                      fontFamily: 'Roboto',
+                      fontSize: '12px',
+                      fontWeight: 500,
+                      lineHeight: '150%',
+                    }}
+                  >
+                  0/1
+                  </CustomTypography>
+                </CountBadgeNeutral>
+              </Box>
+            
+              <IconButton size="small">
+                {fileOpen ? <ChevronUp size={20} strokeWidth={2} /> : <ChevronDown size={20} strokeWidth={2} />}
+              </IconButton>
         </SectionHeader>
-        <Collapse in={fileOpen}>
-          <ScopesGrid>
-            <CustomTypography variant="bodySmall">No scopes yet</CustomTypography>
-          </ScopesGrid>
-        </Collapse>
 
         {/* Common scopes */}
         <SectionHeader expanded={commonOpen} onClick={() => setCommonOpen(!commonOpen)}>
-          <CustomTypography variant="bodyRegular" fontWeight="medium">
-            Common scopes
-          </CustomTypography>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <CustomTypography variant="bodySmall">0/N</CustomTypography>
-            <IconButton size="small">
-              {commonOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-            </IconButton>
-          </Box>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <CustomTypography
+                  sx={{
+                    color: corePalette.offBlack100,
+                    fontFamily: 'Roboto',
+                    fontSize: '16px',
+                    fontStyle: 'normal',
+                    fontWeight: 500,
+                    lineHeight: '150%',
+                    letterSpacing: '0.32px',
+                  }}
+                >
+                  Common scopes
+                </CustomTypography>
+
+                <CountBadgeNeutral>
+                  <CustomTypography
+                    sx={{
+                      color: corePalette.offBlack100,
+                      fontFamily: 'Roboto',
+                      fontSize: '12px',
+                      fontWeight: 500,
+                      lineHeight: '150%',
+                    }}
+                  >
+                  0/N
+                  </CustomTypography>
+                </CountBadgeNeutral>
+              </Box>
+            
+              <IconButton size="small">
+                {curationOpen ? <ChevronUp size={20} strokeWidth={2} /> : <ChevronDown size={20} strokeWidth={2} />}
+              </IconButton>
         </SectionHeader>
-        <Collapse in={commonOpen}>
-          <ScopesGrid>
-            <CustomTypography variant="bodySmall">No scopes yet</CustomTypography>
-          </ScopesGrid>
-        </Collapse>
+
+            </AllScopesWrapper>
+          </ExpandedContent>
       </Collapse>
-  
     </DropdownContainer>
   );
 }
