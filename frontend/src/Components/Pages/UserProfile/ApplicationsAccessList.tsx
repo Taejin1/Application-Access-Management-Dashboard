@@ -2,12 +2,14 @@ import { Box, styled } from '@mui/material';
 import { corePalette } from '../../../Themes/colours';
 import CustomTypography from '../../Common/Typography';
 import CustomChip from '../../Common/Chip';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
+import { useState } from 'react';
 
 import ProfileContentWrapper from "./ProfileContentWrapper";
 import UserGroupsSection from "./UserGroupsSection/UserGroupsSection";
 import LogoMini from '../../../Icons/logo_mini.svg';
 import GeneIcon from '../../../Icons/Gene.svg';
+import ApplicationsScopesDropdown from './ApplicationsScopesDropdown';
 
 export interface AppAccess {
   icon: string;
@@ -44,6 +46,7 @@ const Row = styled(Box)({
   border: `1px solid ${corePalette.grey30}`,
   borderRadius: '16px',
   background: corePalette.white,
+  cursor: 'pointer',
 });
 
 const NameText = styled(CustomTypography)({
@@ -74,6 +77,9 @@ const DropdownWrapper = styled(Box)({
 const userGroups = ['ADMIN', 'CURATOR', 'MTB CHAIR'];
 
 export default function ApplicationsAccessList({ apps }) {
+  //currently only zero dash expands
+  const [isZeroDashExpanded, setIsZeroDashExpanded] = useState(false);
+
   return (
     <ProfileContentWrapper>
       <UserGroupsSection
@@ -82,18 +88,29 @@ export default function ApplicationsAccessList({ apps }) {
       />
 
     <ListWrapper>
-      {apps.map(({ icon, name, roles }, idx) => (
+      {apps.map(({ icon, name, roles }, idx) => {
+        if (name === 'ZERO Dash') {
+          return (
+            <ApplicationsScopesDropdown
+              key={name}
+              icon={icon}
+              name={name}
+              roles={roles}
+              idx={idx}
+            />
+          );
+        }
+
+      return (
         <Row key={name}>
           <IconWrapper
-            sx={idx === 0 ? { backgroundColor: corePalette.offBlack100} : undefined}
+            sx={idx === 0 ? { backgroundColor: corePalette.offBlack100 } : undefined}
           >
             <Box
               component="img"
               src={icon}
               alt={`${name} logo`}
-              sx={{ width: idx === 1 ? 32 : 20,
-                    height: idx === 1 ? 32 : 20, }} 
-                    // temporary fix as the logo_mini.svg seems too big
+              sx={{ width: idx === 1 ? 32 : 20, height: idx === 1 ? 32 : 20 }}
             />
           </IconWrapper>
 
@@ -113,10 +130,12 @@ export default function ApplicationsAccessList({ apps }) {
           </ChipsRow>
 
           <DropdownWrapper>
-            <ChevronDown size={20} strokeWidth={2} />
+              <ChevronDown size={20} strokeWidth={2} />
           </DropdownWrapper>
         </Row>
-      ))}
+      );
+    })}
+
     </ListWrapper>
 
     </ProfileContentWrapper>
