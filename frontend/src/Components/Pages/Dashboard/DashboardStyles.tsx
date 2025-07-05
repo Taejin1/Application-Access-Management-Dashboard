@@ -1,0 +1,202 @@
+import { Box, Button, OutlinedInput, styled } from '@mui/material';
+import { corePalette } from '../../../Themes/colours';
+import { NAVBAR_HEIGHT } from '../../../Constants/Common/Dimensions.constants';
+
+// Main containers
+
+export const PageContainer = styled(Box)({
+  display: 'flex',
+  flexDirection: 'column',
+  width: '100%',
+  height: `calc(100vh - ${NAVBAR_HEIGHT}px)`,
+  backgroundColor: corePalette.grey10,
+});
+
+export const HeaderSection = styled(Box)({
+  display: 'flex',
+  width: '100vw',
+  padding: '8px 32px',
+  alignItems: 'center',
+  borderRadius: '0 0 16px 16px',
+  backgroundColor: corePalette.white,
+  marginTop: 65,
+});
+
+export const HeaderChips = styled(Box)({
+  display: 'flex',
+  flexWrap: 'wrap',
+  padding: '4px',
+  alignItems: 'center',
+  gap: '4px',
+  borderRadius: '1px',
+  border: '1px solid #CED8E2',
+  background: '#FFFFFF',
+  minHeight: 40,
+});
+
+// Buttons used inside menus
+
+export const CancelBtn = styled(Button)({
+  display: 'flex',
+  height: 32,
+  padding: '12px 16px',
+  justifyContent: 'center',
+  alignItems: 'center',
+  gap: '4px',
+  borderRadius: 90,
+  minWidth: 77,
+  background: '#ECF0F3',
+  color: '#000000',
+  textTransform: 'none',
+});
+
+export const SaveBtn = styled(Button)({
+  display: 'flex',
+  height: 32,
+  padding: '12px 16px',
+  justifyContent: 'center',
+  alignItems: 'center',
+  gap: '4px',
+  borderRadius: 90,
+  minWidth: 64,
+  background: '#FFDD57',
+  color: '#000000',
+  textTransform: 'none',
+  '&:hover': { background: '#F5C940' },
+});
+
+export const MenuFooter = styled(Box)({
+  display: 'flex',
+  justifyContent: 'flex-end',
+  gap: '12px',
+  padding: '16px',
+  borderTop: '1px solid #ECF0F3',
+});
+
+// Inputs
+export const SearchInput = styled(OutlinedInput)({
+  width: '380px',
+  height: '40px',
+  backgroundColor: corePalette.white,
+  '& .MuiOutlinedInput-input': {
+    padding: '4px 12px',
+    fontSize: '14px',
+    '&::placeholder': {
+      color: corePalette.grey100,
+    },
+  },
+  '& .MuiInputAdornment-root': { alignSelf: 'center' },
+  '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
+});
+
+export const FilterControls = styled(Box)({
+  display: 'flex',
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: '12px',
+  position: 'relative',
+  paddingLeft: '12px',
+  '&::before': {
+    content: '""',
+    position: 'absolute',
+    left: 0,
+    top: '4px',
+    bottom: '4px',
+    width: '1px',
+    backgroundColor: corePalette.grey50,
+  },
+});
+
+// Table layout 
+
+export const TableSection = styled(Box)({
+  display: 'flex',
+  width: '100vw',
+  padding: '16px 32px',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  gap: '32px',
+  background: '#FFF',
+  marginTop: 22,
+});
+
+export const DataTableBox = styled(Box)({
+  width: '100%',
+  border: `1px solid ${corePalette.grey50}`,
+  borderRadius: '8px',
+  overflow: 'hidden',
+});
+
+export const TableContainer = styled(Box)({
+  flex: 1,
+  backgroundColor: corePalette.white,
+  border: 'none',
+});
+
+export const TableHeader = styled(Box)({
+  display: 'grid',
+  gridTemplateColumns: '290px 90px 271px 367px 350px',
+  backgroundColor: corePalette.white,
+  borderBottom: `1px solid ${corePalette.grey50}`,
+  height: 38,
+  '& > *': {
+    position: 'relative',
+    display: 'flex',
+    alignItems: 'center',
+    padding: '0 16px',
+    '&:not(:last-child)::after': {
+      content: '""',
+      position: 'absolute',
+      top: 0,
+      bottom: 0,
+      right: 0,
+      width: 1,
+      backgroundColor: corePalette.grey50,
+    },
+  },
+});
+
+export const TableFooter = styled(Box)({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'flex-end',
+  gap: '21px',
+  padding: '16px 24px',
+  backgroundColor: corePalette.white,
+});
+
+export const TableRow = styled(Box)<{ isHovered?: boolean }>(({ isHovered }) => ({
+  display: 'grid',
+  gridTemplateColumns: '290px 90px 271px 367px 350px',
+  padding: '12px 8px',
+  borderBottom: `1px solid ${corePalette.grey30}`,
+  backgroundColor: isHovered ? corePalette.grey10 : corePalette.white,
+  cursor: 'pointer',
+  transition: 'background-color 0.2s ease',
+  '&:hover': { backgroundColor: corePalette.grey10 },
+  '&:last-child': { borderBottom: 'none' },
+}));
+
+export const UserCell = styled(Box)({
+  display: 'flex',
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: '12px',
+});
+
+export const UserInfo = styled(Box)({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2px',
+});
+
+export const StatusCell = styled(Box)({ display: 'flex', alignItems: 'center' });
+export const GroupCell = styled(Box)({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' });
+export const ApplicationsCell = styled(GroupCell)({});
+export const StudiesCell = styled(Box)({ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px' });
+
+export const RowsPerPageContainer = styled(Box)({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '10px',
+});
