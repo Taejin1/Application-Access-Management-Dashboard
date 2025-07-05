@@ -123,7 +123,7 @@ export default function DashboardPage(): JSX.Element {
 
   // chip helpers
   const getStatusChip = (status: string) =>
-    status === 'ACTIVE' ? (
+    status === 'Active' ? (
       <CustomChip
         label={status}
         colour={chipColours.chipGreenText}
