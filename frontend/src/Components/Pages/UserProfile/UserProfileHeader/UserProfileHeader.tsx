@@ -1,6 +1,7 @@
 import { AppBar, Box, Button, styled } from '@mui/material'
-import { useNavigate } from 'react-router-dom'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useState } from 'react';
+import axios from 'axios';
 import { useUser } from '../../../../Contexts/UserContext'
 import { CustomAvatar } from '../../../Common/Avatar'
 //import { NAVBAR_HEIGHT } from '../../../Constants/Common/Dimensions.constants'
@@ -9,6 +10,10 @@ import BackButton from '../../../Icons/AllUsersBackButton.svg';
 import CustomChip from '../../../Common/Chip'
 import { chipColours } from '../../../../Themes/colours'
 import CustomTypography from '../../../Common/Typography'
+
+import { 
+  usersClient, 
+} from '../../apiClients';
 
 const HeaderWrapper = styled(AppBar)({
 	display: 'flex',
@@ -81,6 +86,31 @@ const getStatusChip = (status: string) => {
 //todo: user profile data is currently hardcoded (profile pic, name, email, status)
 export default function UserProfileHeader(): JSX.Element {
     const navigate = useNavigate();
+    const { id } = useParams();
+    const [user, setUser] = useState<any>(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+      async function fetchUser() {
+        try {
+          // Use userId from params if available, else fallback to a default/test id
+          const userId = id ?? '159803e-ce66-46aa-ac6a-a5a543f7feef';
+          const details = await usersClient.getUserDetails(userId);
+          setUser(details);
+        } catch (error) {
+          setUser(null);
+        }
+        setLoading(false);
+      }
+      fetchUser();
+    }, [id]);
+
+    if (loading) {
+      return <HeaderWrapper><CustomTypography>Loading...</CustomTypography></HeaderWrapper>;
+    }
+    if (!user) {
+      return <HeaderWrapper><CustomTypography>User not found</CustomTypography></HeaderWrapper>;
+    }
 
     return (
       <HeaderWrapper>
@@ -111,7 +141,7 @@ export default function UserProfileHeader(): JSX.Element {
         </BackButtonWrapper>
 
         <UserInfoWrapper>
-           <Box
+          <Box
             sx={{
               display: 'flex',
               width: '54px',
@@ -127,26 +157,29 @@ export default function UserProfileHeader(): JSX.Element {
             }}
           >
             <CustomTypography
-            sx={{
-              color: '#022034',
-              textAlign: 'center',
-              fontFamily: 'Roboto',
-              fontSize: '18.9px',
-              fontStyle: 'normal',
-              fontWeight: 700,
-              lineHeight: '140%',
-              letterSpacing: '0.189px',
-            }}
+              sx={{
+                color: '#022034',
+                textAlign: 'center',
+                fontFamily: 'Roboto',
+                fontSize: '18.9px',
+                fontStyle: 'normal',
+                fontWeight: 700,
+                lineHeight: '140%',
+                letterSpacing: '0.189px',
+              }}
             >
-              KT
+              {user.given_name && user.family_name
+                ? `${user.given_name[0] || ''}${user.family_name[0] || ''}`.toUpperCase()
+                : user.name
+                  ? user.name.split(' ').map((n: string) => n[0]).join('').toUpperCase()
+                  : 'U'}
             </CustomTypography>
           </Box>
 
           <NameEmailStatus>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-
-            <CustomTypography
-              sx={{
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <CustomTypography
+                sx={{
                   color: corePalette.offBlack100,
                   fontFamily: 'Roboto',
                   fontSize: '34px',
@@ -155,12 +188,12 @@ export default function UserProfileHeader(): JSX.Element {
                   lineHeight: '140%',
                 }}
               >
-              Kamile Taouk
-            </CustomTypography>
+                {user.name || `${user.given_name || ''} ${user.family_name || ''}`}
+              </CustomTypography>
 
-            <StatusWrapper>
-              {getStatusChip('ACTIVE')}
-            </StatusWrapper>
+              <StatusWrapper>
+                {getStatusChip(user.is_active ? 'ACTIVE' : 'INACTIVE')}
+              </StatusWrapper>
             </Box>
 
             <CustomTypography
@@ -175,10 +208,10 @@ export default function UserProfileHeader(): JSX.Element {
                 letterSpacing: '0.32px',
               }}
             >
-              ktaouk@ccia.org.au
+              {user.email}
             </CustomTypography>
           </NameEmailStatus>
         </UserInfoWrapper>
       </HeaderWrapper>
-  )
+    );
 }

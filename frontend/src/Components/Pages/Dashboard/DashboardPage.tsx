@@ -37,7 +37,11 @@ import {
   corePalette,
   chipColours,
 } from './dashboardConstants';
-import { usersClient } from './apiClients';
+import { 
+  usersClient, 
+  applicationsClient,
+  groupsClient,
+} from '../apiClients';
 
 import { CustomAvatar } from '../../Common/Avatar';
 import CustomTypography from '../../Common/Typography';
@@ -57,20 +61,46 @@ export default function DashboardPage(): JSX.Element {
   const [selectedFilters, setSelectedFilters] = useState<string[]>([]);
   const [selectedSort,    setSelectedSort]    = useState<string>('name');
 
-  // sample API call
+  const [users, setUsers] = useState<any[]>([]);
+  const [applications, setApplications] = useState<any[]>([]);
+  const [groups, setGroups] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Debugging API call
+  // useEffect(() => {
+  //   async function fetchAll() {
+  //     try {
+  //       console.log('🔍 Testing new API routes...');
+  //       const allUsersInfos = await usersClient.getAllUsersInfo();
+  //       console.log('✅ One User Info:', allUsersInfos[1]);
+  //       console.log('✅ All Users Info:', allUsersInfos);
+  //     } catch (error) {
+  //       console.error('API call failed:', error);
+  //     }
+  //   }
+  //   fetchAll();
+  // }, []);
+
   useEffect(() => {
-    async function fetchAll() {
-      try {
-        console.log('🔍 Testing new API routes...');
-        const allUsersInfos = await usersClient.getAllUsersInfo();
-        console.log('✅ One User Info:', allUsersInfos[1]);
-        console.log('✅ All Users Info:', allUsersInfos);
-      } catch (error) {
-        console.error('API call failed:', error);
-      }
+  async function fetchData() {
+    setLoading(true);
+    try {
+      const [allUsersInfos, allApplications] = await Promise.all([
+        usersClient.getAllUsersInfo(),
+        applicationsClient.getAllApplications(),
+      ]);
+      setUsers(allUsersInfos);
+      setApplications(allApplications);
+      const allGroups = await groupsClient.getAllGroups();
+      setGroups(allGroups);
+
+    } catch (error) {
+      console.error('API call failed:', error);
     }
-    fetchAll();
-  }, []);
+    setLoading(false);
+  }
+  fetchData();
+}, []);
 
   // handlers
   const handleMenuClick = (e: React.MouseEvent<HTMLElement>, userId: string) => {
@@ -93,7 +123,7 @@ export default function DashboardPage(): JSX.Element {
 
   // chip helpers
   const getStatusChip = (status: string) =>
-    status === 'ACTIVE' ? (
+    status === 'Active' ? (
       <CustomChip
         label={status}
         colour={chipColours.chipGreenText}
@@ -204,15 +234,17 @@ export default function DashboardPage(): JSX.Element {
               <CustomTypography variant="label" color={corePalette.grey100}>STUDIES</CustomTypography>
             </S.TableHeader>
 
-            {mockUsers.map((user) => (
+            {users
+              .slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage)
+              .map((user) => (
               <S.TableRow key={user.id} onClick={() => navigate(`users/${user.id}`)}>
                 <S.UserCell>
                   <CustomAvatar
                     user={{
                       id: user.id,
                       azureId: user.id,
-                      givenName: user.name.split(' ')[0],
-                      familyName: user.name.split(' ')[1] ?? '',
+                      givenName: user.name?.split(' ')[0] ?? '',
+                      familyName: user.name?.split(' ')[1] ?? '',
                       email: user.email,
                       avatar: user.avatar,
                     }}
@@ -231,8 +263,8 @@ export default function DashboardPage(): JSX.Element {
                 <S.StatusCell>{getStatusChip(user.status)}</S.StatusCell>
 
                 <S.GroupCell>
-                  {user.groups.slice(0, 2).map(getGroupChip)}
-                  {user.groups.length > 2 && (
+                  {(user.groups ?? []).slice(0, 2).map(getGroupChip)}
+                  {(user.groups?.length ?? 0) > 2 && (
                     <CustomChip
                       label={`+${user.groups.length - 2}`}
                       colour={corePalette.grey100}
@@ -241,11 +273,12 @@ export default function DashboardPage(): JSX.Element {
                       size="small"
                     />
                   )}
+
                 </S.GroupCell>
 
                 <S.ApplicationsCell>
-                  {user.applications.slice(0, 3).map(getApplicationChip)}
-                  {user.applications.length > 3 && (
+                  {(user.applications ?? []).slice(0, 3).map(getApplicationChip)}
+                  {(user.applications ?? []).length > 3 && (
                     <CustomChip
                       label={`+${user.applications.length - 3}`}
                       colour={corePalette.grey100}
@@ -257,7 +290,7 @@ export default function DashboardPage(): JSX.Element {
                 </S.ApplicationsCell>
 
                 <S.StudiesCell>
-                  {user.studies.slice(0, 4).map((study) => (
+                  {(user.studies ?? []).slice(0, 4).map((study) => (
                     <CustomChip
                       key={study}
                       label={study}
@@ -267,7 +300,7 @@ export default function DashboardPage(): JSX.Element {
                       size="small"
                     />
                   ))}
-                  {user.studies.length > 4 && (
+                  {(user.studies ?? []).length > 4 && (
                     <CustomChip
                       label={`+${user.studies.length - 4}`}
                       colour={corePalette.grey100}
@@ -382,7 +415,8 @@ export default function DashboardPage(): JSX.Element {
         </S.HeaderChips>
 
         <Box display="flex" flexDirection="column" gap="16px" p="16px 20px" sx={{ maxHeight: 436, overflowY: 'auto' }}>
-          {filterOptions.map((opt) => {
+          {groups.map((group) => {
+            const opt = group.name
             const selected = selectedFilters.includes(opt);
             return (
               <Box
