@@ -8,18 +8,6 @@ import GeneIcon from '../../Icons/Gene.svg';
 import { useParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 
-
-// API request imports
-import axios from 'axios'
-import { createUsersClient } from '../../../Utils/SDK/Clients/Users/Users.client';
-
-// API request variables
-const BASE_URL = import.meta.env.VITE_BASE_URL || 'http://localhost:3001/';
-const axiosInstance = axios.create({ baseURL: BASE_URL });
-const usersClient = createUsersClient(axiosInstance);
-
-
-
 export default function UserProfilePage(): JSX.Element {
 
   // // Test for getUserDetails API call 

@@ -31,25 +31,34 @@ export class UsersClient {
   // }
 
   async getAllUsersInfo(query?: any): Promise<any[]> {
-    return this.knex('zcc_user as u')
-    .select({
-      id: 'u.id',
-      fullName: this.knex.raw("CONCAT(u.given_name, ' ', u.family_name)"),
-      email: 'u.email',
-      status: this.knex.raw("CASE WHEN u.is_active = 1 THEN 'Active' ELSE 'Inactive' END"),
-      groups: this.knex.raw("GROUP_CONCAT(DISTINCT g.name SEPARATOR ', ')"),
-      applications: this.knex.raw("GROUP_CONCAT(DISTINCT a.name SEPARATOR ', ')"),
-      studies: this.knex.raw("GROUP_CONCAT(DISTINCT study.name SEPARATOR ', ')")
-    })
-    .leftJoin('zcc_user_group_xref as ug', 'u.id', 'ug.user_id')
-    .leftJoin('zcc_group as g', 'ug.group_id', 'g.id')
-    .leftJoin('zcc_user_role_xref as ur', 'u.id', 'ur.user_id')
-    .leftJoin('zcc_role as r', 'ur.role_id', 'r.id')
-    .leftJoin('zcc_application as a', 'r.application_id', 'a.id')
-    .leftJoin('zcc_user_access_control as uac', 'ur.user_id', 'uac.user_id')
-    .leftJoin('zcc_study as study', 'uac.study_id', 'study.id')
-    .groupBy('u.id', 'u.given_name', 'u.family_name', 'u.email', 'u.is_active')
-    .orderBy('u.family_name', 'u.given_name', 'asc');
+    const results = await this.knex('zcc_user as u')
+      .select({
+        id: 'u.id',
+        fullName: this.knex.raw("CONCAT(u.given_name, ' ', u.family_name)"),
+        email: 'u.email',
+        status: this.knex.raw("CASE WHEN u.is_active = 1 THEN 'Active' ELSE 'Inactive' END"),
+        groups: this.knex.raw("GROUP_CONCAT(DISTINCT g.name SEPARATOR ',')"),
+        applications: this.knex.raw("GROUP_CONCAT(DISTINCT a.name SEPARATOR ',')"),
+        studies: this.knex.raw("GROUP_CONCAT(DISTINCT study.name SEPARATOR ',')")
+      })
+      .leftJoin('zcc_user_group_xref as ug', 'u.id', 'ug.user_id')
+      .leftJoin('zcc_group as g', 'ug.group_id', 'g.id')
+      .leftJoin('zcc_user_role_xref as ur', 'u.id', 'ur.user_id')
+      .leftJoin('zcc_role as r', 'ur.role_id', 'r.id')
+      .leftJoin('zcc_application as a', 'r.application_id', 'a.id')
+      .leftJoin('zcc_user_access_control as uac', 'ur.user_id', 'uac.user_id')
+      .leftJoin('zcc_study as study', 'uac.study_id', 'study.id')
+      .groupBy('u.id', 'u.given_name', 'u.family_name', 'u.email', 'u.is_active')
+      .orderBy('u.family_name', 'u.given_name', 'asc');
+
+    // Convert comma-separated fields to arrays
+    return results.map(user => ({
+      ...user,
+      groups: user.groups ? user.groups.split(',') : [],
+      applications: user.applications ? user.applications.split(',') : [],
+      studies: user.studies ? user.studies.split(',') : [],
+    }));
+
   }
 
   // async getCurrentUser(): Promise<any> {

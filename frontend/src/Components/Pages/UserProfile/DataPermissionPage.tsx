@@ -8,12 +8,10 @@ import { corePalette, chipColours } from '../../../Themes/colours'
 import logoMiniSrc from '../../Icons/logo_mini.svg'
 import StudySampleDropdown from './StudySampleDropdown'
 import ConfirmAccessModal from './ConfirmAccessModal'
-import { createUsersClient } from '../../../Utils/SDK/Clients/Users/Users.client';
-import axios from 'axios';
-
-const BASE_URL = import.meta.env.VITE_BASE_URL || 'http://localhost:3001/';
-const axiosInstance = axios.create({ baseURL: BASE_URL });
-const usersClient = createUsersClient(axiosInstance);
+import { 
+  usersClient, 
+} from '../apiClients';
+import { useParams } from 'react-router-dom'
 
 const PageContainer = styled(Box)({
   display: 'flex',
@@ -143,12 +141,13 @@ const StudyChipIcon = styled(Box)({
   justifyContent: 'center',
 })
 
-type AccessLevel = 'FULL ACCESS' | 'PARTIAL ACCESS' | 'NO ACCESS'
+// type AccessLevel = 'FULL ACCESS' | 'PARTIAL ACCESS' | 'NO ACCESS'
 
 interface StudyData {
   id: string
   name: string
-  accessLevel: AccessLevel
+  // accessLevel: AccessLevel
+  accessLevel: string
   sampleCount?: string
   totalSamples?: string
 }
@@ -253,7 +252,7 @@ const getAccessDisplay = (study: StudyData) => {
 }
 
 // Function to get action buttons based on access level
-const getActionButtons = (accessLevel: AccessLevel) => {
+const getActionButtons = (accessLevel: string) => {
   const hasFullAccess = accessLevel === 'FULL ACCESS'
   const hasNoAccess = accessLevel === 'NO ACCESS'
 
@@ -300,28 +299,50 @@ const getActionButtons = (accessLevel: AccessLevel) => {
   )
 }
 
+interface Study {
+  id: any;          // ideally use more specific types instead of 'any'
+  name: any;
+  accessLevel: string;
+  sampleCount: any;
+  totalSamples: string;
+}
+
 export default function DataPermissionPage(): JSX.Element {
   const [modifiedStudies, setModifiedStudies] = useState<Set<string>>(new Set())
   const [studyChanges, setStudyChanges] = useState<Map<string, StudyChangeData>>(new Map())
   const [showConfirmModal, setShowConfirmModal] = useState<boolean>(false)
+  const [studies, setStudies] = useState<Study[]>([]);
+  const { id } = useParams();
 
   useEffect(() => {
-    async function fetchRolesStudiesSamples() {
-      try {
-        const userId = '0159803e-ce66-46aa-ac6a-a5a543f7feef';
-        const data = await usersClient.getRolesStudiesSamples(userId);
-        console.log('Roles → Studies → Samples:', data);
-      } catch (error) {
-        console.error('Failed to fetch roles-studies-samples:', error);
-      }
+    async function fetchStudies() {
+      const userId = id ?? '0159803e-ce66-46aa-ac6a-a5a543f7feef';
+      const data = await usersClient.getRolesStudiesSamples(userId);
+      console.log(data)
+      // Flatten and format as needed for your UI
+      const studiesList: Study[] = [];
+      data.forEach(role => {
+        role.studies.forEach(study => {
+          studiesList.push({
+            id: study.studyId,
+            name: study.studyName,
+            accessLevel: study.sampleLists && study.sampleLists.length > 0
+              ? 'PARTIAL ACCESS'
+              : 'NO ACCESS',
+            sampleCount: study.sampleLists ? study.sampleLists[0]?.samples.length.toString() : '0',
+            totalSamples: '50', // hardcoded 
+          });
+        });
+      });
+      setStudies(studiesList);
     }
-    fetchRolesStudiesSamples();
+    fetchStudies();
   }, []);
 
   useEffect(() => {
     async function updateUserSample() {
       try {
-        const userId = '0159803e-ce66-46aa-ac6a-a5a543f7feef';
+        const userId = id ?? '0159803e-ce66-46aa-ac6a-a5a543f7feef';
         const sampleId = 'WR17V8E7_T_2CB419F5_R';
         const result = await usersClient.updateUserSample(userId, sampleId);
         console.log('Updated User Sample:', result);
@@ -410,7 +431,7 @@ export default function DataPermissionPage(): JSX.Element {
   return (
     <>
       <PageContainer>
-        {mockStudies.map((study) => {
+        {studies.map((study) => {
           // ZERO2 dropdown functionality
           if (study.name === 'ZERO2') {
             return (
