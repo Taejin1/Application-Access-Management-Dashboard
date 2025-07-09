@@ -9,17 +9,8 @@ const DropdownContainer = styled(Box)({
   backgroundColor: corePalette.white,
   border: `1px solid ${corePalette.grey30}`,
   borderRadius: 8,
-  marginBottom: '16px',
+  marginBottom: '0',
 })
-
-const StudyHeader = styled(Box)<{ expanded?: boolean }>(({ expanded }) => ({
-  display: 'flex',
-  alignItems: 'center',
-  width: '100%',
-  padding: '20px 24px',
-  cursor: 'pointer',
-  borderBottom: expanded ? `1px solid ${corePalette.grey30}` : 'none',
-}))
 
 const ExpandedContent = styled(Box)({
   padding: '24px',
@@ -108,51 +99,6 @@ const SampleItem = styled(FormControlLabel)({
   },
 })
 
-const HeaderActions = styled(Box)({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '12px',
-  marginLeft: 'auto',
-})
-
-const StudyIcon = styled(Box)({
-  width: '32px',
-  height: '32px',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  marginRight: '16px',
-  flexShrink: 0,
-})
-
-const IconContainer = styled(Box)({
-  width: 32,
-  height: 32,
-  borderRadius: 8,
-  backgroundColor: '#FFFFFF',
-  border: '1px solid #E0E6ED',
-  boxShadow: '0px 1px 2px rgba(16, 24, 40, 0.05)',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-})
-
-const StudyInfo = styled(Box)({
-  display: 'flex',
-  alignItems: 'center',
-  gap: '12px',
-  flex: 1,
-})
-
-const PartialAccessContainer = styled(Box)({
-  display: 'flex',
-  alignItems: 'center',
-  backgroundColor: corePalette.grey30,
-  borderRadius: '4px',
-  padding: '4px 8px',
-  gap: '8px',
-})
-
 interface StudyChangeData {
   oldCount: number
   newCount: number
@@ -166,16 +112,9 @@ interface StudySampleDropdownProps {
   sampleCount: string
   totalSamples: string
   iconSrc: string
+  samples: string[]
   onAccessChange?: (studyName: string, hasChanges: boolean, changeData?: StudyChangeData) => void
 }
-
-// Mock Sample Data - starting with 18 selected out of 40
-const initialMockSamples = Array.from({ length: 40 }, (_, i) => {
-  return {
-    id: `S1XXXX`,
-    selected: i < 18, 
-  }
-})
 
 const StudySampleDropdown = ({
   studyName,
@@ -183,13 +122,20 @@ const StudySampleDropdown = ({
   sampleCount,
   totalSamples,
   iconSrc,
+  samples: samplesProp,
   onAccessChange,
 }: StudySampleDropdownProps): JSX.Element => {
-  const [expanded, setExpanded] = useState(true)
   const [sampleListExpanded, setSampleListExpanded] = useState(true)
   const [searchValue, setSearchValue] = useState('')
-  const [samples, setSamples] = useState(initialMockSamples)
-  const [initialSamples] = useState(initialMockSamples) 
+
+  const [initialSamples] = useState(() =>
+    samplesProp.map((id) => ({
+      id: id,
+      selected: true,
+    }))
+  );
+
+  const [samples, setSamples] = useState(initialSamples);
 
   const selectedCount = samples.filter((sample) => sample.selected).length
   const initialSelectedCount = initialSamples.filter((sample) => sample.selected).length
@@ -251,11 +197,6 @@ const StudySampleDropdown = ({
     setSamples((prev) => prev.map((sample) => ({ ...sample, selected: false })))
   }
 
-  // Toggle the main dropdown expansion
-  const handleToggleExpanded = () => {
-    setExpanded(!expanded)
-  }
-
   // Toggle the sample list section expansion
   const handleToggleSampleList = () => {
     setSampleListExpanded(!sampleListExpanded)
@@ -265,111 +206,7 @@ const StudySampleDropdown = ({
 
   return (
     <DropdownContainer>
-      <StudyHeader expanded={expanded} onClick={handleToggleExpanded}>
-        <StudyIcon>
-          <IconContainer>
-            <Box component='img' src={iconSrc} alt='Study icon' sx={{ width: 20, height: 20 }} />
-          </IconContainer>
-        </StudyIcon>
-
-        <StudyInfo>
-          <CustomTypography variant='bodyRegular' fontWeight='medium' sx={{ color: corePalette.offBlack100 }}>
-            {studyName}
-          </CustomTypography>
-
-          <PartialAccessContainer>
-            <CustomTypography
-              variant='bodySmall'
-              fontWeight='bold'
-              sx={{
-                color: corePalette.grey200,
-                textTransform: 'uppercase',
-                letterSpacing: '0.5px',
-              }}
-            >
-              {accessLevel}
-            </CustomTypography>
-            <CustomTypography
-              variant='bodySmall'
-              fontWeight='bold'
-              sx={{
-                color: corePalette.grey200,
-                textTransform: 'uppercase',
-                letterSpacing: '0.5px',
-              }}
-            >
-              {selectedCount}/{totalSamples} Samples selected
-            </CustomTypography>
-          </PartialAccessContainer>
-        </StudyInfo>
-
-        <HeaderActions>
-          <CustomButton
-            variant='subtle'
-            size='small'
-            label='Reset'
-            startIcon={<RotateCcw size={16} />}
-            onClick={(e) => {
-              e.stopPropagation()
-              handleReset()
-            }}
-            sx={{
-              color: corePalette.grey200,
-              backgroundColor: corePalette.grey30,
-              '&:hover': {
-                backgroundColor: corePalette.grey50,
-              },
-            }}
-          />
-          <CustomButton
-            variant='outline'
-            size='small'
-            label='Give full access'
-            onClick={(e) => {
-              e.stopPropagation()
-              handleGiveFullAccess()
-            }}
-            sx={{
-              color: corePalette.green150,
-              borderColor: corePalette.green150,
-              backgroundColor: 'transparent',
-              '&:hover': {
-                backgroundColor: corePalette.green10,
-                borderColor: corePalette.green200,
-                color: corePalette.green200,
-              },
-            }}
-          />
-          <CustomButton
-            variant='outline'
-            size='small'
-            label='Revoke access'
-            onClick={(e) => {
-              e.stopPropagation()
-              handleRevokeAccess()
-            }}
-            sx={{
-              color: corePalette.red200,
-              borderColor: corePalette.red200,
-              backgroundColor: 'transparent',
-              '&:hover': {
-                backgroundColor: corePalette.red10,
-                borderColor: corePalette.red300,
-                color: corePalette.red300,
-              },
-            }}
-          />
-          <IconButton size='small' onClick={handleToggleExpanded}>
-            {expanded ? (
-              <ChevronUp size={16} color={corePalette.grey100} />
-            ) : (
-              <ChevronDown size={16} color={corePalette.grey100} />
-            )}
-          </IconButton>
-        </HeaderActions>
-      </StudyHeader>
-
-      <Collapse in={expanded}>
+      <ExpandedContent>
         <ExpandedContent>
           <SearchContainer>
             <SearchInput
@@ -403,13 +240,6 @@ const StudySampleDropdown = ({
                   Sample list
                 </CustomTypography>
               </Box>
-              <IconButton size='small' onClick={handleToggleSampleList}>
-                {sampleListExpanded ? (
-                  <ChevronUp size={16} color={corePalette.grey100} />
-                ) : (
-                  <ChevronDown size={16} color={corePalette.grey100} />
-                )}
-              </IconButton>
             </SampleListHeader>
 
             <Collapse in={sampleListExpanded}>
@@ -442,7 +272,7 @@ const StudySampleDropdown = ({
             </Collapse>
           </Box>
         </ExpandedContent>
-      </Collapse>
+      </ExpandedContent>
     </DropdownContainer>
   )
 }

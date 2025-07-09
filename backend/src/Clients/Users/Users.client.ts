@@ -130,7 +130,8 @@ export class UsersClient {
         'role.name as roleName',
         'study.id as studyId',
         'study.name as studyName',
-        'uac.biosample_id as sampleId'
+        'uac.biosample_id as sampleId',
+        'uac.is_readonly as isReadonly'
       )
       .from('zcc_user_role_xref as urx')
       .join('zcc_role as role', 'urx.role_id', 'role.id')
@@ -158,26 +159,28 @@ export class UsersClient {
         study = {
           studyId: row.studyId,
           studyName: row.studyName,
-          sampleLists: [],
+          is_readonly: row.isReadonly,
+          sampleLists: [
+            { samples: [] }
+          ],
         };
         role.studies.push(study);
       }
 
       if (row.sampleId) {
-        study.sampleLists.push({
-          samples: [row.sampleId],
-        });
+        if (!study.sampleLists[0].samples.includes(row.sampleId)) {
+          study.sampleLists[0].samples.push(row.sampleId);
+        }
       }
     }
-
     return Array.from(map.values());
   }
 
-  async updateUserSample(userId: string, sampleId: string): Promise<any> {
+  async updateUserSample(userId: string, sampleId: string, isReadonly: number): Promise<any> {
     return this.knex('zcc_user_access_control')
       .where({ user_id: userId, biosample_id: sampleId })
       // default value is 0, 1 is write as well
-      .update({ is_readonly: 1 });
+      .update({ is_readonly: isReadonly });
   }
   
 }

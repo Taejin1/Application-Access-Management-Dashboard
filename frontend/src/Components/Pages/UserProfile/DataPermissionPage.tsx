@@ -159,39 +159,6 @@ interface StudyChangeData {
   removedSamples: string[]
 }
 
-// Mock Data
-const mockStudies: StudyData[] = [
-  {
-    id: '1',
-    name: 'ZERO2',
-    accessLevel: 'PARTIAL ACCESS',
-    sampleCount: '200',
-    totalSamples: '1200',
-  },
-  {
-    id: '2',
-    name: 'Prism',
-    accessLevel: 'PARTIAL ACCESS',
-    sampleCount: '200',
-    totalSamples: '1200',
-  },
-  {
-    id: '3',
-    name: 'TARGET',
-    accessLevel: 'FULL ACCESS',
-  },
-  {
-    id: '4',
-    name: 'TELETHONKIDS',
-    accessLevel: 'NO ACCESS',
-  },
-  {
-    id: '5',
-    name: '(Study name)',
-    accessLevel: 'NO ACCESS',
-  },
-]
-
 // Function to get access display based on access level
 const getAccessDisplay = (study: StudyData) => {
   const { accessLevel, sampleCount, totalSamples } = study
@@ -251,60 +218,14 @@ const getAccessDisplay = (study: StudyData) => {
   }
 }
 
-// Function to get action buttons based on access level
-const getActionButtons = (accessLevel: string) => {
-  const hasFullAccess = accessLevel === 'FULL ACCESS'
-  const hasNoAccess = accessLevel === 'NO ACCESS'
-
-  return (
-    <ActionButtons>
-      {/* Full Access button, disabled if already has full access */}
-      <CustomButton
-        variant={hasFullAccess ? 'subtle' : 'outline'}
-        size='small'
-        label='Give full access'
-        disabled={hasFullAccess}
-        sx={{
-          color: hasFullAccess ? corePalette.grey100 : corePalette.green150,
-          borderColor: hasFullAccess ? corePalette.grey50 : corePalette.green150,
-          backgroundColor: hasFullAccess ? corePalette.grey30 : 'transparent',
-          '&:hover': {
-            backgroundColor: hasFullAccess ? corePalette.grey30 : corePalette.green10,
-            borderColor: hasFullAccess ? corePalette.grey50 : corePalette.green200,
-            color: hasFullAccess ? corePalette.grey100 : corePalette.green200,
-          },
-        }}
-      />
-      {/* Revoke Access button, disabled if already has no access */}
-      <CustomButton
-        variant='outline'
-        size='small'
-        label='Revoke access'
-        disabled={hasNoAccess}
-        sx={{
-          color: hasNoAccess ? corePalette.grey100 : corePalette.red200,
-          borderColor: hasNoAccess ? corePalette.grey50 : corePalette.red200,
-          backgroundColor: 'transparent',
-          '&:hover': {
-            backgroundColor: hasNoAccess ? 'transparent' : corePalette.red10,
-            borderColor: hasNoAccess ? corePalette.grey50 : corePalette.red300,
-            color: hasNoAccess ? corePalette.grey100 : corePalette.red300,
-          },
-        }}
-      />
-      <IconButton size='small'>
-        <ChevronDown size={16} color={corePalette.grey100} />
-      </IconButton>
-    </ActionButtons>
-  )
-}
-
 interface Study {
-  id: any;          // ideally use more specific types instead of 'any'
+  id: string;          // ideally use more specific types instead of 'any'
   name: any;
   accessLevel: string;
   sampleCount: any;
   totalSamples: string;
+  firstSampleId: any;
+  sampleLists: any;
 }
 
 export default function DataPermissionPage(): JSX.Element {
@@ -313,45 +234,114 @@ export default function DataPermissionPage(): JSX.Element {
   const [showConfirmModal, setShowConfirmModal] = useState<boolean>(false)
   const [studies, setStudies] = useState<Study[]>([]);
   const { id } = useParams();
+  const [expandedStudyId, setExpandedStudyId] = useState<string | null>(null);
+  const [pendingReadonlyUpdates, setPendingReadonlyUpdates] = useState<Map<string, number>>(new Map())
 
+  // real data
   useEffect(() => {
     async function fetchStudies() {
-      const userId = id ?? '0159803e-ce66-46aa-ac6a-a5a543f7feef';
+      const userId = id ?? 'your-default-user-id';
       const data = await usersClient.getRolesStudiesSamples(userId);
-      console.log(data)
-      // Flatten and format as needed for your UI
+
+      console.log('API data:', data);
       const studiesList: Study[] = [];
       data.forEach(role => {
         role.studies.forEach(study => {
+          const sampleCount = study.sampleLists?.[0]?.samples?.length || 0;
+
+          // Calculate access level based on is_readonly and sample count
+          let accessLevel: string;
+          if (sampleCount === 0) {
+            accessLevel = 'NO ACCESS';
+          } else if (study.is_readonly === 0) {
+            accessLevel = 'FULL ACCESS';
+          } else {
+            accessLevel = 'PARTIAL ACCESS';
+          }
+
           studiesList.push({
             id: study.studyId,
             name: study.studyName,
-            accessLevel: study.sampleLists && study.sampleLists.length > 0
-              ? 'PARTIAL ACCESS'
-              : 'NO ACCESS',
-            sampleCount: study.sampleLists ? study.sampleLists[0]?.samples.length.toString() : '0',
-            totalSamples: '50', // hardcoded 
+            accessLevel: accessLevel,
+            sampleCount: sampleCount.toString(),
+            totalSamples: '50',  // replace with real total if needed
+            firstSampleId: study.sampleLists?.[0]?.samples?.[0] ?? '',
+            sampleLists: study.sampleLists ?? [],
           });
         });
       });
       setStudies(studiesList);
     }
     fetchStudies();
-  }, []);
+  }, [id]);
 
-  useEffect(() => {
-    async function updateUserSample() {
-      try {
-        const userId = id ?? '0159803e-ce66-46aa-ac6a-a5a543f7feef';
-        const sampleId = 'WR17V8E7_T_2CB419F5_R';
-        const result = await usersClient.updateUserSample(userId, sampleId);
-        console.log('Updated User Sample:', result);
-      } catch (error) {
-        console.error('Failed to update user sample:', error);
-      }
-    }
-    updateUserSample();
-  }, []);
+  const handleUpdateSampleAccess = (studyId: string, giveFullAccess: boolean) => {
+    setPendingReadonlyUpdates((prev) => {
+      const newMap = new Map(prev)
+      newMap.set(studyId, giveFullAccess ? 0 : 1) // 0 = full access, 1 = readonly
+      return newMap
+    })
+
+    setModifiedStudies((prev) => {
+      const newSet = new Set(prev)
+      newSet.add(studyId)
+      return newSet
+    })
+  }
+
+  const toggleDropdown = (studyId: string) => {
+    setExpandedStudyId((prev) => (prev === studyId ? null : studyId))
+  }
+
+  // Function to get action buttons based on access level
+  const getActionButtons = (accessLevel: string, studyId: string, sampleId: string, handleUpdateSampleAccess: (studyId: string, giveFullAccess: boolean) => void, toggleDropdown: (studyId: string) => void) => {
+    const hasFullAccess = accessLevel === 'FULL ACCESS'
+    const hasNoAccess = accessLevel === 'NO ACCESS'
+
+    return (
+      <ActionButtons>
+        {/* Full Access button, disabled if already has full access */}
+        <CustomButton
+          variant={hasFullAccess ? 'subtle' : 'outline'}
+          size='small'
+          label='Give full access'
+          disabled={hasFullAccess}
+          sx={{
+            color: hasFullAccess ? corePalette.grey100 : corePalette.green150,
+            borderColor: hasFullAccess ? corePalette.grey50 : corePalette.green150,
+            backgroundColor: hasFullAccess ? corePalette.grey30 : 'transparent',
+            '&:hover': {
+              backgroundColor: hasFullAccess ? corePalette.grey30 : corePalette.green10,
+              borderColor: hasFullAccess ? corePalette.grey50 : corePalette.green200,
+              color: hasFullAccess ? corePalette.grey100 : corePalette.green200,
+            },
+          }}
+          onClick={() => handleUpdateSampleAccess(studyId, false)}
+        />
+        {/* Revoke Access button, disabled if already has no access */}
+        <CustomButton
+          variant='outline'
+          size='small'
+          label='Revoke access'
+          disabled={hasNoAccess}
+          sx={{
+            color: hasNoAccess ? corePalette.grey100 : corePalette.red200,
+            borderColor: hasNoAccess ? corePalette.grey50 : corePalette.red200,
+            backgroundColor: 'transparent',
+            '&:hover': {
+              backgroundColor: hasNoAccess ? 'transparent' : corePalette.red10,
+              borderColor: hasNoAccess ? corePalette.grey50 : corePalette.red300,
+              color: hasNoAccess ? corePalette.grey100 : corePalette.red300,
+            },
+          }}
+          onClick={() => handleUpdateSampleAccess(studyId, true)}
+        />
+        <IconButton size='small' onClick={() => toggleDropdown(studyId)}>
+          <ChevronDown size={16} color={corePalette.grey100} />
+        </IconButton>
+      </ActionButtons>
+    )
+  }
 
   // Handler for access changes in the studies dropdown
   const handleAccessChange = (studyName: string, hasChanges: boolean, changeData?: StudyChangeData) => {
@@ -387,12 +377,18 @@ export default function DataPermissionPage(): JSX.Element {
     setShowConfirmModal(true)
   }
 
-  const handleConfirmAccess = () => {
-    console.log('Access confirmed and updated')
+  const handleConfirmAccess = async () => {
+  const userId = id ?? 'your-default-user-id'
+    for (const [studyId, isReadonly] of pendingReadonlyUpdates.entries()) {
+      const sampleId = studies.find(s => s.id === studyId)?.firstSampleId ?? ''
+      await usersClient.updateUserSample(userId, sampleId, isReadonly)
+    }
     setShowConfirmModal(false)
+    setPendingReadonlyUpdates(new Map())
     setModifiedStudies(new Set())
     setStudyChanges(new Map())
   }
+
 
   const handleCancelConfirm = () => {
     setShowConfirmModal(false)
@@ -431,42 +427,56 @@ export default function DataPermissionPage(): JSX.Element {
   return (
     <>
       <PageContainer>
-        {studies.map((study) => {
-          // ZERO2 dropdown functionality
-          if (study.name === 'ZERO2') {
-            return (
-              <StudySampleDropdown
-                key={study.id}
-                studyName={study.name}
-                accessLevel={study.accessLevel}
-                sampleCount={study.sampleCount || '0'}
-                totalSamples={study.totalSamples || '0'}
-                iconSrc={logoMiniSrc}
-                onAccessChange={handleAccessChange}
-              />
-            )
-          }
-
-          // Other studies are static rows
-          return (
-            <StudyRow key={study.id}>
+        {studies.map((study) => (
+          <Box key={study.id}>
+            <StudyRow>
               <StudyIcon>
                 <IconContainer>
-                  <Box component='img' src={logoMiniSrc} alt='Study icon' sx={{ width: 20, height: 20 }} />
+                  <Box
+                    component="img"
+                    src={logoMiniSrc}
+                    alt="Study icon"
+                    sx={{ width: 20, height: 20 }}
+                  />
                 </IconContainer>
               </StudyIcon>
+
               <StudyInfo>
-                <CustomTypography variant='bodyRegular' fontWeight='medium' sx={{ color: corePalette.offBlack100 }}>
+                <CustomTypography
+                  variant="bodyRegular"
+                  fontWeight="medium"
+                  sx={{ color: corePalette.offBlack100 }}
+                >
                   {study.name}
                 </CustomTypography>
 
                 <StudyDetails>{getAccessDisplay(study)}</StudyDetails>
               </StudyInfo>
 
-              {getActionButtons(study.accessLevel)}
+              {getActionButtons(
+                study.accessLevel,
+                study.id,
+                study.firstSampleId ?? '',
+                handleUpdateSampleAccess,
+                (id) => {
+                  setExpandedStudyId((prev) => (prev === id ? null : id));
+                }
+              )}
             </StudyRow>
-          )
-        })}
+
+            {expandedStudyId === study.id && (
+              <StudySampleDropdown
+                studyName={study.name}
+                accessLevel={study.accessLevel}
+                sampleCount={study.sampleCount || '0'}
+                totalSamples={study.totalSamples || '0'}
+                iconSrc={logoMiniSrc}
+                onAccessChange={handleAccessChange}
+                samples={study.sampleLists?.[0]?.samples ?? []}
+              />
+            )}
+          </Box>
+        ))}
       </PageContainer>
 
       <StickyFooter visible={modifiedStudies.size > 0}>
