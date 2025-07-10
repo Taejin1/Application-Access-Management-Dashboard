@@ -121,6 +121,33 @@ export default function DashboardPage(): JSX.Element {
       prev.includes(option) ? prev.filter((o) => o !== option) : [...prev, option],
     );
 
+  // Function to get the user status for the "Activate user" or "Deactivate user"
+  const getUserStatus = (userId: string) => {
+    const user = users.find(u => u.id === userId);
+    if (user) {
+      if (user.status === 'Active') {
+      return "Deactivate user";
+    } else {  
+      return "Activate user";
+    }
+  } else {
+    return "User not found";
+  }
+  };
+
+  // function to call the PUT request to update the user status, refresh the users list and close the menu
+  const handleUpdateUserStatus = async (userId: string) => {
+    try {
+      await usersClient.updateUserStatus(userId);
+       const updatedUsers = await usersClient.getAllUsersInfo();
+       setUsers(updatedUsers);
+      
+      handleMenuClose();
+    } catch (error) {
+      console.error('Failed to update user status:', error);
+    }
+  };
+
   // chip helpers
   const getStatusChip = (status: string) =>
     status === 'Active' ? (
@@ -367,9 +394,11 @@ export default function DashboardPage(): JSX.Element {
           },
         }}
       >
-        <MenuItem onClick={handleMenuClose}>
+        <MenuItem onClick={() => handleUpdateUserStatus(selectedUserId!)}>
           <UserCheck size={16} style={{ marginRight: 8 }} />
-          <CustomTypography variant="bodySmall">Activate user</CustomTypography>
+          <CustomTypography variant="bodySmall">
+            {getUserStatus(selectedUserId!)}
+          </CustomTypography>
         </MenuItem>
 
         <Divider sx={{ width: '100%', borderColor: corePalette.grey30 }} />

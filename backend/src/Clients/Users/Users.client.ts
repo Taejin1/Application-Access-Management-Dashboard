@@ -182,5 +182,12 @@ export class UsersClient {
       // default value is 0, 1 is write as well
       .update({ is_readonly: isReadonly });
   }
-  
+
+  async updateUserStatus(userId: string): Promise<any> {
+    return this.knex('zcc_user')
+      .where('id', userId)
+      .update({ 
+        is_active: this.knex.raw('CASE WHEN is_active = 1 THEN 0 ELSE 1 END') 
+      });
+  }
 }

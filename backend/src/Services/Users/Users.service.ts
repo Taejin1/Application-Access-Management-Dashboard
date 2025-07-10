@@ -63,4 +63,8 @@ export class UsersService {
   async updateUserSample(userId: string, sampleId: string, isReadonly: number): Promise<any> {
 	  return this.usersClient.updateUserSample(userId, sampleId, isReadonly);
   }
+
+  async updateUserStatus(userId: string): Promise<any> {
+    return this.usersClient.updateUserStatus(userId);
+  }
 }
