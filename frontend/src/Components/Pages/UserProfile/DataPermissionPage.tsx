@@ -236,6 +236,7 @@ export default function DataPermissionPage(): JSX.Element {
   const { id } = useParams();
   const [expandedStudyId, setExpandedStudyId] = useState<string | null>(null);
   const [pendingReadonlyUpdates, setPendingReadonlyUpdates] = useState<Map<string, number>>(new Map())
+  const [pendingToggle, setPendingToggle] = useState<Map<string, boolean>>(new Map())
 
   // real data
   useEffect(() => {
@@ -278,7 +279,27 @@ export default function DataPermissionPage(): JSX.Element {
   const handleUpdateSampleAccess = (studyId: string, giveFullAccess: boolean) => {
     setPendingReadonlyUpdates((prev) => {
       const newMap = new Map(prev)
-      newMap.set(studyId, giveFullAccess ? 0 : 1) // 0 = full access, 1 = readonly
+      newMap.set(studyId, giveFullAccess ? 0 : 1)
+      return newMap
+    })
+
+    setPendingToggle((prev) => {
+      const newMap = new Map(prev)
+      newMap.set(studyId, giveFullAccess) 
+      return newMap
+    })
+
+    const newCount = giveFullAccess ? 1 : 0 
+    const oldCount = giveFullAccess ? 0 : 1
+
+    setStudyChanges((prev) => {
+      const newMap = new Map(prev)
+      newMap.set(studyId, {
+        oldCount,
+        newCount,
+        addedSamples: giveFullAccess ? ['all'] : [],
+        removedSamples: giveFullAccess ? [] : ['all'],
+      })
       return newMap
     })
 
@@ -316,7 +337,7 @@ export default function DataPermissionPage(): JSX.Element {
               color: hasFullAccess ? corePalette.grey100 : corePalette.green200,
             },
           }}
-          onClick={() => handleUpdateSampleAccess(studyId, false)}
+          onClick={() => handleUpdateSampleAccess(studyId, true)}
         />
         {/* Revoke Access button, disabled if already has no access */}
         <CustomButton
@@ -334,7 +355,7 @@ export default function DataPermissionPage(): JSX.Element {
               color: hasNoAccess ? corePalette.grey100 : corePalette.red300,
             },
           }}
-          onClick={() => handleUpdateSampleAccess(studyId, true)}
+          onClick={() => handleUpdateSampleAccess(studyId, false)}
         />
         <IconButton size='small' onClick={() => toggleDropdown(studyId)}>
           <ChevronDown size={16} color={corePalette.grey100} />
@@ -473,6 +494,14 @@ export default function DataPermissionPage(): JSX.Element {
                 iconSrc={logoMiniSrc}
                 onAccessChange={handleAccessChange}
                 samples={study.sampleLists?.[0]?.samples ?? []}
+                pendingToggle={pendingToggle.get(study.id)}
+                clearPendingToggle={() => {
+                  setPendingToggle((prev) => {
+                    const newMap = new Map(prev)
+                    newMap.delete(study.id)
+                    return newMap
+                  })
+                }}
               />
             )}
           </Box>

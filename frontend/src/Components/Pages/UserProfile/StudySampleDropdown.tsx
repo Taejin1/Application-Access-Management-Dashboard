@@ -114,6 +114,8 @@ interface StudySampleDropdownProps {
   iconSrc: string
   samples: string[]
   onAccessChange?: (studyName: string, hasChanges: boolean, changeData?: StudyChangeData) => void
+  pendingToggle?: boolean
+  clearPendingToggle?: () => void
 }
 
 const StudySampleDropdown = ({
@@ -124,6 +126,8 @@ const StudySampleDropdown = ({
   iconSrc,
   samples: samplesProp,
   onAccessChange,
+  pendingToggle,
+  clearPendingToggle,
 }: StudySampleDropdownProps): JSX.Element => {
   const [sampleListExpanded, setSampleListExpanded] = useState(true)
   const [searchValue, setSearchValue] = useState('')
@@ -166,6 +170,18 @@ const StudySampleDropdown = ({
       removedSamples,
     }
   }
+
+  useEffect(() => {
+    if (typeof pendingToggle === 'boolean') {
+      setSamples((prev) =>
+        prev.map((sample) => ({
+          ...sample,
+          selected: pendingToggle,
+        }))
+      )
+      clearPendingToggle?.()
+    }
+  }, [pendingToggle, clearPendingToggle])
 
   // Updates the parent component when changes occur
   useEffect(() => {
