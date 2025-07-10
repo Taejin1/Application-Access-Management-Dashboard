@@ -1,4 +1,4 @@
-import { Controller, Get, Put, Param, Query } from '@nestjs/common';
+import { Controller, Get, Put, Param, Query, Body } from '@nestjs/common';
 import { UsersService } from 'src/Services/Users/Users.service';
 
 @Controller('/auth/users')
@@ -52,4 +52,8 @@ export class UsersController {
     return this.usersService.updateUserSample(userId, sampleId);
   }
 
+  @Put(':userId/status')
+  async updateUserStatus(@Param('userId') userId: string): Promise<any> {
+    return this.usersService.updateUserStatus(userId);
+  }
 }

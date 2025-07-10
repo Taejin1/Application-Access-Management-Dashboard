@@ -53,7 +53,7 @@ export default function DashboardPage(): JSX.Element {
 
   const [searchValue,     setSearchValue]     = useState('');
   const [anchorEl,        setAnchorEl]        = useState<null | HTMLElement>(null);
-  const [selectedUserId,  setSelectedUserId]  = useState<string | null>(null);
+  const [userId,  setUserId]  = useState<string | null>(null);
   const [filterAnchorEl,  setFilterAnchorEl]  = useState<null | HTMLElement>(null);
   const [sortAnchorEl,    setSortAnchorEl]    = useState<null | HTMLElement>(null);
   const [currentPage,     setCurrentPage]     = useState(1);
@@ -106,9 +106,9 @@ export default function DashboardPage(): JSX.Element {
   const handleMenuClick = (e: React.MouseEvent<HTMLElement>, userId: string) => {
     e.stopPropagation();
     setAnchorEl(e.currentTarget);
-    setSelectedUserId(userId);
+    setUserId(userId);
   };
-  const handleMenuClose = () => { setAnchorEl(null); setSelectedUserId(null); };
+  const handleMenuClose = () => { setAnchorEl(null); setUserId(null); };
 
   const openFilterMenu  = (e: React.MouseEvent<HTMLElement>) => setFilterAnchorEl(e.currentTarget);
   const closeFilterMenu = () => setFilterAnchorEl(null);
@@ -120,6 +120,33 @@ export default function DashboardPage(): JSX.Element {
     setSelectedFilters((prev) =>
       prev.includes(option) ? prev.filter((o) => o !== option) : [...prev, option],
     );
+
+  // Function to get the user status for the "Activate user" or "Deactivate user"
+  const getUserStatus = (userId: string) => {
+    const user = users.find(u => u.id === userId);
+    if (user) {
+      if (user.status === 'Active') {
+      return "Deactivate user";
+    } else {  
+      return "Activate user";
+    }
+  } else {
+    return "User not found";
+  }
+  };
+
+  // function to call the PUT request to update the user status, refresh the users list and close the menu
+  const handleUpdateUserStatus = async (userId: string) => {
+    try {
+      await usersClient.updateUserStatus(userId);
+       const updatedUsers = await usersClient.getAllUsersInfo();
+       setUsers(updatedUsers);
+      
+      handleMenuClose();
+    } catch (error) {
+      console.error('Failed to update user status:', error);
+    }
+  };
 
   // chip helpers
   const getStatusChip = (status: string) =>
@@ -367,9 +394,11 @@ export default function DashboardPage(): JSX.Element {
           },
         }}
       >
-        <MenuItem onClick={handleMenuClose}>
+        <MenuItem onClick={() => handleUpdateUserStatus(userId!)}>
           <UserCheck size={16} style={{ marginRight: 8 }} />
-          <CustomTypography variant="bodySmall">Activate user</CustomTypography>
+          <CustomTypography variant="bodySmall">
+            {getUserStatus(userId!)}
+          </CustomTypography>
         </MenuItem>
 
         <Divider sx={{ width: '100%', borderColor: corePalette.grey30 }} />
