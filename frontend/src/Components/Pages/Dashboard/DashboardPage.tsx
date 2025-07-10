@@ -53,7 +53,7 @@ export default function DashboardPage(): JSX.Element {
 
   const [searchValue,     setSearchValue]     = useState('');
   const [anchorEl,        setAnchorEl]        = useState<null | HTMLElement>(null);
-  const [userId,  setUserId]  = useState<string | null>(null);
+  const [selectedUserId,  setSelectedUserId]  = useState<string | null>(null);
   const [filterAnchorEl,  setFilterAnchorEl]  = useState<null | HTMLElement>(null);
   const [sortAnchorEl,    setSortAnchorEl]    = useState<null | HTMLElement>(null);
   const [currentPage,     setCurrentPage]     = useState(1);
@@ -106,9 +106,9 @@ export default function DashboardPage(): JSX.Element {
   const handleMenuClick = (e: React.MouseEvent<HTMLElement>, userId: string) => {
     e.stopPropagation();
     setAnchorEl(e.currentTarget);
-    setUserId(userId);
+    setSelectedUserId(userId);
   };
-  const handleMenuClose = () => { setAnchorEl(null); setUserId(null); };
+  const handleMenuClose = () => { setAnchorEl(null); setSelectedUserId(null); };
 
   const openFilterMenu  = (e: React.MouseEvent<HTMLElement>) => setFilterAnchorEl(e.currentTarget);
   const closeFilterMenu = () => setFilterAnchorEl(null);
@@ -394,10 +394,10 @@ export default function DashboardPage(): JSX.Element {
           },
         }}
       >
-        <MenuItem onClick={() => handleUpdateUserStatus(userId!)}>
+        <MenuItem onClick={() => handleUpdateUserStatus(selectedUserId!)}>
           <UserCheck size={16} style={{ marginRight: 8 }} />
           <CustomTypography variant="bodySmall">
-            {getUserStatus(userId!)}
+            {getUserStatus(selectedUserId!)}
           </CustomTypography>
         </MenuItem>
 
