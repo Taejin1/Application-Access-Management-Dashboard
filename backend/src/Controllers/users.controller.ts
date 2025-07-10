@@ -48,8 +48,8 @@ export class UsersController {
   }
 
   @Put(':userId/samples/:sampleId')
-  async updateUserSample(@Param('userId') userId: string, @Param('sampleId') sampleId: string): Promise<any> {
-    return this.usersService.updateUserSample(userId, sampleId);
+  async updateUserSample(@Param('userId') userId: string, @Param('sampleId') sampleId: string, @Body('is_readonly') isReadonly: number): Promise<any> {
+    return this.usersService.updateUserSample(userId, sampleId, isReadonly);
   }
 
   @Put(':userId/status')

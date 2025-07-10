@@ -10,7 +10,7 @@ export interface IUsersClient {
   getUserAppRoleScopes(userId: string): Promise<any[]>;
   getRolesStudiesSamples(userId: string): Promise<any[]>;
   getUserDetails(userId: string): Promise<{ id: string; name: string; email: string, is_active: boolean, avatar: string }>;
-  updateUserSample(userId: string, sampleId: string): Promise<any>;
+  updateUserSample(userId: string, sampleId: string, isReadonly: number): Promise<any>;
   updateUserStatus(userId: string): Promise<any>;
 }
 
