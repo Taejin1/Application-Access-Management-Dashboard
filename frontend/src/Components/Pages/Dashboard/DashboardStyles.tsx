@@ -14,7 +14,7 @@ export const PageContainer = styled(Box)({
 
 export const HeaderSection = styled(Box)({
   display: 'flex',
-  width: '100vw',
+  width: '100%',
   padding: '8px 32px',
   alignItems: 'center',
   borderRadius: '0 0 16px 16px',
@@ -111,8 +111,8 @@ export const FilterControls = styled(Box)({
 
 export const TableSection = styled(Box)({
   display: 'flex',
-  width: '100vw',
-  padding: '16px 32px',
+  width: '100%',
+  padding: '16px 32px 16px 32px',
   flexDirection: 'column',
   alignItems: 'flex-start',
   gap: '32px',
@@ -128,6 +128,7 @@ export const DataTableBox = styled(Box)({
 });
 
 export const TableContainer = styled(Box)({
+  width: '100%',
   flex: 1,
   backgroundColor: corePalette.white,
   border: 'none',
@@ -143,16 +144,20 @@ export const TableHeader = styled(Box)({
     position: 'relative',
     display: 'flex',
     alignItems: 'center',
-    padding: '0 16px',
+    padding: '12px 8px',
     '&:not(:last-child)::after': {
       content: '""',
       position: 'absolute',
       top: 0,
-      bottom: 0,
+      bottom: 5,
       right: 0,
       width: 1,
       backgroundColor: corePalette.grey50,
     },
+  },
+  
+  '@media (min-width: 1440px)': {
+    gridTemplateColumns: '1.2fr 0.5fr 1.2fr 2fr 2fr',
   },
 });
 
@@ -175,6 +180,10 @@ export const TableRow = styled(Box)<{ isHovered?: boolean }>(({ isHovered }) => 
   transition: 'background-color 0.2s ease',
   '&:hover': { backgroundColor: corePalette.grey10 },
   '&:last-child': { borderBottom: 'none' },
+
+  '@media (min-width: 1440px)': {
+    gridTemplateColumns: '1.2fr 0.5fr 1.2fr 2fr 2fr',
+  },
 }));
 
 export const UserCell = styled(Box)({
