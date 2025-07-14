@@ -1,6 +1,6 @@
 import type React from 'react'
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom'
 
 import {
   Box,
@@ -17,136 +17,107 @@ import {
   Chip,
   IconButton,
   Divider,
-} from '@mui/material';
-import {
-  Search,
-  SlidersHorizontal,
-  ArrowUpDown,
-  ChevronDown,
-  EllipsisVertical,
-  UserCheck,
-  Pencil,
-} from 'lucide-react';
+} from '@mui/material'
+import { Search, SlidersHorizontal, ArrowUpDown, ChevronDown, EllipsisVertical, UserCheck, Pencil } from 'lucide-react'
 
-import * as S from './DashboardStyles';
-import {
-  applicationIcons,
-  filterOptions,
-  mockUsers,
-  vectorSrc,
-  corePalette,
-  chipColours,
-} from './dashboardConstants';
-import { 
-  usersClient, 
-  applicationsClient,
-  groupsClient,
-} from '../apiClients';
+import * as S from './DashboardStyles'
+import { applicationIcons, vectorSrc, corePalette, chipColours } from './dashboardConstants'
+import { usersClient, applicationsClient, groupsClient } from '../apiClients'
 
-import { CustomAvatar } from '../../Common/Avatar';
-import CustomTypography from '../../Common/Typography';
-import CustomChip       from '../../Common/Chip';
-import CustomButton     from '../../Common/Button';
+import { CustomAvatar } from '../../Common/Avatar'
+import CustomTypography from '../../Common/Typography'
+import CustomChip from '../../Common/Chip'
+import CustomButton from '../../Common/Button'
+import EditUserGroupsModal from './EditUserGroupsModal'
+import ChipCell from './ChipCell'
 
-export default function DashboardPage(): JSX.Element {
-  const navigate = useNavigate();
+const DashboardPage: React.FC = (): JSX.Element => {
+  const navigate = useNavigate()
 
-  const [searchValue,     setSearchValue]     = useState('');
-  const [anchorEl,        setAnchorEl]        = useState<null | HTMLElement>(null);
-  const [selectedUserId,  setSelectedUserId]  = useState<string | null>(null);
-  const [filterAnchorEl,  setFilterAnchorEl]  = useState<null | HTMLElement>(null);
-  const [sortAnchorEl,    setSortAnchorEl]    = useState<null | HTMLElement>(null);
-  const [currentPage,     setCurrentPage]     = useState(1);
-  const [rowsPerPage,     setRowsPerPage]     = useState(20);
-  const [selectedFilters, setSelectedFilters] = useState<string[]>([]);
-  const [selectedSort,    setSelectedSort]    = useState<string>('name');
+  const [searchValue, setSearchValue] = useState('')
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null)
+  const [selectedUserId, setSelectedUserId] = useState<string | null>(null)
+  const [filterAnchorEl, setFilterAnchorEl] = useState<null | HTMLElement>(null)
+  const [sortAnchorEl, setSortAnchorEl] = useState<null | HTMLElement>(null)
+  const [currentPage, setCurrentPage] = useState(1)
+  const [rowsPerPage, setRowsPerPage] = useState(20)
+  const [selectedFilters, setSelectedFilters] = useState<string[]>([])
+  const [selectedSort, setSelectedSort] = useState<string>('name')
 
-  const [users, setUsers] = useState<any[]>([]);
-  const [applications, setApplications] = useState<any[]>([]);
-  const [groups, setGroups] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [users, setUsers] = useState<any[]>([])
+  const [applications, setApplications] = useState<any[]>([])
+  const [groups, setGroups] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
 
-  // Debugging API call
-  // useEffect(() => {
-  //   async function fetchAll() {
-  //     try {
-  //       console.log('🔍 Testing new API routes...');
-  //       const allUsersInfos = await usersClient.getAllUsersInfo();
-  //       console.log('✅ One User Info:', allUsersInfos[1]);
-  //       console.log('✅ All Users Info:', allUsersInfos);
-  //     } catch (error) {
-  //       console.error('API call failed:', error);
-  //     }
-  //   }
-  //   fetchAll();
-  // }, []);
+  const [editModalOpen, setEditModalOpen] = useState<boolean>(false)
+  const [editingUser, setEditingUser] = useState<any>(null)
 
   useEffect(() => {
-  async function fetchData() {
-    setLoading(true);
-    try {
-      const [allUsersInfos, allApplications] = await Promise.all([
-        usersClient.getAllUsersInfo(),
-        applicationsClient.getAllApplications(),
-      ]);
-      setUsers(allUsersInfos);
-      setApplications(allApplications);
-      const allGroups = await groupsClient.getAllGroups();
-      setGroups(allGroups);
-
-    } catch (error) {
-      console.error('API call failed:', error);
+    async function fetchData() {
+      setLoading(true)
+      try {
+        const [allUsersInfos, allApplications] = await Promise.all([
+          usersClient.getAllUsersInfo(),
+          applicationsClient.getAllApplications(),
+        ])
+        setUsers(allUsersInfos)
+        setApplications(allApplications)
+        const allGroups = await groupsClient.getAllGroups()
+        setGroups(allGroups)
+      } catch (error) {
+        console.error('API call failed:', error)
+      }
+      setLoading(false)
     }
-    setLoading(false);
-  }
-  fetchData();
-}, []);
+    fetchData()
+  }, [])
 
   // handlers
   const handleMenuClick = (e: React.MouseEvent<HTMLElement>, userId: string) => {
-    e.stopPropagation();
-    setAnchorEl(e.currentTarget);
-    setSelectedUserId(userId);
-  };
-  const handleMenuClose = () => { setAnchorEl(null); setSelectedUserId(null); };
+    e.stopPropagation()
+    setAnchorEl(e.currentTarget)
+    setSelectedUserId(userId)
+  }
+  const handleMenuClose = () => {
+    setAnchorEl(null)
+    setSelectedUserId(null)
+  }
 
-  const openFilterMenu  = (e: React.MouseEvent<HTMLElement>) => setFilterAnchorEl(e.currentTarget);
-  const closeFilterMenu = () => setFilterAnchorEl(null);
+  const openFilterMenu = (e: React.MouseEvent<HTMLElement>) => setFilterAnchorEl(e.currentTarget)
+  const closeFilterMenu = () => setFilterAnchorEl(null)
 
-  const openSortMenu  = (e: React.MouseEvent<HTMLElement>) => setSortAnchorEl(e.currentTarget);
-  const closeSortMenu = () => setSortAnchorEl(null);
+  const openSortMenu = (e: React.MouseEvent<HTMLElement>) => setSortAnchorEl(e.currentTarget)
+  const closeSortMenu = () => setSortAnchorEl(null)
 
   const toggleFilter = (option: string) =>
-    setSelectedFilters((prev) =>
-      prev.includes(option) ? prev.filter((o) => o !== option) : [...prev, option],
-    );
+    setSelectedFilters((prev) => (prev.includes(option) ? prev.filter((o) => o !== option) : [...prev, option]))
 
-  // Function to get the user status for the "Activate user" or "Deactivate user"
+  // Function to get the user status for the 'Activate user' or 'Deactivate user'
   const getUserStatus = (userId: string) => {
-    const user = users.find(u => u.id === userId);
+    const user = users.find((u) => u.id === userId)
     if (user) {
       if (user.status === 'Active') {
-      return "Deactivate user";
-    } else {  
-      return "Activate user";
+        return 'Deactivate user'
+      } else {
+        return 'Activate user'
+      }
+    } else {
+      return 'User not found'
     }
-  } else {
-    return "User not found";
   }
-  };
 
   // function to call the PUT request to update the user status, refresh the users list and close the menu
   const handleUpdateUserStatus = async (userId: string) => {
     try {
-      await usersClient.updateUserStatus(userId);
-       const updatedUsers = await usersClient.getAllUsersInfo();
-       setUsers(updatedUsers);
-      
-      handleMenuClose();
+      await usersClient.updateUserStatus(userId)
+      const updatedUsers = await usersClient.getAllUsersInfo()
+      setUsers(updatedUsers)
+
+      handleMenuClose()
     } catch (error) {
-      console.error('Failed to update user status:', error);
+      console.error('Failed to update user status:', error)
     }
-  };
+  }
 
   // chip helpers
   const getStatusChip = (status: string) =>
@@ -155,61 +126,33 @@ export default function DashboardPage(): JSX.Element {
         label={status}
         colour={chipColours.chipGreenText}
         backgroundColour={chipColours.chipGreenBg}
-        fontWeight="bold"
-        size="small"
+        fontWeight='bold'
+        size='small'
       />
     ) : (
       <CustomChip
         label={status}
         colour={corePalette.red200}
         backgroundColour={corePalette.red10}
-        fontWeight="bold"
-        size="small"
+        fontWeight='bold'
+        size='small'
       />
-    );
+    )
 
-  const getGroupChip = (group: string) => {
-    const groupColors = {
-      ADMIN:                 { text: chipColours.chipGreyText, bg: chipColours.chipGreyBg },
-      CURATOR:               { text: chipColours.chipGreyText, bg: chipColours.chipGreyBg },
-      'MTB CHAIR':           { text: chipColours.chipGreyText, bg: chipColours.chipGreyBg },
-      'MOLECULAR ONCOLOGIST':{ text: chipColours.chipGreyText, bg: chipColours.chipGreyBg },
-      'CANCER GENETICIST':   { text: chipColours.chipGreyText, bg: chipColours.chipGreyBg },
-    } as const;
-    const colors = groupColors[group as keyof typeof groupColors] ?? {
-      text: chipColours.chipGreyText,
-      bg:   chipColours.chipGreyBg,
-    };
-    return (
-      <CustomChip
-        key={group}
-        label={group}
-        colour={colors.text}
-        backgroundColour={colors.bg}
-        fontWeight="medium"
-        size="small"
-      />
-    );
-  };
+  const handleSaveUserGroups = async (selectedGroups: string[]) => {
+    if (!editingUser) return
 
-  const getApplicationChip = (app: string) => {
-    const icon = applicationIcons[app];
-    return (
-      <CustomChip
-        key={app}
-        colour={chipColours.chipGreyText}
-        backgroundColour={chipColours.chipGreyBg}
-        fontWeight="medium"
-        size="small"
-        label={
-          <Box display="flex" alignItems="center" gap="4px">
-            {icon && <Box component="img" src={icon.src} alt="" sx={icon.sx} />}
-            {app}
-          </Box>
-        }
-      />
-    );
-  };
+    try {
+      const updatedUsers = users.map((user) =>
+        user.id === editingUser.id ? { ...user, groups: selectedGroups } : user,
+      )
+      setUsers(updatedUsers)
+
+      console.log(`Updated groups for ${editingUser.name}:`, selectedGroups)
+    } catch (error) {
+      console.error('Failed to update user groups:', error)
+    }
+  }
 
   // render
   return (
@@ -217,34 +160,42 @@ export default function DashboardPage(): JSX.Element {
       {/* header */}
       <S.HeaderSection>
         <S.SearchInput
-          placeholder="Search Users"
+          placeholder='Search Users'
           value={searchValue}
           onChange={(e) => setSearchValue(e.target.value)}
           startAdornment={
-            <InputAdornment position="start">
-              <Search size={20} color="#000000" />
+            <InputAdornment position='start'>
+              <Search size={20} color='#000000' />
             </InputAdornment>
           }
         />
 
         <S.FilterControls>
           <CustomButton
-            variant="outline"
-            size="small"
-            label="Filter"
+            variant='outline'
+            size='small'
+            label='Filter'
             sx={{ border: 'none', color: '#000000' }}
             onClick={openFilterMenu}
-            startIcon={<SlidersHorizontal size={16} color="#000000" />}
-            endIcon={<Box component="span"><ChevronDown size={16} color="#000000" /></Box>}
+            startIcon={<SlidersHorizontal size={16} color='#000000' />}
+            endIcon={
+              <Box component='span'>
+                <ChevronDown size={16} color='#000000' />
+              </Box>
+            }
           />
           <CustomButton
-            variant="outline"
-            size="small"
-            label="Sort by"
+            variant='outline'
+            size='small'
+            label='Sort by'
             sx={{ border: 'none', color: '#000000' }}
             onClick={openSortMenu}
-            startIcon={<ArrowUpDown size={16} color="#000000" />}
-            endIcon={<Box component="span"><ChevronDown size={16} color="#000000" /></Box>}
+            startIcon={<ArrowUpDown size={16} color='#000000' />}
+            endIcon={
+              <Box component='span'>
+                <ChevronDown size={16} color='#000000' />
+              </Box>
+            }
           />
         </S.FilterControls>
       </S.HeaderSection>
@@ -254,16 +205,24 @@ export default function DashboardPage(): JSX.Element {
         <S.TableContainer>
           <S.DataTableBox>
             <S.TableHeader>
-              <CustomTypography variant="label" color={corePalette.grey100}>USER</CustomTypography>
-              <CustomTypography variant="label" color={corePalette.grey100}>STATUS</CustomTypography>
-              <CustomTypography variant="label" color={corePalette.grey100}>GROUP</CustomTypography>
-              <CustomTypography variant="label" color={corePalette.grey100}>APPLICATIONS</CustomTypography>
-              <CustomTypography variant="label" color={corePalette.grey100}>STUDIES</CustomTypography>
+              <CustomTypography variant='label' color={corePalette.grey100}>
+                USER
+              </CustomTypography>
+              <CustomTypography variant='label' color={corePalette.grey100}>
+                STATUS
+              </CustomTypography>
+              <CustomTypography variant='label' color={corePalette.grey100}>
+                GROUP
+              </CustomTypography>
+              <CustomTypography variant='label' color={corePalette.grey100}>
+                APPLICATIONS
+              </CustomTypography>
+              <CustomTypography variant='label' color={corePalette.grey100}>
+                STUDIES
+              </CustomTypography>
             </S.TableHeader>
 
-            {users
-              .slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage)
-              .map((user) => (
+            {users.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage).map((user) => (
               <S.TableRow key={user.id} onClick={() => navigate(`users/${user.id}`)}>
                 <S.UserCell>
                   <CustomAvatar
@@ -275,13 +234,13 @@ export default function DashboardPage(): JSX.Element {
                       email: user.email,
                       avatar: user.avatar,
                     }}
-                    size="medium"
+                    size='medium'
                   />
                   <S.UserInfo>
-                    <CustomTypography variant="bodyRegular" fontWeight="medium">
+                    <CustomTypography variant='bodyRegular' fontWeight='medium'>
                       {user.name}
                     </CustomTypography>
-                    <CustomTypography variant="bodySmall" color={corePalette.grey100}>
+                    <CustomTypography variant='bodySmall' color={corePalette.grey100}>
                       {user.email}
                     </CustomTypography>
                   </S.UserInfo>
@@ -290,54 +249,42 @@ export default function DashboardPage(): JSX.Element {
                 <S.StatusCell>{getStatusChip(user.status)}</S.StatusCell>
 
                 <S.GroupCell>
-                  {(user.groups ?? []).slice(0, 2).map(getGroupChip)}
-                  {(user.groups?.length ?? 0) > 2 && (
-                    <CustomChip
-                      label={`+${user.groups.length - 2}`}
-                      colour={corePalette.grey100}
-                      backgroundColour={corePalette.grey30}
-                      fontWeight="medium"
-                      size="small"
-                    />
-                  )}
-
+                  <ChipCell
+                    items={user.groups ?? []}
+                    getChipProps={(group) => ({
+                      colour: corePalette.grey200,
+                      backgroundColour: corePalette.grey30,
+                    })}
+                    maxWidth={360}
+                  />
                 </S.GroupCell>
 
                 <S.ApplicationsCell>
-                  {(user.applications ?? []).slice(0, 3).map(getApplicationChip)}
-                  {(user.applications ?? []).length > 3 && (
-                    <CustomChip
-                      label={`+${user.applications.length - 3}`}
-                      colour={corePalette.grey100}
-                      backgroundColour={corePalette.grey30}
-                      fontWeight="medium"
-                      size="small"
-                    />
-                  )}
+                  <ChipCell
+                    items={user.applications ?? []}
+                    getChipProps={(app) => {
+                      const icon = applicationIcons[app]
+                      return {
+                        colour: corePalette.grey200,
+                        backgroundColour: corePalette.grey30,
+                        icon: icon ? <Box component='img' src={icon.src} alt='' sx={icon.sx} /> : undefined,
+                      }
+                    }}
+                    maxWidth={300}
+                  />
                 </S.ApplicationsCell>
 
                 <S.StudiesCell>
-                  {(user.studies ?? []).slice(0, 4).map((study) => (
-                    <CustomChip
-                      key={study}
-                      label={study}
-                      colour={chipColours.chipGreyText}
-                      backgroundColour={chipColours.chipGreyBg}
-                      fontWeight="medium"
-                      size="small"
-                    />
-                  ))}
-                  {(user.studies ?? []).length > 4 && (
-                    <CustomChip
-                      label={`+${user.studies.length - 4}`}
-                      colour={corePalette.grey100}
-                      backgroundColour={corePalette.grey30}
-                      fontWeight="medium"
-                      size="small"
-                    />
-                  )}
+                  <ChipCell
+                    items={user.studies ?? []}
+                    getChipProps={(study) => ({
+                      colour: chipColours.chipGreyText,
+                      backgroundColour: chipColours.chipGreyBg,
+                    })}
+                    maxWidth={280}
+                  />
 
-                  <IconButton size="small" onClick={(e) => handleMenuClick(e, user.id)}>
+                  <IconButton size='small' onClick={(e) => handleMenuClick(e, user.id)}>
                     <EllipsisVertical />
                   </IconButton>
                 </S.StudiesCell>
@@ -347,10 +294,10 @@ export default function DashboardPage(): JSX.Element {
 
           <S.TableFooter>
             <S.RowsPerPageContainer>
-              <CustomTypography variant="bodySmall" color={corePalette.grey100}>
+              <CustomTypography variant='bodySmall' color={corePalette.grey100}>
                 Rows per page
               </CustomTypography>
-              <FormControl size="small">
+              <FormControl size='small'>
                 <Select
                   value={rowsPerPage}
                   onChange={(e) => setRowsPerPage(Number(e.target.value))}
@@ -367,7 +314,7 @@ export default function DashboardPage(): JSX.Element {
               count={10}
               page={currentPage}
               onChange={(_, page) => setCurrentPage(page)}
-              shape="rounded"
+              shape='rounded'
               sx={{ '& .MuiPaginationItem-root': { fontSize: '14px', minWidth: '32px' } }}
             />
           </S.TableFooter>
@@ -396,16 +343,23 @@ export default function DashboardPage(): JSX.Element {
       >
         <MenuItem onClick={() => handleUpdateUserStatus(selectedUserId!)}>
           <UserCheck size={16} style={{ marginRight: 8 }} />
-          <CustomTypography variant="bodySmall">
-            {getUserStatus(selectedUserId!)}
-          </CustomTypography>
+          <CustomTypography variant='bodySmall'>{getUserStatus(selectedUserId!)}</CustomTypography>
         </MenuItem>
 
         <Divider sx={{ width: '100%', borderColor: corePalette.grey30 }} />
 
-        <MenuItem onClick={handleMenuClose}>
+        <MenuItem
+          onClick={() => {
+            const user = users.find((u) => u.id === selectedUserId)
+            if (user) {
+              setEditingUser(user)
+              setEditModalOpen(true)
+            }
+            handleMenuClose()
+          }}
+        >
           <Pencil size={16} style={{ marginRight: 8 }} />
-          <CustomTypography variant="bodySmall">Edit user groups</CustomTypography>
+          <CustomTypography variant='bodySmall'>Edit user groups</CustomTypography>
         </MenuItem>
       </Menu>
 
@@ -424,7 +378,7 @@ export default function DashboardPage(): JSX.Element {
               key={f}
               label={f}
               onDelete={() => toggleFilter(f)}
-              deleteIcon={<Box component="img" src={vectorSrc} sx={{ width: 12, height: 12 }} />}
+              deleteIcon={<Box component='img' src={vectorSrc} sx={{ width: 12, height: 12 }} />}
               sx={{
                 bgcolor: '#ECF0F3',
                 border: '1px solid #CED8E2',
@@ -443,18 +397,18 @@ export default function DashboardPage(): JSX.Element {
           ))}
         </S.HeaderChips>
 
-        <Box display="flex" flexDirection="column" gap="16px" p="16px 20px" sx={{ maxHeight: 436, overflowY: 'auto' }}>
+        <Box display='flex' flexDirection='column' gap='16px' p='16px 20px' sx={{ maxHeight: 436, overflowY: 'auto' }}>
           {groups.map((group) => {
             const opt = group.name
-            const selected = selectedFilters.includes(opt);
+            const selected = selectedFilters.includes(opt)
             return (
               <Box
                 key={opt}
-                display="flex"
-                alignItems="center"
-                gap="8px"
+                display='flex'
+                alignItems='center'
+                gap='8px'
                 height={24}
-                px="8px"
+                px='8px'
                 sx={{ borderRadius: '4px', backgroundColor: selected ? '#E8F8EF' : 'transparent' }}
               >
                 <Checkbox
@@ -462,17 +416,17 @@ export default function DashboardPage(): JSX.Element {
                   onChange={() => toggleFilter(opt)}
                   sx={{ p: 0, '&.Mui-checked': { color: '#19A55F' } }}
                 />
-                <Box component="span" sx={{ fontFamily: 'Roboto', fontSize: 14, color: '#273957' }}>
+                <Box component='span' sx={{ fontFamily: 'Roboto', fontSize: 14, color: '#273957' }}>
                   {opt}
                 </Box>
               </Box>
-            );
+            )
           })}
         </Box>
 
         <S.MenuFooter>
           <S.CancelBtn onClick={closeFilterMenu}>Cancel</S.CancelBtn>
-          <S.SaveBtn   onClick={closeFilterMenu}>Save</S.SaveBtn>
+          <S.SaveBtn onClick={closeFilterMenu}>Save</S.SaveBtn>
         </S.MenuFooter>
       </Menu>
 
@@ -485,12 +439,12 @@ export default function DashboardPage(): JSX.Element {
         transformOrigin={{ vertical: 'top', horizontal: 'left' }}
         slotProps={{ paper: { sx: { width: 385, borderRadius: 8 } } }}
       >
-        <Box p="16px 20px" sx={{ maxHeight: 436, overflowY: 'auto' }}>
+        <Box p='16px 20px' sx={{ maxHeight: 436, overflowY: 'auto' }}>
           <RadioGroup value={selectedSort} onChange={(e) => setSelectedSort(e.target.value)}>
             {[
-              ['name',   'Name'],
+              ['name', 'Name'],
               ['status', 'Status'],
-              ['date',   'Date added'],
+              ['date', 'Date added'],
             ].map(([val, label]) => (
               <FormControlLabel
                 key={val}
@@ -505,9 +459,23 @@ export default function DashboardPage(): JSX.Element {
 
         <S.MenuFooter>
           <S.CancelBtn onClick={closeSortMenu}>Cancel</S.CancelBtn>
-          <S.SaveBtn   onClick={closeSortMenu}>Save</S.SaveBtn>
+          <S.SaveBtn onClick={closeSortMenu}>Save</S.SaveBtn>
         </S.MenuFooter>
       </Menu>
+
+      {/* Edit User Groups Modal */}
+      <EditUserGroupsModal
+        open={editModalOpen}
+        onClose={() => {
+          setEditModalOpen(false)
+          setEditingUser(null)
+        }}
+        onSave={handleSaveUserGroups}
+        currentGroups={editingUser?.groups ?? []}
+        userName={editingUser?.name ?? ''}
+      />
     </S.PageContainer>
-  );
+  )
 }
+
+export default DashboardPage
