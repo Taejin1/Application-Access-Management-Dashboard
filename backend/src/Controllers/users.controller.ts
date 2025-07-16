@@ -56,4 +56,9 @@ export class UsersController {
   async updateUserStatus(@Param('userId') userId: string): Promise<any> {
     return this.usersService.updateUserStatus(userId);
   }
+
+  @Put(':userId/groups')
+  async updateUserGroups(@Param('userId') userId: string, @Body('groups') groups: string[]): Promise<any> {
+    return this.usersService.updateUserGroups(userId, groups);
+  }
 }

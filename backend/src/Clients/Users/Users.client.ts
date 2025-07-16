@@ -190,4 +190,25 @@ export class UsersClient {
         is_active: this.knex.raw('CASE WHEN is_active = 1 THEN 0 ELSE 1 END') 
       });
   }
+
+  async updateUserGroups(userId: string, groups: string[]): Promise<any> {
+    // 1. Remove all existing group associations for the user
+    await this.knex('zcc_user_group_xref')
+      .where('user_id', userId)
+      .delete();
+
+    // 2. Prepare new group association objects
+    const newGroupAssociations = groups.map(groupId => ({
+      user_id: userId,
+      group_id: groupId,
+    }));
+
+    // 3. Insert the new group associations (if any)
+    if (newGroupAssociations.length > 0) {
+      await this.knex('zcc_user_group_xref').insert(newGroupAssociations);
+    }
+
+    // 4. Optionally, return something (e.g., the new associations or a success message)
+    return { userId, groups };
+  }
 }
