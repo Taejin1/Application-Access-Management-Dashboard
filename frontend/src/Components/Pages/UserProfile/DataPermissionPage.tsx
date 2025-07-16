@@ -1,5 +1,5 @@
-import { Box, IconButton, styled } from '@mui/material'
-import { ChevronDown } from 'lucide-react'
+import { Box, IconButton, styled, InputAdornment, OutlinedInput } from '@mui/material'
+import { ChevronDown, Search } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import CustomButton from '../../Common/Button'
 import CustomChip from '../../Common/Chip'
@@ -8,9 +8,7 @@ import { corePalette, chipColours } from '../../../Themes/colours'
 import logoMiniSrc from '../../Icons/logo_mini.svg'
 import StudySampleDropdown from './StudySampleDropdown'
 import ConfirmAccessModal from './ConfirmAccessModal'
-import { 
-  usersClient, 
-} from '../apiClients';
+import { usersClient } from '../apiClients'
 import { useParams } from 'react-router-dom'
 
 const PageContainer = styled(Box)({
@@ -19,21 +17,60 @@ const PageContainer = styled(Box)({
   width: '100%',
   backgroundColor: corePalette.grey10,
   padding: '32px 32px 0 32px',
-  gap: '0px',
+  gap: '24px',
   position: 'relative',
   minHeight: 'calc(100vh - 200px)',
 })
 
-const StudyRow = styled(Box)({
-  display: 'flex',
-  alignItems: 'center',
+const SearchContainer = styled(Box)({
   width: '100%',
-  padding: '20px 24px',
+  display: 'flex',
+  justifyContent: 'center',
+  marginBottom: '8px',
+})
+
+const SearchInput = styled(OutlinedInput)({
+  width: '33.333%',
+  height: '50px',
+  backgroundColor: corePalette.white,
+  '& .MuiOutlinedInput-input': {
+    padding: '8px 12px',
+    fontSize: '14px',
+    textAlign: 'left',
+    '&::placeholder': {
+      color: corePalette.grey100,
+    },
+  },
+  '& .MuiInputAdornment-root': {
+    alignSelf: 'center',
+    marginRight: '8px',
+  },
+  '& .MuiOutlinedInput-notchedOutline': {
+    border: `1px solid ${corePalette.grey50}`,
+  },
+})
+
+const StudyAccordionContainer = styled(Box)({
   backgroundColor: corePalette.white,
   border: `1px solid ${corePalette.grey30}`,
   borderRadius: 8,
   marginBottom: '16px',
+  overflow: 'hidden',
 })
+
+const StudyRow = styled(Box)<{ clickable?: boolean }>(({ clickable }) => ({
+  display: 'flex',
+  alignItems: 'center',
+  width: '100%',
+  padding: '20px 24px',
+  border: `1px solid ${corePalette.grey50}`,
+  borderTopLeftRadius: '8px',
+  borderTopRightRadius: '8px',
+  cursor: clickable ? 'pointer' : 'default',
+  '&:hover': {
+    backgroundColor: clickable ? corePalette.grey10 : 'transparent',
+  },
+}))
 
 const StudyIcon = styled(Box)({
   width: '32px',
@@ -93,12 +130,13 @@ const StickyFooter = styled(Box)<{ visible: boolean }>(({ visible }) => ({
   right: 0,
   backgroundColor: corePalette.white,
   borderTop: `1px solid ${corePalette.grey50}`,
-  padding: '16px 32px',
+  padding: '20px 32px',
   display: visible ? 'flex' : 'none',
   alignItems: 'center',
   justifyContent: 'space-between',
   zIndex: 1000,
   boxShadow: '0px -4px 16px rgba(0, 0, 0, 0.1)',
+  minHeight: '80px',
 }))
 
 const UpdatesContainer = styled(Box)({
@@ -112,6 +150,11 @@ const ChipsContainer = styled(Box)({
   alignItems: 'center',
   gap: '8px',
   flexWrap: 'wrap',
+  padding: '12px 16px',
+  border: '2px solid #FFC107',
+  borderRadius: '8px',
+  backgroundColor: 'transparent',
+  boxShadow: '0 0 0 4px rgba(255, 193, 7, 0.1)',
 })
 
 const FooterActions = styled(Box)({
@@ -141,12 +184,9 @@ const StudyChipIcon = styled(Box)({
   justifyContent: 'center',
 })
 
-// type AccessLevel = 'FULL ACCESS' | 'PARTIAL ACCESS' | 'NO ACCESS'
-
 interface StudyData {
   id: string
   name: string
-  // accessLevel: AccessLevel
   accessLevel: string
   sampleCount?: string
   totalSamples?: string
@@ -159,11 +199,11 @@ interface StudyChangeData {
   removedSamples: string[]
 }
 
-// Function to get access display based on access level
-const getAccessDisplay = (study: StudyData) => {
-  const { accessLevel, sampleCount, totalSamples } = study
+const getAccessDisplay = (study: StudyData, pendingAccessLevel?: string) => {
+  const displayAccessLevel = pendingAccessLevel || study.accessLevel
+  const { sampleCount, totalSamples } = study
 
-  if (accessLevel === 'PARTIAL ACCESS' && sampleCount && totalSamples) {
+  if (displayAccessLevel === 'PARTIAL ACCESS' && sampleCount && totalSamples) {
     return (
       <PartialAccessContainer>
         <CustomTypography
@@ -175,7 +215,7 @@ const getAccessDisplay = (study: StudyData) => {
             letterSpacing: '0.5px',
           }}
         >
-          {accessLevel}
+          {displayAccessLevel}
         </CustomTypography>
         <CustomTypography
           variant='bodySmall'
@@ -192,11 +232,11 @@ const getAccessDisplay = (study: StudyData) => {
     )
   }
 
-  switch (accessLevel) {
+  switch (displayAccessLevel) {
     case 'FULL ACCESS':
       return (
         <CustomChip
-          label={accessLevel}
+          label={displayAccessLevel}
           colour={chipColours.chipGreenText}
           backgroundColour={chipColours.chipGreenBg}
           fontWeight='bold'
@@ -206,7 +246,7 @@ const getAccessDisplay = (study: StudyData) => {
     case 'NO ACCESS':
       return (
         <CustomChip
-          label={accessLevel}
+          label={displayAccessLevel}
           colour={corePalette.red200}
           backgroundColour={corePalette.red10}
           fontWeight='bold'
@@ -219,45 +259,45 @@ const getAccessDisplay = (study: StudyData) => {
 }
 
 interface Study {
-  id: string;          // ideally use more specific types instead of 'any'
-  name: any;
-  accessLevel: string;
-  sampleCount: any;
-  totalSamples: string;
-  firstSampleId: any;
-  sampleLists: any;
+  id: string
+  name: any
+  accessLevel: string
+  sampleCount: any
+  totalSamples: string
+  firstSampleId: any
+  sampleLists: any
 }
 
-export default function DataPermissionPage(): JSX.Element {
+const DataPermissionPage = (): JSX.Element => {
   const [modifiedStudies, setModifiedStudies] = useState<Set<string>>(new Set())
   const [studyChanges, setStudyChanges] = useState<Map<string, StudyChangeData>>(new Map())
   const [showConfirmModal, setShowConfirmModal] = useState<boolean>(false)
-  const [studies, setStudies] = useState<Study[]>([]);
-  const { id } = useParams();
-  const [expandedStudyId, setExpandedStudyId] = useState<string | null>(null);
+  const [studies, setStudies] = useState<Study[]>([])
+  const { id } = useParams()
+  const [expandedStudyId, setExpandedStudyId] = useState<string | null>(null)
   const [pendingReadonlyUpdates, setPendingReadonlyUpdates] = useState<Map<string, number>>(new Map())
   const [pendingToggle, setPendingToggle] = useState<Map<string, boolean>>(new Map())
+  const [pendingAccessLevels, setPendingAccessLevels] = useState<Map<string, string>>(new Map())
+  const [searchValue, setSearchValue] = useState('')
 
-  // real data
   useEffect(() => {
     async function fetchStudies() {
-      const userId = id ?? 'your-default-user-id';
-      const data = await usersClient.getRolesStudiesSamples(userId);
+      const userId = id ?? 'your-default-user-id'
+      const data = await usersClient.getRolesStudiesSamples(userId)
 
-      console.log('API data:', data);
-      const studiesList: Study[] = [];
-      data.forEach(role => {
-        role.studies.forEach(study => {
-          const sampleCount = study.sampleLists?.[0]?.samples?.length || 0;
+      console.log('API data:', data)
+      const studiesList: Study[] = []
+      data.forEach((role) => {
+        role.studies.forEach((study) => {
+          const sampleCount = study.sampleLists?.[0]?.samples?.length || 0
 
-          // Calculate access level based on is_readonly and sample count
-          let accessLevel: string;
+          let accessLevel: string
           if (sampleCount === 0) {
-            accessLevel = 'NO ACCESS';
+            accessLevel = 'NO ACCESS'
           } else if (study.is_readonly === 0) {
-            accessLevel = 'FULL ACCESS';
+            accessLevel = 'FULL ACCESS'
           } else {
-            accessLevel = 'PARTIAL ACCESS';
+            accessLevel = 'PARTIAL ACCESS'
           }
 
           studiesList.push({
@@ -265,16 +305,16 @@ export default function DataPermissionPage(): JSX.Element {
             name: study.studyName,
             accessLevel: accessLevel,
             sampleCount: sampleCount.toString(),
-            totalSamples: '50',  // replace with real total if needed
+            totalSamples: '50',
             firstSampleId: study.sampleLists?.[0]?.samples?.[0] ?? '',
             sampleLists: study.sampleLists ?? [],
-          });
-        });
-      });
-      setStudies(studiesList);
+          })
+        })
+      })
+      setStudies(studiesList)
     }
-    fetchStudies();
-  }, [id]);
+    fetchStudies()
+  }, [id])
 
   const handleUpdateSampleAccess = (studyId: string, giveFullAccess: boolean) => {
     setPendingReadonlyUpdates((prev) => {
@@ -285,11 +325,17 @@ export default function DataPermissionPage(): JSX.Element {
 
     setPendingToggle((prev) => {
       const newMap = new Map(prev)
-      newMap.set(studyId, giveFullAccess) 
+      newMap.set(studyId, giveFullAccess)
       return newMap
     })
 
-    const newCount = giveFullAccess ? 1 : 0 
+    setPendingAccessLevels((prev) => {
+      const newMap = new Map(prev)
+      newMap.set(studyId, giveFullAccess ? 'FULL ACCESS' : 'NO ACCESS')
+      return newMap
+    })
+
+    const newCount = giveFullAccess ? 1 : 0
     const oldCount = giveFullAccess ? 0 : 1
 
     setStudyChanges((prev) => {
@@ -310,36 +356,84 @@ export default function DataPermissionPage(): JSX.Element {
     })
   }
 
+  const handleResetStudy = (studyId: string) => {
+    setPendingReadonlyUpdates((prev) => {
+      const newMap = new Map(prev)
+      newMap.delete(studyId)
+      return newMap
+    })
+    setPendingToggle((prev) => {
+      const newMap = new Map(prev)
+      newMap.delete(studyId)
+      return newMap
+    })
+    setPendingAccessLevels((prev) => {
+      const newMap = new Map(prev)
+      newMap.delete(studyId)
+      return newMap
+    })
+    setStudyChanges((prev) => {
+      const newMap = new Map(prev)
+      newMap.delete(studyId)
+      return newMap
+    })
+    setModifiedStudies((prev) => {
+      const newSet = new Set(prev)
+      newSet.delete(studyId)
+      return newSet
+    })
+  }
+
   const toggleDropdown = (studyId: string) => {
     setExpandedStudyId((prev) => (prev === studyId ? null : studyId))
   }
 
-  // Function to get action buttons based on access level
-  const getActionButtons = (accessLevel: string, studyId: string, sampleId: string, handleUpdateSampleAccess: (studyId: string, giveFullAccess: boolean) => void, toggleDropdown: (studyId: string) => void) => {
-    const hasFullAccess = accessLevel === 'FULL ACCESS'
-    const hasNoAccess = accessLevel === 'NO ACCESS'
+  const getActionButtons = (accessLevel: string, studyId: string, sampleId: string, hasChanges: boolean) => {
+    const pendingLevel = pendingAccessLevels.get(studyId)
+    const currentLevel = pendingLevel || accessLevel
+    const hasFullAccess = currentLevel === 'FULL ACCESS'
+    const hasNoAccess = currentLevel === 'NO ACCESS'
 
     return (
-      <ActionButtons>
-        {/* Full Access button, disabled if already has full access */}
+      <ActionButtons onClick={(e) => e.stopPropagation()}>
+        {hasChanges && (
+          <CustomButton
+            variant='text'
+            size='small'
+            label='Reset'
+            onClick={() => handleResetStudy(studyId)}
+            sx={{
+              color: corePalette.grey100,
+              '&:hover': {
+                backgroundColor: corePalette.grey30,
+              },
+            }}
+          />
+        )}
+
         <CustomButton
-          variant={hasFullAccess ? 'subtle' : 'outline'}
+          variant='outline'
           size='small'
           label='Give full access'
           disabled={hasFullAccess}
           sx={{
             color: hasFullAccess ? corePalette.grey100 : corePalette.green150,
             borderColor: hasFullAccess ? corePalette.grey50 : corePalette.green150,
-            backgroundColor: hasFullAccess ? corePalette.grey30 : 'transparent',
+            backgroundColor: corePalette.white,
             '&:hover': {
-              backgroundColor: hasFullAccess ? corePalette.grey30 : corePalette.green10,
+              backgroundColor: hasFullAccess ? corePalette.white : corePalette.green10,
               borderColor: hasFullAccess ? corePalette.grey50 : corePalette.green200,
               color: hasFullAccess ? corePalette.grey100 : corePalette.green200,
+            },
+            '&:disabled': {
+              backgroundColor: corePalette.white,
+              borderColor: corePalette.grey50,
+              color: corePalette.grey100,
             },
           }}
           onClick={() => handleUpdateSampleAccess(studyId, true)}
         />
-        {/* Revoke Access button, disabled if already has no access */}
+
         <CustomButton
           variant='outline'
           size='small'
@@ -348,30 +442,42 @@ export default function DataPermissionPage(): JSX.Element {
           sx={{
             color: hasNoAccess ? corePalette.grey100 : corePalette.red200,
             borderColor: hasNoAccess ? corePalette.grey50 : corePalette.red200,
-            backgroundColor: 'transparent',
+            backgroundColor: corePalette.white,
             '&:hover': {
-              backgroundColor: hasNoAccess ? 'transparent' : corePalette.red10,
+              backgroundColor: hasNoAccess ? corePalette.white : corePalette.red10,
               borderColor: hasNoAccess ? corePalette.grey50 : corePalette.red300,
               color: hasNoAccess ? corePalette.grey100 : corePalette.red300,
+            },
+            '&:disabled': {
+              backgroundColor: corePalette.white,
+              borderColor: corePalette.grey50,
+              color: corePalette.grey100,
             },
           }}
           onClick={() => handleUpdateSampleAccess(studyId, false)}
         />
+
         <IconButton size='small' onClick={() => toggleDropdown(studyId)}>
-          <ChevronDown size={16} color={corePalette.grey100} />
+          <ChevronDown
+            size={16}
+            color={corePalette.grey100}
+            style={{
+              transform: expandedStudyId === studyId ? 'rotate(180deg)' : 'rotate(0deg)',
+              transition: 'transform 0.2s ease',
+            }}
+          />
         </IconButton>
       </ActionButtons>
     )
   }
 
-  // Handler for access changes in the studies dropdown
-  const handleAccessChange = (studyName: string, hasChanges: boolean, changeData?: StudyChangeData) => {
+  const handleAccessChange = (studyId: string, hasChanges: boolean, changeData?: StudyChangeData) => {
     setModifiedStudies((prev) => {
       const newSet = new Set(prev)
       if (hasChanges) {
-        newSet.add(studyName)
+        newSet.add(studyId)
       } else {
-        newSet.delete(studyName)
+        newSet.delete(studyId)
       }
       return newSet
     })
@@ -379,43 +485,43 @@ export default function DataPermissionPage(): JSX.Element {
     setStudyChanges((prev) => {
       const newMap = new Map(prev)
       if (hasChanges && changeData) {
-        newMap.set(studyName, changeData)
+        newMap.set(studyId, changeData)
       } else {
-        newMap.delete(studyName)
+        newMap.delete(studyId)
       }
       return newMap
     })
   }
 
-  // Handler for resetting all changes
   const handleResetAllChanges = () => {
     setModifiedStudies(new Set())
     setStudyChanges(new Map())
+    setPendingReadonlyUpdates(new Map())
+    setPendingToggle(new Map())
+    setPendingAccessLevels(new Map())
   }
 
-  // Handler for updating access
   const handleUpdateAccess = () => {
     setShowConfirmModal(true)
   }
 
   const handleConfirmAccess = async () => {
-  const userId = id ?? 'your-default-user-id'
+    const userId = id ?? 'your-default-user-id'
     for (const [studyId, isReadonly] of pendingReadonlyUpdates.entries()) {
-      const sampleId = studies.find(s => s.id === studyId)?.firstSampleId ?? ''
+      const sampleId = studies.find((s) => s.id === studyId)?.firstSampleId ?? ''
       await usersClient.updateUserSample(userId, sampleId, isReadonly)
     }
     setShowConfirmModal(false)
     setPendingReadonlyUpdates(new Map())
     setModifiedStudies(new Set())
     setStudyChanges(new Map())
+    setPendingAccessLevels(new Map())
   }
-
 
   const handleCancelConfirm = () => {
     setShowConfirmModal(false)
   }
 
-  // Type for study change modal data
   type StudyChangeModalData = {
     id: string
     name: string
@@ -425,87 +531,91 @@ export default function DataPermissionPage(): JSX.Element {
     addedSamples: string[]
     removedSamples: string[]
   }
-  
-  // Get the study changes for the modal
+
   const getStudyChangesForModal = (): StudyChangeModalData[] => {
     const changes: StudyChangeModalData[] = []
-  
-    for (const [studyName, changeData] of studyChanges.entries()) {
-      changes.push({
-        id: studyName.toLowerCase(),
-        name: studyName,
-        icon: logoMiniSrc,
-        oldCount: changeData.oldCount,
-        newCount: changeData.newCount,
-        addedSamples: changeData.addedSamples,
-        removedSamples: changeData.removedSamples,
-      })
+
+    for (const [studyId, changeData] of studyChanges.entries()) {
+      const study = studies.find((s) => s.id === studyId)
+      if (study) {
+        changes.push({
+          id: studyId.toLowerCase(),
+          name: study.name,
+          icon: logoMiniSrc,
+          oldCount: changeData.oldCount,
+          newCount: changeData.newCount,
+          addedSamples: changeData.addedSamples,
+          removedSamples: changeData.removedSamples,
+        })
+      }
     }
-  
+
     return changes
   }
 
   return (
     <>
       <PageContainer>
-        {studies.map((study) => (
-          <Box key={study.id}>
-            <StudyRow>
-              <StudyIcon>
-                <IconContainer>
-                  <Box
-                    component="img"
-                    src={logoMiniSrc}
-                    alt="Study icon"
-                    sx={{ width: 20, height: 20 }}
-                  />
-                </IconContainer>
-              </StudyIcon>
+        <SearchContainer>
+          <SearchInput
+            placeholder='Search patient ID or Sample ID'
+            value={searchValue}
+            onChange={(e) => setSearchValue(e.target.value)}
+            startAdornment={
+              <InputAdornment position='start'>
+                <Search size={20} color={corePalette.grey100} />
+              </InputAdornment>
+            }
+          />
+        </SearchContainer>
 
-              <StudyInfo>
-                <CustomTypography
-                  variant="bodyRegular"
-                  fontWeight="medium"
-                  sx={{ color: corePalette.offBlack100 }}
-                >
-                  {study.name}
-                </CustomTypography>
+        {studies.map((study) => {
+          const hasChanges = modifiedStudies.has(study.id)
+          const pendingLevel = pendingAccessLevels.get(study.id)
 
-                <StudyDetails>{getAccessDisplay(study)}</StudyDetails>
-              </StudyInfo>
+          return (
+            <StudyAccordionContainer key={study.id}>
+              <StudyRow clickable={true} onClick={() => toggleDropdown(study.id)}>
+                <StudyIcon>
+                  <IconContainer>
+                    <Box component='img' src={logoMiniSrc} alt='Study icon' sx={{ width: 20, height: 20 }} />
+                  </IconContainer>
+                </StudyIcon>
 
-              {getActionButtons(
-                study.accessLevel,
-                study.id,
-                study.firstSampleId ?? '',
-                handleUpdateSampleAccess,
-                (id) => {
-                  setExpandedStudyId((prev) => (prev === id ? null : id));
-                }
+                <StudyInfo>
+                  <CustomTypography variant='bodyRegular' fontWeight='medium' sx={{ color: corePalette.offBlack100 }}>
+                    {study.name}
+                  </CustomTypography>
+
+                  <StudyDetails>{getAccessDisplay(study, pendingLevel)}</StudyDetails>
+                </StudyInfo>
+
+                {getActionButtons(study.accessLevel, study.id, study.firstSampleId ?? '', hasChanges)}
+              </StudyRow>
+
+              {expandedStudyId === study.id && (
+                <StudySampleDropdown
+                  studyId={study.id}
+                  studyName={study.name}
+                  accessLevel={study.accessLevel}
+                  sampleCount={study.sampleCount || '0'}
+                  totalSamples={study.totalSamples || '0'}
+                  iconSrc={logoMiniSrc}
+                  onAccessChange={handleAccessChange}
+                  samples={study.sampleLists?.[0]?.samples ?? []}
+                  pendingToggle={pendingToggle.get(study.id)}
+                  clearPendingToggle={() => {
+                    setPendingToggle((prev) => {
+                      const newMap = new Map(prev)
+                      newMap.delete(study.id)
+                      return newMap
+                    })
+                  }}
+                />
               )}
-            </StudyRow>
-
-            {expandedStudyId === study.id && (
-              <StudySampleDropdown
-                studyName={study.name}
-                accessLevel={study.accessLevel}
-                sampleCount={study.sampleCount || '0'}
-                totalSamples={study.totalSamples || '0'}
-                iconSrc={logoMiniSrc}
-                onAccessChange={handleAccessChange}
-                samples={study.sampleLists?.[0]?.samples ?? []}
-                pendingToggle={pendingToggle.get(study.id)}
-                clearPendingToggle={() => {
-                  setPendingToggle((prev) => {
-                    const newMap = new Map(prev)
-                    newMap.delete(study.id)
-                    return newMap
-                  })
-                }}
-              />
-            )}
-          </Box>
-        ))}
+            </StudyAccordionContainer>
+          )
+        })}
       </PageContainer>
 
       <StickyFooter visible={modifiedStudies.size > 0}>
@@ -514,36 +624,45 @@ export default function DataPermissionPage(): JSX.Element {
             Updates made to:
           </CustomTypography>
           <ChipsContainer>
-            {Array.from(modifiedStudies).map((studyName) => (
-              <StudyChip key={studyName}>
-                <StudyChipIcon>
-                  <Box component='img' src={logoMiniSrc} alt='Study icon' sx={{ width: 12, height: 12 }} />
-                </StudyChipIcon>
-                <CustomTypography variant='bodySmall' fontWeight='medium' sx={{ color: corePalette.offBlack100 }}>
-                  {studyName}
-                </CustomTypography>
-              </StudyChip>
-            ))}
+            {Array.from(modifiedStudies).map((studyId) => {
+              const study = studies.find((s) => s.id === studyId)
+              if (study) {
+                return (
+                  <StudyChip key={studyId}>
+                    <StudyChipIcon>
+                      <Box component='img' src={logoMiniSrc} alt='Study icon' sx={{ width: 12, height: 12 }} />
+                    </StudyChipIcon>
+                    <CustomTypography variant='bodySmall' fontWeight='medium' sx={{ color: corePalette.offBlack100 }}>
+                      {study.name}
+                    </CustomTypography>
+                  </StudyChip>
+                )
+              }
+              return null
+            })}
           </ChipsContainer>
         </UpdatesContainer>
 
         <FooterActions>
-          <CustomButton
-            variant='subtle'
-            size='small'
-            label='Reset all changes'
-            onClick={handleResetAllChanges}
-            sx={{
-              color: corePalette.grey200,
-              backgroundColor: corePalette.grey30,
-              '&:hover': {
-                backgroundColor: corePalette.grey50,
-              },
-            }}
-          />
+          {modifiedStudies.size > 0 && (
+            <CustomButton
+              variant='subtle'
+              size='small'
+              label='Reset all changes'
+              onClick={handleResetAllChanges}
+              sx={{
+                color: corePalette.grey200,
+                backgroundColor: corePalette.grey30,
+                '&:hover': {
+                  backgroundColor: corePalette.grey50,
+                },
+              }}
+            />
+          )}
           <CustomButton variant='bold' size='small' label='Update access' onClick={handleUpdateAccess} />
         </FooterActions>
       </StickyFooter>
+
       <ConfirmAccessModal
         open={showConfirmModal}
         onClose={handleCancelConfirm}
@@ -553,3 +672,5 @@ export default function DataPermissionPage(): JSX.Element {
     </>
   )
 }
+
+export default DataPermissionPage
