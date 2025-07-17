@@ -1,5 +1,5 @@
 import type React from 'react'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import {
@@ -30,6 +30,7 @@ import CustomChip from '../../Common/Chip'
 import CustomButton from '../../Common/Button'
 import EditUserGroupsModal from './EditUserGroupsModal'
 import ChipCell from './ChipCell'
+import useUserFilters from './useUserFilters'
 
 const DashboardPage: React.FC = (): JSX.Element => {
   const navigate = useNavigate()
@@ -71,6 +72,22 @@ const DashboardPage: React.FC = (): JSX.Element => {
     }
     fetchData()
   }, [])
+
+  const filteredUsers = useUserFilters(
+    users,
+    searchValue,
+    selectedFilters,
+    selectedSort,
+  )
+
+  const pagedUsers = useMemo(
+    () =>
+      filteredUsers.slice(
+        (currentPage - 1) * rowsPerPage,
+        currentPage * rowsPerPage,
+      ),
+    [filteredUsers, currentPage, rowsPerPage],
+  )
 
   // handlers
   const handleMenuClick = (e: React.MouseEvent<HTMLElement>, userId: string) => {
@@ -222,7 +239,15 @@ const DashboardPage: React.FC = (): JSX.Element => {
               </CustomTypography>
             </S.TableHeader>
 
-            {users.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage).map((user) => (
+            {!loading && filteredUsers.length === 0 && (
+              <S.EmptyState>
+                <CustomTypography variant='bodyRegular' color={corePalette.grey100}>
+                  No users found
+                </CustomTypography>
+              </S.EmptyState>
+            )}
+            
+            {pagedUsers.map((user) => (
               <S.TableRow key={user.id} onClick={() => navigate(`users/${user.id}`)}>
                 <S.UserCell>
                   <CustomAvatar
@@ -232,7 +257,6 @@ const DashboardPage: React.FC = (): JSX.Element => {
                       givenName: user.name?.split(' ')[0] ?? '',
                       familyName: user.name?.split(' ')[1] ?? '',
                       email: user.email,
-                      avatar: user.avatar,
                     }}
                     size='medium'
                   />
@@ -311,7 +335,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
             </S.RowsPerPageContainer>
 
             <Pagination
-              count={10}
+              count={Math.max(1, Math.ceil(filteredUsers.length / rowsPerPage))}
               page={currentPage}
               onChange={(_, page) => setCurrentPage(page)}
               shape='rounded'
@@ -444,7 +468,6 @@ const DashboardPage: React.FC = (): JSX.Element => {
             {[
               ['name', 'Name'],
               ['status', 'Status'],
-              ['date', 'Date added'],
             ].map(([val, label]) => (
               <FormControlLabel
                 key={val}

@@ -234,3 +234,13 @@ export const RowsPerPageContainer = styled(Box)({
   alignItems: 'center',
   gap: '10px',
 })
+
+export const EmptyState = styled(Box)({
+  width: '100%',
+  padding: '48px 16px',
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+  backgroundColor: corePalette.white,
+  borderBottom: `1px solid ${corePalette.grey30}`,
+});
