@@ -5,7 +5,6 @@ import CustomChip from '../../Common/Chip';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useState , useEffect } from 'react';
 
-import ProfileContentWrapper from "./ProfileContentWrapper";
 import UserGroupsSection from "./UserGroupsSection/UserGroupsSection";
 import LogoMini from '../../../Icons/logo_mini.svg';
 import GeneIcon from '../../../Icons/Gene.svg';
@@ -17,7 +16,6 @@ import {
 } from '../apiClients';
 import { useParams } from 'react-router-dom';
 import EditUserGroupsModal from '../Dashboard/EditUserGroupsModal';
-
 
 const exampleUserId = '0159803e-ce66-46aa-ac6a-a5a543f7feef';
 
@@ -31,6 +29,20 @@ export interface ApplicationsAccessListProps {
   apps: AppAccess[];
 }
 
+const ProfileContentWrapper = styled(Box)({
+  display: 'flex',
+  width: '100%',
+  padding: '0px 32px 32px 32px',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  gap: '32px',
+  marginBottom: '27px',
+
+  background: corePalette.grey10,
+  position: 'relative',
+  minHeight: 'calc(100vh - 200px)',
+});
+
 const ListWrapper = styled(Box)({
   display: 'flex',
   flexDirection: 'column',
@@ -38,6 +50,7 @@ const ListWrapper = styled(Box)({
   alignSelf: 'stretch',
 });
 
+//todo
 const IconWrapper = styled(Box)({
   display: 'flex',
   width: '32px',
@@ -84,6 +97,7 @@ const DropdownWrapper = styled(Box)({
   marginLeft: 'auto'
 });
 
+//todo: ask if multiple dropdowns can be open at same time
 export default function ApplicationsAccessList({ apps }) {
   //currently only zero dash expands
   const [isZeroDashExpanded, setIsZeroDashExpanded] = useState(false);
@@ -95,8 +109,7 @@ export default function ApplicationsAccessList({ apps }) {
     setUserGroups(newGroups);
   };
 
-    // API request test useEffect
-
+  // API request test useEffect
   useEffect(() => {
   async function fetchUserGroups() {
     const userId = id ?? '159803e-ce66-46aa-ac6a-a5a543f7feef'; // fallback ID if needed
@@ -130,7 +143,6 @@ export default function ApplicationsAccessList({ apps }) {
 
     <ListWrapper>
       {apps.map(({ icon, name, roles }, idx) => {
-        if (name === 'ZERO Dash') {
           return (
             <ApplicationsScopesDropdown
               key={name}
@@ -140,45 +152,8 @@ export default function ApplicationsAccessList({ apps }) {
               idx={idx}
             />
           );
-        }
-
-      return (
-        <Row key={name}>
-          <IconWrapper
-            sx={idx === 0 ? { backgroundColor: corePalette.offBlack100 } : undefined}
-          >
-            <Box
-              component="img"
-              src={icon}
-              alt={`${name} logo`}
-              sx={{ width: idx === 1 ? 32 : 20, height: idx === 1 ? 32 : 20 }}
-            />
-          </IconWrapper>
-
-          <NameText>{name}</NameText>
-
-          <ChipsRow>
-            {roles.map((role) => (
-              <CustomChip
-                key={role}
-                label={role}
-                colour={corePalette.grey200}
-                backgroundColour={corePalette.grey30}
-                fontWeight="bold"
-                size="small"
-              />
-            ))}
-          </ChipsRow>
-
-          <DropdownWrapper>
-              <ChevronDown size={20} strokeWidth={2} />
-          </DropdownWrapper>
-        </Row>
-      );
     })}
-
-    </ListWrapper>
-
+      </ListWrapper>
     </ProfileContentWrapper>
   );
 }
