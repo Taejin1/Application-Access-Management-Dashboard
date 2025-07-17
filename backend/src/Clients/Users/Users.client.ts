@@ -3,6 +3,7 @@ import { Injectable, Inject } from '@nestjs/common';
 import { USER_KNEX_CONNECTION } from 'src/Modules/Knex/constants';
 import { IUser } from 'src/Models/User/User.model';
 
+
 @Injectable()
 export class UsersClient {
   constructor(@Inject(USER_KNEX_CONNECTION) private readonly knex: Knex) {}
@@ -189,5 +190,40 @@ export class UsersClient {
       .update({ 
         is_active: this.knex.raw('CASE WHEN is_active = 1 THEN 0 ELSE 1 END') 
       });
+  }
+
+  async updateUserGroups(userId: string, groups: string[]): Promise<any> {
+    try {
+      await this.knex('zcc_user_group_xref')
+        .where('user_id', userId)
+        .delete();
+
+      // Get group ids from group names
+      const groupIds = await Promise.all(
+        groups.map(async (groupName) => {
+          const group = await this.knex('zcc_group')
+            .where('name', groupName)
+            .first();
+          if (!group) {
+            console.error(`Group not found in DB: ${groupName}`);
+          }
+          return group?.id;
+        })
+      );
+
+      const newGroups = groupIds.map(groupId => ({
+        user_id: userId,
+        group_id: groupId,
+      }));
+
+      if (newGroups.length > 0) {
+        await this.knex('zcc_user_group_xref').insert(newGroups);
+      }
+
+      return { userId, groups, newGroups };
+    } catch (error) {
+      console.error('Error updating user groups:', error);
+      throw error;
+    }
   }
 }
