@@ -226,4 +226,23 @@ export class UsersClient {
       throw error;
     }
   }
+
+  async updateUserScopes(userId: string, scopeName: string, access: boolean): Promise<any> {
+    const scope = await this.knex('zcc_scope').where('name', scopeName).first();
+    if (!scope) throw new Error('Scope not found');
+    if (access) {
+      await this.knex('zcc_user_scope_xref')
+        .insert({
+          user_id: userId,
+          scope_id: scope.id,
+        })
+        // if its already in the db, ignore so it doenst dupe
+        .onConflict(['user_id', 'scope_id']).ignore(); 
+    } else {
+      await this.knex('zcc_user_scope_xref')
+        .where({ user_id: userId, scope_id: scope.id })
+        .delete();
+    }
+  }
 }
+
