@@ -61,4 +61,9 @@ export class UsersController {
   async updateUserGroups(@Param('userId') userId: string, @Body('groups') groups: string[]): Promise<any> {
     return this.usersService.updateUserGroups(userId, groups);
   }
+
+@Put(':userId/scopes/:scopeName')
+  async updateUserScopes(@Param('userId') userId: string, @Param('scopeName') scopeName: string, @Body('access') access: boolean): Promise<any> {
+    return this.usersService.updateUserScopes(userId, scopeName, access);
+  }
 }

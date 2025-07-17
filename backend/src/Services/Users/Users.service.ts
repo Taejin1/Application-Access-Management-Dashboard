@@ -72,4 +72,8 @@ export class UsersService {
     return this.usersClient.updateUserGroups(userId, groups);
   }
 
+  async updateUserScopes(userId: string, scopeName: string, access: boolean): Promise<any> {
+    return this.usersClient.updateUserScopes(userId, scopeName, access);
+  }
+
 }
