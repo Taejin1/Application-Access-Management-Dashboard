@@ -4,12 +4,13 @@ import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { useUser } from '../../../../Contexts/UserContext'
 import { CustomAvatar } from '../../../Common/Avatar'
-//import { NAVBAR_HEIGHT } from '../../../Constants/Common/Dimensions.constants'
 import { corePalette } from '../../../../Themes/colours'
 import BackButton from '../../../Icons/AllUsersBackButton.svg';
 import CustomChip from '../../../Common/Chip'
 import { chipColours } from '../../../../Themes/colours'
 import CustomTypography from '../../../Common/Typography'
+import CustomButton from '../../../Common/Button';
+import { getInitials } from '../../../../Utils/Misc/strings';
 
 import { 
   usersClient, 
@@ -17,8 +18,7 @@ import {
 
 const HeaderWrapper = styled(AppBar)({
 	display: 'flex',
-	//width: '1440px',
-  width: '100vw',
+  width: '100%',
 	padding: '32px',
 	flexDirection: 'column',
 	alignItems: 'flex-start',
@@ -27,16 +27,6 @@ const HeaderWrapper = styled(AppBar)({
   position: 'relative',
   backgroundColor: corePalette.grey10,
   boxShadow: 'none',
-})
-
-const BackButtonWrapper = styled(Button)({
-  display: 'flex',
-  height: '48px',
-  padding: '12px',
-  justifyContent: 'center',
-  alignItems: 'center',
-  gap: '4px',
-  borderRadius: '90px',
 })
 
 const UserInfoWrapper = styled(Box)({
@@ -49,15 +39,6 @@ const NameEmailStatus = styled(Box)({
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'flex-start',
-})
-
-const StatusWrapper = styled(Box)({
-  display: 'flex',
-  padding: '4px 6px',
-  alignItems: 'center',
-  gap: '8px',
-  borderRadius: '4px',
-  background: corePalette.green10,
 })
 
 const getStatusChip = (status: string) => {
@@ -83,7 +64,6 @@ const getStatusChip = (status: string) => {
   )
 }
 
-//todo: user profile data is currently hardcoded (profile pic, name, email, status)
 export default function UserProfileHeader(): JSX.Element {
     const navigate = useNavigate();
     const { id } = useParams();
@@ -114,74 +94,70 @@ export default function UserProfileHeader(): JSX.Element {
 
     return (
       <HeaderWrapper>
-        <BackButtonWrapper
+        <CustomButton
           variant="text"
           size="medium"
           onClick={() => navigate('/dashboard')}
-        >
-          <Box
-            component='img'
-            src={BackButton}
-            alt='Back button'
-          />
-          <CustomTypography
+          startIcon={<Box component="img" src={BackButton} alt="Back button" />}
             sx={{
-              color: 'var(--Base-colours-green-green-150, #19A55F)',
-              textAlign: 'center',
-              fontFamily: 'Roboto',
-              fontSize: '16px',
-              fontStyle: 'normal',
-              fontWeight: 700,
-              lineHeight: '150%',
-              letterSpacing: '0.32px',
+              padding: '12px',
+              borderRadius: '90px',
             }}
-          >
-            All Users
-          </CustomTypography>
-        </BackButtonWrapper>
+          label={
+            <CustomTypography
+              sx={{
+                color: "#19A55F",
+                fontSize: '16px',
+                fontWeight: 700,
+                lineHeight: '150%',
+                letterSpacing: '0.32px',
+              }}
+            >
+              All Users
+            </CustomTypography>
+          }
+        />
 
         <UserInfoWrapper>
-          <Box
+          <CustomAvatar
+            user={{
+              id: user?.id ?? '',
+              email: user?.email ?? '',
+              azureId: user?.azureId ?? '',
+              avatar: user?.avatar ?? '',
+              givenName: user?.given_name ?? user?.name?.split(' ')?.[0] ?? '',
+              familyName: user?.family_name ?? user?.name?.split(' ')?.slice(1).join(' ') ?? '',
+            }}
             sx={{
-              display: 'flex',
               width: '54px',
               height: '54px',
               padding: '10.8px 0px',
-              flexDirection: 'column',
-              justifyContent: 'center',
-              alignItems: 'center',
               gap: '13.5px',
               aspectRatio: '1 / 1',
               borderRadius: '43.2px',
-              background: corePalette.magenta50,
             }}
-          >
-            <CustomTypography
-              sx={{
-                color: '#022034',
-                textAlign: 'center',
-                fontFamily: 'Roboto',
-                fontSize: '18.9px',
-                fontStyle: 'normal',
-                fontWeight: 700,
-                lineHeight: '140%',
-                letterSpacing: '0.189px',
-              }}
-            >
-              {user.given_name && user.family_name
-                ? `${user.given_name[0] || ''}${user.family_name[0] || ''}`.toUpperCase()
-                : user.name
-                  ? user.name.split(' ').map((n: string) => n[0]).join('').toUpperCase()
-                  : 'U'}
-            </CustomTypography>
-          </Box>
 
+            avatarContent={
+              <CustomTypography
+                sx={{
+                  fontSize: '18.9px',
+                  fontStyle: 'normal',
+                  fontWeight: 700,
+                  lineHeight: '140%',
+                  letterSpacing: '0.189px',
+                }}
+              >
+                {getInitials(
+                  `${user?.given_name ?? user?.name?.split(' ')?.[0] ?? ''} ${user?.family_name ?? user?.name?.split(' ')?.slice(1).join(' ') ?? ''}`
+                )}
+              </CustomTypography>
+            }
+          />
           <NameEmailStatus>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               <CustomTypography
                 sx={{
                   color: corePalette.offBlack100,
-                  fontFamily: 'Roboto',
                   fontSize: '34px',
                   fontStyle: 'normal',
                   fontWeight: 500,
@@ -191,20 +167,14 @@ export default function UserProfileHeader(): JSX.Element {
                 {user.name || `${user.given_name || ''} ${user.family_name || ''}`}
               </CustomTypography>
 
-              <StatusWrapper>
-                {getStatusChip(user.is_active ? 'ACTIVE' : 'INACTIVE')}
-              </StatusWrapper>
+              {getStatusChip(user.is_active ? 'ACTIVE' : 'INACTIVE')}
             </Box>
 
             <CustomTypography
               sx={{
                 color: corePalette.grey100,
                 fontFeatureSettings: `'liga' off, 'clig' off`,
-                fontFamily: 'Roboto',
-                fontSize: '16px',
                 fontStyle: 'normal',
-                fontWeight: 400,
-                lineHeight: '150%',
                 letterSpacing: '0.32px',
               }}
             >
