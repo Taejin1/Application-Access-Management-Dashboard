@@ -16,6 +16,8 @@ import {
   applicationsClient,
 } from '../apiClients';
 import { useParams } from 'react-router-dom';
+import EditUserGroupsModal from '../Dashboard/EditUserGroupsModal';
+
 
 const exampleUserId = '0159803e-ce66-46aa-ac6a-a5a543f7feef';
 
@@ -87,6 +89,12 @@ export default function ApplicationsAccessList({ apps }) {
   const [isZeroDashExpanded, setIsZeroDashExpanded] = useState(false);
   const { id } = useParams();
   const [userGroups, setUserGroups] = useState<string[]>([])
+  const [editModalOpen, setEditModalOpen] = useState(false);
+
+  const handleSaveGroups = (newGroups: string[]) => {
+    setUserGroups(newGroups);
+  };
+
     // API request test useEffect
 
   useEffect(() => {
@@ -110,7 +118,14 @@ export default function ApplicationsAccessList({ apps }) {
     <ProfileContentWrapper>
       <UserGroupsSection
         groups={userGroups}
-        onEdit={() => console.log('Edit groups clicked')}
+        onEdit={() => setEditModalOpen(true)}
+        />
+        <EditUserGroupsModal
+          open={editModalOpen}
+          onClose={() => setEditModalOpen(false)}
+          onSave={handleSaveGroups}
+          currentGroups={userGroups}
+          userId={id ?? ''}
       />
 
     <ListWrapper>

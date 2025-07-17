@@ -121,7 +121,6 @@ interface EditUserGroupsModalProps {
   onClose: () => void
   onSave: (selectedGroups: string[]) => void
   currentGroups: string[]
-  userName: string
   userId: string 
 }
 
@@ -181,7 +180,6 @@ export default function EditUserGroupsModal({
   onClose,
   onSave,
   currentGroups,
-  userName,
   userId
 }: EditUserGroupsModalProps): JSX.Element {
   const [selectedGroups, setSelectedGroups] = useState<string[]>(currentGroups)
