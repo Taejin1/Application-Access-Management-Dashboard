@@ -5,6 +5,7 @@ import CustomButton from '../../Common/Button'
 import CustomTypography from '../../Common/Typography'
 import { corePalette } from '../../../Themes/colours'
 import type { JSX } from 'react/jsx-runtime'
+import { usersClient } from '../apiClients'
 
 const StyledDialog = styled(Dialog)({
   '& .MuiDialog-paper': {
@@ -121,21 +122,59 @@ interface EditUserGroupsModalProps {
   onSave: (selectedGroups: string[]) => void
   currentGroups: string[]
   userName: string
+  userId: string 
 }
 
+// Frontend display names, db names 
 const ALL_GROUPS = [
-  'Admin',
-  'Curator',
-  'Clinician',
-  'Viewer',
-  'MTB Chair',
-  'DAC',
-  'PDTC',
-  'Molecular Oncologist',
-  'Clinical Fellow',
-  'Cancer Geneticist',
-  'Reviewer',
-]
+  ["Curator", "Curators"],
+  ["Admin", "Admins"],
+  ["Clinician", "Clinicians"],
+  ["Superuser", "Superusers"],
+  ["Viewer", "Viewers"],
+  ["DAC", "DACs"],
+  ["MTB Chair", "MTBChairs"],
+  ["PDTC", "PDTCUsers"],
+  ["Molecular Oncologist", "MolecularOncologists"],
+  ["Cancer Geneticist", "CancerGeneticists"],
+  ["Clinical Fellow", "ClinicalFellows"],
+  ["Reviewer", "Reviewers"],
+  ["MRD", "MRD"],
+  ["App Viewer", "AppViewer"],
+];
+
+function dbGroupsNamesToFrontend(dbGroups: string[]): string[] {
+
+  const frontendGroupNames = dbGroups.map(groupname => {
+    //  from ALL_GROUPS find the frontend name that matches the db name
+    const match = ALL_GROUPS.find(([_, dbName]) => {
+      return dbName === groupname;
+    });
+    if (match) {
+      return match[0]; 
+    } else {
+      return groupname
+    }
+  });
+  return frontendGroupNames;
+}
+
+
+function FrontendtoDBName(frontendGroups: string[]): string[] {
+
+  const dbGroupNames = frontendGroups.map(groupname => {
+    //  from ALL_GROUPS find the db name that matches the frontend name
+    const match = ALL_GROUPS.find(([frontName, _]) => {
+      return frontName === groupname;
+    });
+    if (match) {
+      return match[1]; 
+    } else {
+      return groupname
+    }
+  });
+  return dbGroupNames;
+}
 
 export default function EditUserGroupsModal({
   open,
@@ -143,11 +182,12 @@ export default function EditUserGroupsModal({
   onSave,
   currentGroups,
   userName,
+  userId
 }: EditUserGroupsModalProps): JSX.Element {
   const [selectedGroups, setSelectedGroups] = useState<string[]>(currentGroups)
 
   useEffect(() => {
-    setSelectedGroups(currentGroups)
+    setSelectedGroups(dbGroupsNamesToFrontend(currentGroups));
   }, [currentGroups, open])
 
   const handleToggleGroup = (group: string) => {
@@ -158,10 +198,12 @@ export default function EditUserGroupsModal({
     setSelectedGroups((prev) => prev.filter((g) => g !== group))
   }
 
-  const handleSave = () => {
-    onSave(selectedGroups)
-    onClose()
-  }
+  const handleSave = async () => {
+    const backendGroups = FrontendtoDBName(selectedGroups)
+    await usersClient.updateUserGroups(userId, backendGroups);
+    onSave(selectedGroups);
+    onClose();
+  };
 
   const handleCancel = () => {
     setSelectedGroups(currentGroups)
@@ -189,17 +231,17 @@ export default function EditUserGroupsModal({
         </SelectedGroupsContainer>
 
         <GroupsListContainer>
-          {ALL_GROUPS.map((group) => {
-            const isSelected = selectedGroups.includes(group)
+          {ALL_GROUPS.map(([frontendName, _]) => {
+            const isSelected = selectedGroups.includes(frontendName)
             return (
-              <GroupItem key={group} selected={isSelected}>
-                <StyledCheckbox checked={isSelected} onChange={() => handleToggleGroup(group)} />
+              <GroupItem key={frontendName} selected={isSelected}>
+                <StyledCheckbox checked={isSelected} onChange={() => handleToggleGroup(frontendName)} />
                 <CustomTypography
                   variant='bodyRegular'
                   fontWeight={isSelected ? 'medium' : 'regular'}
                   color={corePalette.offBlack100}
                 >
-                  {group}
+                  {frontendName}
                 </CustomTypography>
               </GroupItem>
             )

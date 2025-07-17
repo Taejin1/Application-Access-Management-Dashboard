@@ -3,6 +3,7 @@ import { Injectable, Inject } from '@nestjs/common';
 import { USER_KNEX_CONNECTION } from 'src/Modules/Knex/constants';
 import { IUser } from 'src/Models/User/User.model';
 
+
 @Injectable()
 export class UsersClient {
   constructor(@Inject(USER_KNEX_CONNECTION) private readonly knex: Knex) {}
@@ -192,23 +193,37 @@ export class UsersClient {
   }
 
   async updateUserGroups(userId: string, groups: string[]): Promise<any> {
-    // 1. Remove all existing group associations for the user
-    await this.knex('zcc_user_group_xref')
-      .where('user_id', userId)
-      .delete();
+    try {
+      await this.knex('zcc_user_group_xref')
+        .where('user_id', userId)
+        .delete();
 
-    // 2. Prepare new group association objects
-    const newGroupAssociations = groups.map(groupId => ({
-      user_id: userId,
-      group_id: groupId,
-    }));
+      // Get group ids from group names
+      const groupIds = await Promise.all(
+        groups.map(async (groupName) => {
+          const group = await this.knex('zcc_group')
+            .where('name', groupName)
+            .first();
+          if (!group) {
+            console.error(`Group not found in DB: ${groupName}`);
+          }
+          return group?.id;
+        })
+      );
 
-    // 3. Insert the new group associations (if any)
-    if (newGroupAssociations.length > 0) {
-      await this.knex('zcc_user_group_xref').insert(newGroupAssociations);
+      const newGroups = groupIds.map(groupId => ({
+        user_id: userId,
+        group_id: groupId,
+      }));
+
+      if (newGroups.length > 0) {
+        await this.knex('zcc_user_group_xref').insert(newGroups);
+      }
+
+      return { userId, groups, newGroups };
+    } catch (error) {
+      console.error('Error updating user groups:', error);
+      throw error;
     }
-
-    // 4. Optionally, return something (e.g., the new associations or a success message)
-    return { userId, groups };
   }
 }
