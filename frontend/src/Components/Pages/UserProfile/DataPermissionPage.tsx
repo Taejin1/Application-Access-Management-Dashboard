@@ -460,7 +460,7 @@ const DataPermissionPage = (): JSX.Element => {
         <IconButton size='small' onClick={() => toggleDropdown(studyId)}>
           <ChevronDown
             size={16}
-            color={corePalette.grey100}
+            color={corePalette.grey100} //todo: fix color
             style={{
               transform: expandedStudyId === studyId ? 'rotate(180deg)' : 'rotate(0deg)',
               transition: 'transform 0.2s ease',

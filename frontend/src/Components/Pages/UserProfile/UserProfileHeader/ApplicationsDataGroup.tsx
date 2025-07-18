@@ -7,6 +7,7 @@ import ProfileContentWrapper from "../ProfileContentWrapper";
 import UserGroupsSection from "../UserGroupsSection/UserGroupsSection";
 import LogoMini from '../../../Icons/logo_mini.svg';
 import GeneIcon from '../../../Icons/Gene.svg';
+import { CustomTabs } from '../../../Common/Tabs'
 
 import { 
   usersClient, 
@@ -17,58 +18,33 @@ import { useParams } from 'react-router-dom'
 const RowWrapper = styled(Box)({
   display: 'flex',
   flexDirection: 'column',
-  width: '100vw',
-  backgroundColor: corePalette.grey10,
-})
-
-const TabsWrapper = styled(Box)({
-  display: 'flex',
-  width: '100vw',
+  width: '100%',
   height: '64px',
   alignItems: 'flex-start',
   flexShrink: 0,
-  borderBottom: '1px solid var(--Base-colours-neutrals-grey-50, #CED8E2)',
   backgroundColor: corePalette.grey10,
+  padding: '0 32px',
 })
 
-const StyledTabs = styled(Tabs)({
-  marginLeft: '32px',
-  minHeight: 0,
-  '& .MuiTabs-indicator': {
-    backgroundColor: '#1DB954',
-    transition: 'all 0.5s cubic-bezier(0.19, 1, 0.22, 1)',
-  },
-  '& .MuiTabs-flexContainer': {
-    gap: '12px',
-  },
-})
-
-const StyledTab = styled(Tab)({
-  height: '64px',
-  textTransform: 'none',
-  backgroundColor: 'transparent',
-  transition: 'all 0.3s ease',
-  textAlign: 'center',
-  fontFamily: 'Roboto',
-  fontSize: '16px',
-  fontStyle: 'normal',
-  fontWeight: 700,
-  lineHeight: '150%',
-  letterSpacing: '0.32px',
-
-  '&.Mui-selected': {
-    backgroundColor: corePalette.grey10,
-    color: corePalette.green300,
-  },
-
-  '&:hover': {
-    backgroundColor: corePalette.grey30,
+const BottomBorder = styled(Box)({
+  width: '100%',
+  position: 'relative',
+  zIndex: 0,
+  '&::after': {
+    content: '""',
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    width: '100%',
+    height: '1px',
+    backgroundColor: '#CED8E2',
+    zIndex: -1,
   },
 })
 
 const ContentWrapper = styled(Box)({
   width: '100%',
-  minHeight: 'calc(100vh - 300px)', 
+  minHeight: 'calc(100vh - 300px)', //TODO: check
 })
 
 type Role = {
@@ -120,20 +96,46 @@ export default function ApplicationsDataGroup(): JSX.Element {
   }
 
   return (
+    <>
     <RowWrapper>
-      <TabsWrapper>
-        <StyledTabs
+      <BottomBorder>
+        <CustomTabs
+          variant="navigation"
+          size="large"
+          mode="light"
+          indicatorLocation="bottom"
+          tabGap="12px"
           value={tab}
           onChange={(_, value) => setTab(value)}
-          textColor='inherit'
-          TabIndicatorProps={{ style: { bottom: 0 } }}
-        >
-          <StyledTab label='Applications' value='applications' />
-          <StyledTab label='Data' value='data' />
-        </StyledTabs>
-      </TabsWrapper>
-
-      <ContentWrapper>{renderTabContent()}</ContentWrapper>
+          tabProps={{
+            sx: {
+              padding: '20px 12px',
+              color: corePalette.grey100,
+              fontSize: '16px',
+              fontWeight: 500,
+              lineHeight: '150%',
+              letterSpacing: '0.32px',
+              fontFeatureSettings: "'liga' off, 'clig' off",
+              position: 'relative',
+              '&.Mui-selected': {
+                color: corePalette.green300,
+                fontWeight: 700,
+                fontFeatureSettings: 'normal',
+                zIndex: 1,
+              },
+            },
+          }}
+          tabs={[
+            { label: 'Applications', value: 'applications' },
+            { label: 'Data', value: 'data' },
+          ]}
+        />
+        </BottomBorder>
     </RowWrapper>
+
+    <ContentWrapper>
+      {renderTabContent()}
+    </ContentWrapper>
+    </>
   )
 }
