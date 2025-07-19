@@ -279,22 +279,23 @@ const DataPermissionPage = (): JSX.Element => {
   const [pendingToggle, setPendingToggle] = useState<Map<string, boolean>>(new Map())
   const [pendingAccessLevels, setPendingAccessLevels] = useState<Map<string, string>>(new Map())
   const [searchValue, setSearchValue] = useState('')
+  const [refreshTrigger, setRefreshTrigger] = useState(0)
 
   useEffect(() => {
     async function fetchStudies() {
       const userId = id ?? 'your-default-user-id'
       const data = await usersClient.getRolesStudiesSamples(userId)
 
-      console.log('API data:', data)
       const studiesList: Study[] = []
       data.forEach((role) => {
         role.studies.forEach((study) => {
-          const sampleCount = study.sampleLists?.[0]?.samples?.length || 0
+          const totalSampleCount = study.sampleLists?.[0]?.samples?.length || 0
+          const userSelectedCount = study.sampleLists?.[0]?.samples?.filter((s: any) => s.selected).length || 0
 
           let accessLevel: string
-          if (sampleCount === 0) {
+          if (userSelectedCount === 0) {
             accessLevel = 'NO ACCESS'
-          } else if (study.is_readonly === 0) {
+          } else if (userSelectedCount === totalSampleCount) {
             accessLevel = 'FULL ACCESS'
           } else {
             accessLevel = 'PARTIAL ACCESS'
@@ -303,10 +304,10 @@ const DataPermissionPage = (): JSX.Element => {
           studiesList.push({
             id: study.studyId,
             name: study.studyName,
-            accessLevel: accessLevel,
-            sampleCount: sampleCount.toString(),
-            totalSamples: '50',
-            firstSampleId: study.sampleLists?.[0]?.samples?.[0] ?? '',
+            accessLevel,
+            sampleCount: userSelectedCount.toString(),
+            totalSamples: totalSampleCount.toString(),
+            firstSampleId: study.sampleLists?.[0]?.samples?.[0]?.id ?? '',
             sampleLists: study.sampleLists ?? [],
           })
         })
@@ -314,7 +315,7 @@ const DataPermissionPage = (): JSX.Element => {
       setStudies(studiesList)
     }
     fetchStudies()
-  }, [id])
+  }, [id, refreshTrigger])
 
   const handleUpdateSampleAccess = (studyId: string, giveFullAccess: boolean) => {
     setPendingReadonlyUpdates((prev) => {
@@ -507,15 +508,37 @@ const DataPermissionPage = (): JSX.Element => {
 
   const handleConfirmAccess = async () => {
     const userId = id ?? 'your-default-user-id'
-    for (const [studyId, isReadonly] of pendingReadonlyUpdates.entries()) {
-      const sampleId = studies.find((s) => s.id === studyId)?.firstSampleId ?? ''
-      await usersClient.updateUserSample(userId, sampleId, isReadonly)
+    for (const [studyId] of pendingReadonlyUpdates.entries()) {
+      const study = studies.find((s) => s.id === studyId)
+      if (!study) continue
+
+    const samplesToUpdate = study.sampleLists?.[0]?.samples
+      ?.map((sample: any) => {
+        const isSelected = pendingToggle.has(studyId)
+          ? pendingToggle.get(studyId)!
+          : sample.selected;
+        const newReadonly = isSelected ? 0 : 1;
+
+        if (sample.is_readonly !== newReadonly) {
+          return {
+            biosample_id: sample.id,
+            is_readonly: newReadonly,
+          };
+        }
+        return null;
+      })
+      .filter(Boolean) || [];
+
+      await usersClient.updateUserSampleAccess(userId, studyId, samplesToUpdate)
     }
+
     setShowConfirmModal(false)
     setPendingReadonlyUpdates(new Map())
     setModifiedStudies(new Set())
     setStudyChanges(new Map())
     setPendingAccessLevels(new Map())
+    setPendingToggle(new Map())
+    setRefreshTrigger(prev => prev + 1)
   }
 
   const handleCancelConfirm = () => {
