@@ -88,11 +88,8 @@ const SampleCell = styled(Box)({
   borderRight: `1px solid ${corePalette.grey50}`,
   borderBottom: `1px solid ${corePalette.grey50}`,
   backgroundColor: corePalette.white,
-  '&:nth-of-type(5n)': {
+  '&:nth-child(5n)': {
     borderRight: 'none',
-  },
-  '&:nth-last-of-type(-n+5)': {
-    borderBottom: 'none',
   },
 })
 
@@ -112,6 +109,11 @@ interface StudyChangeData {
   removedSamples: string[]
 }
 
+interface Sample {
+  id: string
+  selected: boolean
+}
+
 interface StudySampleDropdownProps {
   studyId: string
   studyName: string
@@ -119,7 +121,7 @@ interface StudySampleDropdownProps {
   sampleCount: string
   totalSamples: string
   iconSrc: string
-  samples: string[]
+  samples: Sample[]
   onAccessChange?: (studyId: string, hasChanges: boolean, changeData?: StudyChangeData) => void
   pendingToggle?: boolean
   clearPendingToggle?: () => void
@@ -139,14 +141,9 @@ const StudySampleDropdown = ({
 }: StudySampleDropdownProps): JSX.Element => {
   const [sampleListExpanded, setSampleListExpanded] = useState(true)
 
-  const [initialSamples] = useState(() =>
-    samplesProp.map((id) => ({
-      id: id,
-      selected: true,
-    })),
-  )
+  const [initialSamples] = useState<Sample[]>(() => samplesProp.map((s) => ({ id: s.id, selected: s.selected })))
 
-  const [samples, setSamples] = useState(initialSamples)
+  const [samples, setSamples] = useState<Sample[]>(initialSamples)
 
   const selectedCount = samples.filter((sample) => sample.selected).length
   const initialSelectedCount = initialSamples.filter((sample) => sample.selected).length
@@ -178,12 +175,7 @@ const StudySampleDropdown = ({
 
   useEffect(() => {
     if (typeof pendingToggle === 'boolean') {
-      setSamples((prev) =>
-        prev.map((sample) => ({
-          ...sample,
-          selected: pendingToggle,
-        })),
-      )
+      setSamples((prev) => prev.map((sample) => ({ ...sample, selected: pendingToggle })))
       clearPendingToggle?.()
     }
   }, [pendingToggle, clearPendingToggle])
@@ -246,12 +238,7 @@ const StudySampleDropdown = ({
                         }}
                       />
                     }
-                    label={
-                      <Box>
-                        <span style={{ color: corePalette.offBlack100 }}>010-1089 </span>
-                        <span style={{ color: corePalette.grey100 }}>{sample.id}</span>
-                      </Box>
-                    }
+                    label={`${sample.id}`}
                   />
                 </SampleCell>
               ))}

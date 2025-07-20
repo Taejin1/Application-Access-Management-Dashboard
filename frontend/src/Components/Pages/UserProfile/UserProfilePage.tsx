@@ -1,7 +1,6 @@
 import UserProfileHeader from "./UserProfileHeader/UserProfileHeader";
 import ApplicationsDataGroup from "./UserProfileHeader/ApplicationsDataGroup";
 import UserGroupsSection from "./UserGroupsSection/UserGroupsSection";
-import ProfileContentWrapper from "./ProfileContentWrapper";
 import ApplicationsAccessList from './ApplicationsAccessList';
 import LogoMini from '../../Icons/logo_mini.svg';
 import GeneIcon from '../../Icons/Gene.svg';

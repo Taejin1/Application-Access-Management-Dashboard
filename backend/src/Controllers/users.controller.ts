@@ -47,9 +47,9 @@ export class UsersController {
     return this.usersService.getRolesStudiesSamples(userId);
   }
 
-  @Put(':userId/samples/:sampleId')
-  async updateUserSample(@Param('userId') userId: string, @Param('sampleId') sampleId: string, @Body('is_readonly') isReadonly: number): Promise<any> {
-    return this.usersService.updateUserSample(userId, sampleId, isReadonly);
+  @Put(':userId/studies/:studyId/samples')
+  async updateUserStudySamples(@Param('userId') userId: string, @Param('studyId') studyId: string, @Body('samples') samples: { biosample_id: string, is_readonly: number }[]): Promise<any> {
+    return this.usersService.updateUserSampleAccess(userId, studyId, samples);
   }
 
   @Put(':userId/status')

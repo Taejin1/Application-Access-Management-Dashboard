@@ -125,63 +125,88 @@ export class UsersClient {
   }
 
   async getRolesStudiesSamples(userId: string): Promise<any[]> {
-    const rows = await this.knex
-      .select(
-        'role.id as roleId',
-        'role.name as roleName',
-        'study.id as studyId',
-        'study.name as studyName',
-        'uac.biosample_id as sampleId',
-        'uac.is_readonly as isReadonly'
-      )
+    // Get user roles
+    const roles = await this.knex
+      .select('urx.role_id as roleId', 'role.name as roleName')
       .from('zcc_user_role_xref as urx')
       .join('zcc_role as role', 'urx.role_id', 'role.id')
-      .leftJoin('zcc_user_access_control as uac', 'urx.user_id', 'uac.user_id')
-      .leftJoin('zcc_study as study', 'uac.study_id', 'study.id')
       .where('urx.user_id', userId);
 
-    const map = new Map();
+    // Get all studies
+    const studies = await this.knex
+      .select('id', 'name')
+      .from('zcc_study');
 
-    for (const row of rows) {
-      if (!map.has(row.roleId)) {
-        map.set(row.roleId, {
-          roleId: row.roleId,
-          roleName: row.roleName,
-          studies: [],
+    // Get all biosamples, grouped by study
+    const allSamples = await this.knex
+      .select('study_id', 'biosample_id')
+      .from('zcc_user_access_control')
+      .whereNotNull('biosample_id');
+
+    // Get samples user has access to
+    const userSamples = await this.knex
+      .select('study_id', 'biosample_id', 'is_readonly')
+      .from('zcc_user_access_control')
+      .where('user_id', userId)
+      .whereNotNull('biosample_id');
+
+    const userSampleSet = new Set(userSamples.map(s => s.biosample_id));
+
+    // Group all samples by study
+    const studySampleMap = new Map<string, { id: string, selected: boolean }[]>();
+    for (const s of allSamples) {
+      if (!studySampleMap.has(s.study_id)) {
+        studySampleMap.set(s.study_id, []);
+      }
+      const sampleArray = studySampleMap.get(s.study_id)!;
+      if (!sampleArray.find(sample => sample.id === s.biosample_id)) {
+        sampleArray.push({
+          id: s.biosample_id,
+          selected: userSampleSet.has(s.biosample_id),
         });
       }
-
-      const role = map.get(row.roleId);
-
-      if (!row.studyId) continue;
-
-      let study = role.studies.find((s) => s.studyId === row.studyId);
-      if (!study) {
-        study = {
-          studyId: row.studyId,
-          studyName: row.studyName,
-          is_readonly: row.isReadonly,
-          sampleLists: [
-            { samples: [] }
-          ],
-        };
-        role.studies.push(study);
-      }
-
-      if (row.sampleId) {
-        if (!study.sampleLists[0].samples.includes(row.sampleId)) {
-          study.sampleLists[0].samples.push(row.sampleId);
-        }
-      }
     }
-    return Array.from(map.values());
+
+    // Determine access level and changes
+    const studyData = studies.map((study) => {
+      const studyId = study.id;
+      const sampleList = studySampleMap.get(studyId) || [];
+
+      const userStudySamples = userSamples.filter(s => s.study_id === studyId);
+      const is_readonly = userStudySamples.length === 0
+        ? null
+        : userStudySamples.every(s => s.is_readonly === 1) ? 1 : 0;
+
+      return {
+        studyId: study.id,
+        studyName: study.name,
+        is_readonly,
+        sampleLists: [{ samples: sampleList }],
+      };
+    });
+
+    // Attach to each role
+    return roles.map(role => ({
+      roleId: role.roleId,
+      roleName: role.roleName,
+      studies: studyData,
+    }));
   }
 
-  async updateUserSample(userId: string, sampleId: string, isReadonly: number): Promise<any> {
-    return this.knex('zcc_user_access_control')
-      .where({ user_id: userId, biosample_id: sampleId })
-      // default value is 0, 1 is write as well
-      .update({ is_readonly: isReadonly });
+  async updateUserSampleAccess(userId: string, studyId: string, samples: { biosample_id: string; is_readonly: number }[]): Promise<any> {
+    for (const sample of samples) {
+      const existing = await this.knex('zcc_user_access_control')
+        .where({ user_id: userId, biosample_id: sample.biosample_id })
+        .first();
+
+      if (existing && existing.is_readonly !== sample.is_readonly) {
+        await this.knex('zcc_user_access_control')
+          .where({ user_id: userId, biosample_id: sample.biosample_id })
+          .update({ is_readonly: sample.is_readonly });
+      }
+    }
+
+    return { message: 'Updated only changed samples' };
   }
 
   async updateUserStatus(userId: string): Promise<any> {

@@ -3,7 +3,6 @@ import { useState, useEffect } from 'react'
 import { corePalette } from '../../../../Themes/colours'
 import DataPermissionPage from '../DataPermissionPage'
 import ApplicationsAccessList from '../ApplicationsAccessList'
-import ProfileContentWrapper from "../ProfileContentWrapper";
 import UserGroupsSection from "../UserGroupsSection/UserGroupsSection";
 import LogoMini from '../../../Icons/logo_mini.svg';
 import GeneIcon from '../../../Icons/Gene.svg';
@@ -109,6 +108,7 @@ export default function ApplicationsDataGroup(): JSX.Element {
           onChange={(_, value) => setTab(value)}
           tabProps={{
             sx: {
+              textTransform: 'none',
               padding: '20px 12px',
               color: corePalette.grey100,
               fontSize: '16px',

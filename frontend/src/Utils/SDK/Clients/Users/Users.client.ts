@@ -10,7 +10,7 @@ export interface IUsersClient {
   getUserAppRoleScopes(userId: string): Promise<any[]>;
   getRolesStudiesSamples(userId: string): Promise<any[]>;
   getUserDetails(userId: string): Promise<{ id: string; name: string; email: string, is_active: boolean, avatar: string }>;
-  updateUserSample(userId: string, sampleId: string, isReadonly: number): Promise<any>;
+  updateUserSampleAccess(userId: string, studyId: string, samples: { biosample_id: string, is_readonly: number }[]): Promise<any>;
   updateUserStatus(userId: string): Promise<any>;
   updateUserGroups(userId: string, groups: string[]): Promise<any>;
   updateUserScopes(userId: string, scopeName: string, access: boolean): Promise<any>;
@@ -61,8 +61,8 @@ export function createUsersClient(instance: AxiosInstance): IUsersClient {
     return resp.data;
   }
 
-  async function updateUserSample(userId: string, sampleId: string, isReadonly: number): Promise<any> {
-    const resp = await instance.put(`/auth/users/${userId}/samples/${sampleId}`, { is_readonly: isReadonly });
+  async function updateUserSampleAccess(userId: string, studyId: string, samples: { biosample_id: string, is_readonly: number }[]): Promise<any> {
+    const resp = await instance.put(`/auth/users/${userId}/studies/${studyId}/samples`, { samples });
     return resp.data;
   }
 
@@ -90,7 +90,7 @@ export function createUsersClient(instance: AxiosInstance): IUsersClient {
     getUserDetails,
     getUserAppRoleScopes,
     getRolesStudiesSamples,
-    updateUserSample,
+    updateUserSampleAccess,
     updateUserStatus,
     updateUserGroups,
     updateUserScopes,
