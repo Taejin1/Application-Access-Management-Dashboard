@@ -1,9 +1,9 @@
 import { Dialog, DialogTitle, DialogContent, DialogActions, Box, IconButton, Accordion, AccordionSummary, AccordionDetails, styled, } from '@mui/material'
 import { X, ChevronDown } from 'lucide-react'
 import { useState } from 'react'
-import CustomButton from '../../Common/Button'
-import CustomTypography from '../../Common/Typography'
-import { corePalette } from '../../../Themes/colours'
+import CustomButton from '../../../Common/Button'
+import CustomTypography from '../../../Common/Typography'
+import { corePalette } from '../../../../Themes/colours'
 
 const StyledDialog = styled(Dialog)({
   '& .MuiDialog-paper': {

@@ -1,8 +1,8 @@
 import { Box, Checkbox, FormControlLabel, styled, Accordion, AccordionSummary, AccordionDetails } from '@mui/material'
 import { ChevronDown, Minus } from 'lucide-react'
 import { useState, useEffect } from 'react'
-import CustomTypography from '../../Common/Typography'
-import { corePalette } from '../../../Themes/colours'
+import CustomTypography from '../../../Common/Typography'
+import { corePalette } from '../../../../Themes/colours'
 import type { JSX } from 'react/jsx-runtime'
 
 const DropdownContainer = styled(Box)({
