@@ -47,11 +47,6 @@ export class UsersController {
     return this.usersService.getRolesStudiesSamples(userId);
   }
 
-  @Put(':userId/studies/:studyId/samples')
-  async updateUserStudySamples(@Param('userId') userId: string, @Param('studyId') studyId: string, @Body('samples') samples: { biosample_id: string, is_readonly: number }[]): Promise<any> {
-    return this.usersService.updateUserSampleAccess(userId, studyId, samples);
-  }
-
   @Put(':userId/status')
   async updateUserStatus(@Param('userId') userId: string): Promise<any> {
     return this.usersService.updateUserStatus(userId);
@@ -62,8 +57,15 @@ export class UsersController {
     return this.usersService.updateUserGroups(userId, groups);
   }
 
-@Put(':userId/scopes/:scopeName')
+  @Put(':userId/scopes/:scopeName')
   async updateUserScopes(@Param('userId') userId: string, @Param('scopeName') scopeName: string, @Body('access') access: boolean): Promise<any> {
     return this.usersService.updateUserScopes(userId, scopeName, access);
   }
+
+  @Put(':userId/sample-access')
+  async updateUserSampleAccess(@Param('userId') userId: string, @Body() body: { study_id: string; samples: { biosample_id: string; is_readonly: boolean }[] },): Promise<any> {
+    await this.usersService.updateUserSampleAccess(userId, body.study_id, body.samples);
+    return { message: 'Sample access updated' };
+  }
+
 }

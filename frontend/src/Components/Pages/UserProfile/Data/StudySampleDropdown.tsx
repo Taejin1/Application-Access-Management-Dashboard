@@ -1,8 +1,8 @@
 import { Box, Checkbox, FormControlLabel, styled, Accordion, AccordionSummary, AccordionDetails } from '@mui/material'
 import { ChevronDown, Minus } from 'lucide-react'
 import { useState, useEffect } from 'react'
-import CustomTypography from '../../Common/Typography'
-import { corePalette } from '../../../Themes/colours'
+import CustomTypography from '../../../Common/Typography'
+import { corePalette } from '../../../../Themes/colours'
 import type { JSX } from 'react/jsx-runtime'
 
 const DropdownContainer = styled(Box)({
@@ -124,6 +124,7 @@ interface StudySampleDropdownProps {
   samples: Sample[]
   onAccessChange?: (studyId: string, hasChanges: boolean, changeData?: StudyChangeData) => void
   pendingToggle?: boolean
+  onSampleToggle?: (studyId: string, sampleId: string, selected: boolean) => void;
   clearPendingToggle?: () => void
 }
 
@@ -136,12 +137,15 @@ const StudySampleDropdown = ({
   iconSrc,
   samples: samplesProp,
   onAccessChange,
+  onSampleToggle,
   pendingToggle,
   clearPendingToggle,
 }: StudySampleDropdownProps): JSX.Element => {
   const [sampleListExpanded, setSampleListExpanded] = useState(true)
 
-  const [initialSamples] = useState<Sample[]>(() => samplesProp.map((s) => ({ id: s.id, selected: s.selected })))
+  const [initialSamples, setInitialSamples] = useState<Sample[]>(() =>
+    samplesProp.map((s) => ({ id: s.id, selected: s.selected }))
+  )
 
   const [samples, setSamples] = useState<Sample[]>(initialSamples)
 
@@ -181,6 +185,12 @@ const StudySampleDropdown = ({
   }, [pendingToggle, clearPendingToggle])
 
   useEffect(() => {
+    const newSamples = samplesProp.map((s) => ({ id: s.id, selected: s.selected }));
+    setInitialSamples(newSamples);
+    setSamples(newSamples); 
+  }, [samplesProp]);
+
+  useEffect(() => {
     if (hasChanges) {
       const changeData = getChangeData()
       onAccessChange?.(studyId, true, changeData)
@@ -190,8 +200,10 @@ const StudySampleDropdown = ({
   }, [samples, hasChanges, studyId, onAccessChange])
 
   const handleSampleToggle = (sampleId: string, index: number) => {
-    setSamples((prev) => prev.map((sample, i) => (i === index ? { ...sample, selected: !sample.selected } : sample)))
-  }
+    const newSelected = !samples[index].selected;
+    setSamples((prev) => prev.map((sample, i) => (i === index ? { ...sample, selected: newSelected } : sample)));
+    onSampleToggle?.(studyId, sampleId, newSelected);
+  };
 
   const handleToggleSampleList = () => {
     setSampleListExpanded(!sampleListExpanded)

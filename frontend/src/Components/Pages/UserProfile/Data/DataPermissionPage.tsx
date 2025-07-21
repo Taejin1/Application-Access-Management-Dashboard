@@ -1,14 +1,14 @@
 import { Box, IconButton, styled, InputAdornment, OutlinedInput } from '@mui/material'
 import { ChevronDown, Search } from 'lucide-react'
 import { useState, useEffect } from 'react'
-import CustomButton from '../../Common/Button'
-import CustomChip from '../../Common/Chip'
-import CustomTypography from '../../Common/Typography'
-import { corePalette, chipColours } from '../../../Themes/colours'
-import logoMiniSrc from '../../Icons/logo_mini.svg'
+import CustomButton from '../../../Common/Button'
+import CustomChip from '../../../Common/Chip'
+import CustomTypography from '../../../Common/Typography'
+import { corePalette, chipColours } from '../../../../Themes/colours'
+import logoMiniSrc from '../../../Icons/logo_mini.svg'
 import StudySampleDropdown from './StudySampleDropdown'
 import ConfirmAccessModal from './ConfirmAccessModal'
-import { usersClient } from '../apiClients'
+import { usersClient } from '../../apiClients'
 import { useParams } from 'react-router-dom'
 
 const PageContainer = styled(Box)({
@@ -199,65 +199,6 @@ interface StudyChangeData {
   removedSamples: string[]
 }
 
-const getAccessDisplay = (study: StudyData, pendingAccessLevel?: string) => {
-  const displayAccessLevel = pendingAccessLevel || study.accessLevel
-  const { sampleCount, totalSamples } = study
-
-  if (displayAccessLevel === 'PARTIAL ACCESS' && sampleCount && totalSamples) {
-    return (
-      <PartialAccessContainer>
-        <CustomTypography
-          variant='bodySmall'
-          fontWeight='bold'
-          sx={{
-            color: corePalette.grey200,
-            textTransform: 'uppercase',
-            letterSpacing: '0.5px',
-          }}
-        >
-          {displayAccessLevel}
-        </CustomTypography>
-        <CustomTypography
-          variant='bodySmall'
-          fontWeight='bold'
-          sx={{
-            color: corePalette.grey200,
-            textTransform: 'uppercase',
-            letterSpacing: '0.5px',
-          }}
-        >
-          {sampleCount}/{totalSamples} SAMPLES
-        </CustomTypography>
-      </PartialAccessContainer>
-    )
-  }
-
-  switch (displayAccessLevel) {
-    case 'FULL ACCESS':
-      return (
-        <CustomChip
-          label={displayAccessLevel}
-          colour={chipColours.chipGreenText}
-          backgroundColour={chipColours.chipGreenBg}
-          fontWeight='bold'
-          size='small'
-        />
-      )
-    case 'NO ACCESS':
-      return (
-        <CustomChip
-          label={displayAccessLevel}
-          colour={corePalette.red200}
-          backgroundColour={corePalette.red10}
-          fontWeight='bold'
-          size='small'
-        />
-      )
-    default:
-      return null
-  }
-}
-
 interface Study {
   id: string
   name: any
@@ -269,100 +210,155 @@ interface Study {
 }
 
 const DataPermissionPage = (): JSX.Element => {
-  const [modifiedStudies, setModifiedStudies] = useState<Set<string>>(new Set())
-  const [studyChanges, setStudyChanges] = useState<Map<string, StudyChangeData>>(new Map())
-  const [showConfirmModal, setShowConfirmModal] = useState<boolean>(false)
-  const [studies, setStudies] = useState<Study[]>([])
-  const { id } = useParams()
-  const [expandedStudyId, setExpandedStudyId] = useState<string | null>(null)
-  const [pendingReadonlyUpdates, setPendingReadonlyUpdates] = useState<Map<string, number>>(new Map())
-  const [pendingToggle, setPendingToggle] = useState<Map<string, boolean>>(new Map())
-  const [pendingAccessLevels, setPendingAccessLevels] = useState<Map<string, string>>(new Map())
-  const [searchValue, setSearchValue] = useState('')
-  const [refreshTrigger, setRefreshTrigger] = useState(0)
+  const [modifiedStudies, setModifiedStudies] = useState<Set<string>>(new Set());
+  const [studyChanges, setStudyChanges] = useState<Map<string, StudyChangeData>>(new Map());
+  const [showConfirmModal, setShowConfirmModal] = useState<boolean>(false);
+  const [studies, setStudies] = useState<Study[]>([]);
+  const { id } = useParams();
+  const [expandedStudyId, setExpandedStudyId] = useState<string | null>(null);
+  const [pendingToggle, setPendingToggle] = useState<Map<string, boolean>>(new Map());
+  const [pendingAccessLevels, setPendingAccessLevels] = useState<Map<string, string>>(new Map());
+  const [searchValue, setSearchValue] = useState('');
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
+  const [toggledSamplesMap, setToggledSamplesMap] = useState<Map<string, Set<string>>>(new Map());
+  // Add a map to track original sample states for comparison
+  const [originalSamplesMap, setOriginalSamplesMap] = useState<Map<string, Set<string>>>(new Map());
+
+  const getAccessDisplay = (studyId: string, baseAccessLevel: string, _fallbackSampleCount: string, totalSamples: string) => {
+    const selectedIds = toggledSamplesMap.get(studyId);
+    const sampleCount = selectedIds ? selectedIds.size.toString() : '0';
+
+    const displayAccessLevel =
+      sampleCount === '0'
+        ? 'NO ACCESS'
+        : sampleCount === totalSamples
+        ? 'FULL ACCESS'
+        : 'PARTIAL ACCESS';
+
+    if (displayAccessLevel === 'PARTIAL ACCESS') {
+      return (
+        <PartialAccessContainer>
+          <CustomTypography variant="bodySmall" fontWeight="bold" sx={{ color: corePalette.grey200 }}>{displayAccessLevel}</CustomTypography>
+          <CustomTypography variant="bodySmall" fontWeight="bold" sx={{ color: corePalette.grey200 }}>{sampleCount}/{totalSamples} SAMPLES</CustomTypography>
+        </PartialAccessContainer>
+      );
+    }
+    if (displayAccessLevel === 'FULL ACCESS') {
+      return <CustomChip label={displayAccessLevel} colour={chipColours.chipGreenText} backgroundColour={chipColours.chipGreenBg} fontWeight="bold" size="small" />
+    }
+    return <CustomChip label={displayAccessLevel} colour={corePalette.red200} backgroundColour={corePalette.red10} fontWeight="bold" size="small" />
+  }
 
   useEffect(() => {
     async function fetchStudies() {
-      const userId = id ?? 'your-default-user-id'
-      const data = await usersClient.getRolesStudiesSamples(userId)
+      const userId = id ?? 'your-default-user-id';
+      const data = await usersClient.getRolesStudiesSamples(userId);
+      const studiesList: Study[] = [];
+      const toggledMap = new Map();
+      const originalMap = new Map();
 
-      const studiesList: Study[] = []
       data.forEach((role) => {
         role.studies.forEach((study) => {
-          const totalSampleCount = study.sampleLists?.[0]?.samples?.length || 0
-          const userSelectedCount = study.sampleLists?.[0]?.samples?.filter((s: any) => s.selected).length || 0
-
-          let accessLevel: string
-          if (userSelectedCount === 0) {
-            accessLevel = 'NO ACCESS'
-          } else if (userSelectedCount === totalSampleCount) {
-            accessLevel = 'FULL ACCESS'
-          } else {
-            accessLevel = 'PARTIAL ACCESS'
-          }
+          const rawSamples = study.sampleLists?.[0]?.samples ?? [];
+          const sampleIds = rawSamples.map((s: any) => s.id);
+          const selectedSet = new Set<string>();
+          rawSamples.forEach((s: any) => {
+            if (s.selected === true) {
+              selectedSet.add(s.id);
+            }
+          });
+          toggledMap.set(study.studyId, selectedSet);
+          originalMap.set(study.studyId, new Set(selectedSet));
 
           studiesList.push({
             id: study.studyId,
             name: study.studyName,
-            accessLevel,
-            sampleCount: userSelectedCount.toString(),
-            totalSamples: totalSampleCount.toString(),
-            firstSampleId: study.sampleLists?.[0]?.samples?.[0]?.id ?? '',
+            accessLevel: 'NO ACCESS',
+            sampleCount: selectedSet.size.toString(),
+            totalSamples: sampleIds.length.toString(),
+            firstSampleId: sampleIds[0] ?? '',
             sampleLists: study.sampleLists ?? [],
-          })
-        })
-      })
-      setStudies(studiesList)
+          });
+        });
+      });
+
+      setStudies(studiesList);
+      setToggledSamplesMap(toggledMap);
+      setOriginalSamplesMap(originalMap); 
     }
-    fetchStudies()
-  }, [id, refreshTrigger])
+
+    fetchStudies();
+  }, [id, refreshTrigger]); // Keep refreshTrigger as a dependency
 
   const handleUpdateSampleAccess = (studyId: string, giveFullAccess: boolean) => {
-    setPendingReadonlyUpdates((prev) => {
-      const newMap = new Map(prev)
-      newMap.set(studyId, giveFullAccess ? 0 : 1)
-      return newMap
-    })
+    const study = studies.find((s) => s.id === studyId)
+    if (!study) return
 
+    // Toggle checkboxes for dropdown
     setPendingToggle((prev) => {
       const newMap = new Map(prev)
       newMap.set(studyId, giveFullAccess)
       return newMap
     })
 
+    // Update the label override
     setPendingAccessLevels((prev) => {
       const newMap = new Map(prev)
       newMap.set(studyId, giveFullAccess ? 'FULL ACCESS' : 'NO ACCESS')
       return newMap
     })
 
-    const newCount = giveFullAccess ? 1 : 0
-    const oldCount = giveFullAccess ? 0 : 1
+    // Update toggled sample map
+    setToggledSamplesMap((prev) => {
+      const newMap = new Map(prev)
+      const sampleIds = study.sampleLists?.[0]?.samples?.map((s: any) => s.id) ?? []
+      const sampleSet = new Set<string>()
+      if (giveFullAccess) {
+        sampleIds.forEach((id) => sampleSet.add(id))
+        newMap.set(studyId, sampleSet)
+      } else {
+        newMap.set(studyId, new Set()) // No access = empty set
+      }
+      return newMap
+    })
+
+    // Mark study as modified
+    setModifiedStudies((prev) => {
+      const newSet = new Set(prev)
+      newSet.add(studyId)
+      return newSet
+    })
+
+    // Track changes for modal using original state for comparison
+    const originalSelectedSet = originalSamplesMap.get(studyId) || new Set();
+    const sampleIds = study.sampleLists?.[0]?.samples?.map((s: any) => s.id) ?? []
+    const oldCount = originalSelectedSet.size;
+    const newCount = giveFullAccess ? sampleIds.length : 0;
+
+    const addedSamples = giveFullAccess ? sampleIds.filter(id => !originalSelectedSet.has(id)) : [];
+    const removedSamples = giveFullAccess ? [] : Array.from(originalSelectedSet);
 
     setStudyChanges((prev) => {
       const newMap = new Map(prev)
       newMap.set(studyId, {
         oldCount,
         newCount,
-        addedSamples: giveFullAccess ? ['all'] : [],
-        removedSamples: giveFullAccess ? [] : ['all'],
+        addedSamples,
+        removedSamples,
       })
       return newMap
-    })
-
-    setModifiedStudies((prev) => {
-      const newSet = new Set(prev)
-      newSet.add(studyId)
-      return newSet
     })
   }
 
   const handleResetStudy = (studyId: string) => {
-    setPendingReadonlyUpdates((prev) => {
-      const newMap = new Map(prev)
-      newMap.delete(studyId)
-      return newMap
-    })
+    // Reset to original state
+    const originalSet = originalSamplesMap.get(studyId) || new Set();
+    setToggledSamplesMap((prev) => {
+      const newMap = new Map(prev);
+      newMap.set(studyId, new Set(originalSet));
+      return newMap;
+    });
+
     setPendingToggle((prev) => {
       const newMap = new Map(prev)
       newMap.delete(studyId)
@@ -392,8 +388,11 @@ const DataPermissionPage = (): JSX.Element => {
   const getActionButtons = (accessLevel: string, studyId: string, sampleId: string, hasChanges: boolean) => {
     const pendingLevel = pendingAccessLevels.get(studyId)
     const currentLevel = pendingLevel || accessLevel
-    const hasFullAccess = currentLevel === 'FULL ACCESS'
-    const hasNoAccess = currentLevel === 'NO ACCESS'
+    const allSampleIds = studies.find((s) => s.id === studyId)?.sampleLists?.[0]?.samples?.map((s: any) => s.id) || [];
+    const selectedSampleIds = toggledSamplesMap.get(studyId) || new Set();
+    const hasFullAccess = selectedSampleIds.size === allSampleIds.length && allSampleIds.every(id => selectedSampleIds.has(id));
+    const selectedIds = toggledSamplesMap.get(studyId) || new Set();
+    const hasNoAccess = selectedIds.size === 0;
 
     return (
       <ActionButtons onClick={(e) => e.stopPropagation()}>
@@ -495,9 +494,10 @@ const DataPermissionPage = (): JSX.Element => {
   }
 
   const handleResetAllChanges = () => {
+    // Reset all studies to their original states
+    setToggledSamplesMap(new Map(originalSamplesMap));
     setModifiedStudies(new Set())
     setStudyChanges(new Map())
-    setPendingReadonlyUpdates(new Map())
     setPendingToggle(new Map())
     setPendingAccessLevels(new Map())
   }
@@ -507,43 +507,154 @@ const DataPermissionPage = (): JSX.Element => {
   }
 
   const handleConfirmAccess = async () => {
-    const userId = id ?? 'your-default-user-id'
-    for (const [studyId] of pendingReadonlyUpdates.entries()) {
-      const study = studies.find((s) => s.id === studyId)
-      if (!study) continue
+    const userId = id ?? 'your-default-user-id';
 
-    const samplesToUpdate = study.sampleLists?.[0]?.samples
-      ?.map((sample: any) => {
-        const isSelected = pendingToggle.has(studyId)
-          ? pendingToggle.get(studyId)!
-          : sample.selected;
-        const newReadonly = isSelected ? 0 : 1;
+    await Promise.all(
+      studies
+        .filter((study) => modifiedStudies.has(study.id))
+        .map((study) => {
+          const change = studyChanges.get(study.id);
+          if (!change) return Promise.resolve();
 
-        if (sample.is_readonly !== newReadonly) {
-          return {
-            biosample_id: sample.id,
-            is_readonly: newReadonly,
-          };
+          const payload = [
+            ...change.addedSamples.map((sampleId) => ({
+              biosample_id: sampleId,
+              is_readonly: false,
+            })),
+            ...change.removedSamples.map((sampleId) => ({
+              biosample_id: sampleId,
+              is_readonly: true,
+            })),
+          ];
+          return usersClient.updateUserSampleAccess(userId, study.id, payload);
+        })
+    );
+
+    // Optimistically update toggledSamplesMap before refresh
+    setToggledSamplesMap((prev) => {
+      const newMap = new Map(prev);
+      studies.forEach((study) => {
+        const change = studyChanges.get(study.id);
+        if (change) {
+          const updatedSet = new Set<string>();
+          const sampleIds = study.sampleLists?.[0]?.samples?.map((s: any) => s.id) ?? [];
+          if (change.newCount === 0) {
+            newMap.set(study.id, new Set()); // No access
+          } else if (change.newCount === sampleIds.length) {
+            sampleIds.forEach((id) => updatedSet.add(id)); // Full access
+            newMap.set(study.id, updatedSet);
+          } else {
+            // Partial access - use addedSamples to rebuild set
+            change.addedSamples.forEach((id) => updatedSet.add(id));
+            newMap.set(study.id, updatedSet);
+          }
         }
-        return null;
-      })
-      .filter(Boolean) || [];
+      });
+      return newMap;
+    });
 
-      await usersClient.updateUserSampleAccess(userId, studyId, samplesToUpdate)
-    }
+    setOriginalSamplesMap((prev) => {
+      const newMap = new Map(prev);
+      studies.forEach((study) => {
+        const change = studyChanges.get(study.id);
+        if (change) {
+          const updatedSet = new Set<string>();
+          const sampleIds = study.sampleLists?.[0]?.samples?.map((s: any) => s.id) ?? [];
+          if (change.newCount === 0) {
+            newMap.set(study.id, new Set()); // No access
+          } else if (change.newCount === sampleIds.length) {
+            sampleIds.forEach((id) => updatedSet.add(id));
+            newMap.set(study.id, updatedSet); // Full access
+          } else {
+            change.addedSamples.forEach((id) => updatedSet.add(id)); // Partial
+            newMap.set(study.id, updatedSet);
+          }
+        }
+      });
+      return newMap;
+    });
 
-    setShowConfirmModal(false)
-    setPendingReadonlyUpdates(new Map())
-    setModifiedStudies(new Set())
-    setStudyChanges(new Map())
-    setPendingAccessLevels(new Map())
-    setPendingToggle(new Map())
-    setRefreshTrigger(prev => prev + 1)
-  }
+    // Clear all state after update
+    setShowConfirmModal(false);
+    setModifiedStudies(new Set());
+    setStudyChanges(new Map());
+    setPendingAccessLevels(new Map());
+    setPendingToggle(new Map());
+    setRefreshTrigger((prev) => prev + 1);
+  };
 
   const handleCancelConfirm = () => {
     setShowConfirmModal(false)
   }
+
+  const handleSampleToggle = (studyId: string, sampleId: string, selected: boolean) => {
+    setToggledSamplesMap((prev) => {
+      const newMap = new Map(prev);
+      const currentSet = new Set(prev.get(studyId) || []);
+
+      if (selected) {
+        currentSet.add(sampleId);
+      } else {
+        currentSet.delete(sampleId);
+      }
+
+      newMap.set(studyId, currentSet);
+
+      // Track changes for modal using original samples for comparison
+      const originalSamples = originalSamplesMap.get(studyId) || new Set();
+      const originalSamplesArray = Array.from(originalSamples);
+      const updatedSamples = Array.from(currentSet);
+      
+      const addedSamples = updatedSamples.filter((id) => !originalSamples.has(id));
+      const removedSamples = originalSamplesArray.filter((id) => !currentSet.has(id));
+
+      setStudyChanges((prev) => {
+        const newMap = new Map(prev);
+        
+        // Only set changes if there are actual differences from original state
+        if (addedSamples.length > 0 || removedSamples.length > 0) {
+          newMap.set(studyId, {
+            oldCount: originalSamples.size,
+            newCount: updatedSamples.length,
+            addedSamples,
+            removedSamples,
+          });
+        } else {
+          // Remove if there are no changes from original
+          newMap.delete(studyId);
+        }
+        
+        return newMap;
+      });
+
+      return newMap;
+    });
+
+    // Mark study as modified only if there are actual changes from original
+    setModifiedStudies((prev) => {
+      const newSet = new Set(prev);
+      const originalSamples = originalSamplesMap.get(studyId) || new Set();
+      const currentSet = new Set(toggledSamplesMap.get(studyId) || []);
+      
+      if (selected) {
+        currentSet.add(sampleId);
+      } else {
+        currentSet.delete(sampleId);
+      }
+      
+      // Check if current state differs from original
+      const hasChanges = originalSamples.size !== currentSet.size || 
+                        !Array.from(originalSamples).every(id => currentSet.has(id));
+      
+      if (hasChanges) {
+        newSet.add(studyId);
+      } else {
+        newSet.delete(studyId);
+      }
+      
+      return newSet;
+    });
+  };
 
   type StudyChangeModalData = {
     id: string
@@ -610,7 +721,10 @@ const DataPermissionPage = (): JSX.Element => {
                     {study.name}
                   </CustomTypography>
 
-                  <StudyDetails>{getAccessDisplay(study, pendingLevel)}</StudyDetails>
+                <StudyDetails>
+                  {getAccessDisplay(study.id, pendingLevel ?? study.accessLevel, study.sampleCount || '0', study.totalSamples || '0')}
+                </StudyDetails>
+
                 </StudyInfo>
 
                 {getActionButtons(study.accessLevel, study.id, study.firstSampleId ?? '', hasChanges)}
@@ -625,6 +739,7 @@ const DataPermissionPage = (): JSX.Element => {
                   totalSamples={study.totalSamples || '0'}
                   iconSrc={logoMiniSrc}
                   onAccessChange={handleAccessChange}
+                  onSampleToggle={handleSampleToggle}
                   samples={study.sampleLists?.[0]?.samples ?? []}
                   pendingToggle={pendingToggle.get(study.id)}
                   clearPendingToggle={() => {

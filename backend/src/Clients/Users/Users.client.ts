@@ -2,7 +2,7 @@ import { Knex } from 'knex';
 import { Injectable, Inject } from '@nestjs/common';
 import { USER_KNEX_CONNECTION } from 'src/Modules/Knex/constants';
 import { IUser } from 'src/Models/User/User.model';
-
+import { randomUUID } from 'crypto';
 
 @Injectable()
 export class UsersClient {
@@ -193,22 +193,6 @@ export class UsersClient {
     }));
   }
 
-  async updateUserSampleAccess(userId: string, studyId: string, samples: { biosample_id: string; is_readonly: number }[]): Promise<any> {
-    for (const sample of samples) {
-      const existing = await this.knex('zcc_user_access_control')
-        .where({ user_id: userId, biosample_id: sample.biosample_id })
-        .first();
-
-      if (existing && existing.is_readonly !== sample.is_readonly) {
-        await this.knex('zcc_user_access_control')
-          .where({ user_id: userId, biosample_id: sample.biosample_id })
-          .update({ is_readonly: sample.is_readonly });
-      }
-    }
-
-    return { message: 'Updated only changed samples' };
-  }
-
   async updateUserStatus(userId: string): Promise<any> {
     return this.knex('zcc_user')
       .where('id', userId)
@@ -269,5 +253,30 @@ export class UsersClient {
         .delete();
     }
   }
+
+  async updateUserSampleAccess(userId: string, studyId: string, samples: { biosample_id: string; is_readonly: boolean }[],): Promise<void> {
+  const trx = await this.knex.transaction();
+
+  try {
+    for (const { biosample_id, is_readonly } of samples) {
+      await trx('zcc_user_access_control')
+        .insert({
+          id: randomUUID(),
+          user_id: userId,
+          study_id: studyId,
+          biosample_id,
+          is_readonly: is_readonly ? 1 : 0,
+        })
+        .onConflict(['user_id', 'study_id', 'biosample_id'])
+        .merge({ is_readonly: is_readonly ? 1 : 0 });
+    }
+
+    await trx.commit();
+  } catch (error) {
+    await trx.rollback();
+    console.error('Error updating user sample access:', error);
+    throw error;
+  }
 }
 
+}

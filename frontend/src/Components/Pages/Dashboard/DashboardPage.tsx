@@ -1,5 +1,5 @@
 import type React from 'react'
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import {
@@ -23,7 +23,6 @@ import { Search, SlidersHorizontal, ArrowUpDown, ChevronDown, EllipsisVertical, 
 import * as S from './DashboardStyles'
 import { applicationIcons, vectorSrc, corePalette, chipColours } from './dashboardConstants'
 import { usersClient, applicationsClient, groupsClient } from '../apiClients'
-
 import { CustomAvatar } from '../../Common/Avatar'
 import CustomTypography from '../../Common/Typography'
 import CustomChip from '../../Common/Chip'
@@ -52,6 +51,10 @@ const DashboardPage: React.FC = (): JSX.Element => {
 
   const [editModalOpen, setEditModalOpen] = useState<boolean>(false)
   const [editingUser, setEditingUser] = useState<any>(null)
+  const [groupColumnAnchorEl, setGroupColumnAnchorEl] = useState<null | HTMLElement>(null)
+
+  // Create refs for each row's group column
+  const groupColumnRefs = useRef<Map<string, HTMLElement | null>>(new Map())
 
   useEffect(() => {
     async function fetchData() {
@@ -73,19 +76,10 @@ const DashboardPage: React.FC = (): JSX.Element => {
     fetchData()
   }, [])
 
-  const filteredUsers = useUserFilters(
-    users,
-    searchValue,
-    selectedFilters,
-    selectedSort,
-  )
+  const filteredUsers = useUserFilters(users, searchValue, selectedFilters, selectedSort)
 
   const pagedUsers = useMemo(
-    () =>
-      filteredUsers.slice(
-        (currentPage - 1) * rowsPerPage,
-        currentPage * rowsPerPage,
-      ),
+    () => filteredUsers.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage),
     [filteredUsers, currentPage, rowsPerPage],
   )
 
@@ -171,6 +165,18 @@ const DashboardPage: React.FC = (): JSX.Element => {
     }
   }
 
+  const handleEditUserGroups = (userId: string) => {
+    const user = users.find((u) => u.id === userId)
+    if (user) {
+      setEditingUser(user)
+      // Get the group column element for this specific user
+      const groupColumnEl = groupColumnRefs.current.get(userId)
+      setGroupColumnAnchorEl(groupColumnEl || null)
+      setEditModalOpen(true)
+    }
+    handleMenuClose()
+  }
+
   // render
   return (
     <S.PageContainer>
@@ -246,7 +252,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
                 </CustomTypography>
               </S.EmptyState>
             )}
-            
+
             {pagedUsers.map((user) => (
               <S.TableRow key={user.id} onClick={() => navigate(`users/${user.id}`)}>
                 <S.UserCell>
@@ -272,7 +278,11 @@ const DashboardPage: React.FC = (): JSX.Element => {
 
                 <S.StatusCell>{getStatusChip(user.status)}</S.StatusCell>
 
-                <S.GroupCell>
+                <S.GroupCell
+                  ref={(el: HTMLElement | null) => {
+                    groupColumnRefs.current.set(user.id, el)
+                  }}
+                >
                   <ChipCell
                     items={user.groups ?? []}
                     getChipProps={(group) => ({
@@ -361,6 +371,13 @@ const DashboardPage: React.FC = (): JSX.Element => {
               alignSelf: 'stretch',
               backgroundColor: corePalette.white,
               boxShadow: '0px 0px 12px rgba(0,0,0,0.08)',
+              '& .MuiMenuItem-root': {
+                width: '100%',
+                padding: '12px 16px',
+                '&:hover': {
+                  backgroundColor: corePalette.grey30,
+                },
+              },
             },
           },
         }}
@@ -370,18 +387,9 @@ const DashboardPage: React.FC = (): JSX.Element => {
           <CustomTypography variant='bodySmall'>{getUserStatus(selectedUserId!)}</CustomTypography>
         </MenuItem>
 
-        <Divider sx={{ width: '100%', borderColor: corePalette.grey30 }} />
+        <Divider sx={{ width: '100%', borderColor: corePalette.grey30, margin: 0 }} />
 
-        <MenuItem
-          onClick={() => {
-            const user = users.find((u) => u.id === selectedUserId)
-            if (user) {
-              setEditingUser(user)
-              setEditModalOpen(true)
-            }
-            handleMenuClose()
-          }}
-        >
+        <MenuItem onClick={() => handleEditUserGroups(selectedUserId!)}>
           <Pencil size={16} style={{ marginRight: 8 }} />
           <CustomTypography variant='bodySmall'>Edit user groups</CustomTypography>
         </MenuItem>
@@ -489,9 +497,11 @@ const DashboardPage: React.FC = (): JSX.Element => {
       {/* Edit User Groups Modal */}
       <EditUserGroupsModal
         open={editModalOpen}
+        anchorEl={groupColumnAnchorEl}
         onClose={() => {
           setEditModalOpen(false)
           setEditingUser(null)
+          setGroupColumnAnchorEl(null)
         }}
         onSave={handleSaveUserGroups}
         currentGroups={editingUser?.groups ?? []}

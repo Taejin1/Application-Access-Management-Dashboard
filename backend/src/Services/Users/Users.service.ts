@@ -60,10 +60,6 @@ export class UsersService {
     return this.usersClient.getUserDetails(userId);
   }
 
-  async updateUserSampleAccess(userId: string, studyId: string, samples: { biosample_id: string; is_readonly: number }[]): Promise<any> {
-    return this.usersClient.updateUserSampleAccess(userId, studyId, samples);
-  }
-
   async updateUserStatus(userId: string): Promise<any> {
     return this.usersClient.updateUserStatus(userId);
   }
@@ -74,6 +70,10 @@ export class UsersService {
 
   async updateUserScopes(userId: string, scopeName: string, access: boolean): Promise<any> {
     return this.usersClient.updateUserScopes(userId, scopeName, access);
+  }
+
+  async updateUserSampleAccess(userId: string, studyId: string, samples: { biosample_id: string; is_readonly: boolean }[],): Promise<void> {
+    return this.usersClient.updateUserSampleAccess(userId, studyId, samples);
   }
 
 }
