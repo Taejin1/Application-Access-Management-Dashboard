@@ -83,6 +83,7 @@ export default function ApplicationsAccessList({ apps }) {
         />
         <EditUserGroupsModal
           open={editModalOpen}
+          anchorEl={null}
           onClose={() => setEditModalOpen(false)}
           onSave={handleSaveGroups}
           currentGroups={userGroups}

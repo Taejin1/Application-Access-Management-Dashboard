@@ -7,7 +7,6 @@ import UserGroupsSection from "../Applications/UserGroupsSection";
 import LogoMini from '../../../Icons/logo_mini.svg';
 import GeneIcon from '../../../Icons/Gene.svg';
 import { CustomTabs } from '../../../Common/Tabs'
-
 import { 
   usersClient, 
   applicationsClient,
