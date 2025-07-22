@@ -1,13 +1,12 @@
 import { Box, styled, Tabs, Tab } from '@mui/material'
 import { useState, useEffect } from 'react'
 import { corePalette } from '../../../../Themes/colours'
-// import DataPermissionPage from '../DataPermissionPage/DataPermissionPage'
+import DataPermissionPage from '../Data/DataPermissionPage'
 import ApplicationsAccessList from '../Applications/ApplicationsAccessList'
 import UserGroupsSection from "../Applications/UserGroupsSection";
 import LogoMini from '../../../Icons/logo_mini.svg';
 import GeneIcon from '../../../Icons/Gene.svg';
 import { CustomTabs } from '../../../Common/Tabs'
-import DataPermissionPage from '../Data/DataPermissionPage';
 import { 
   usersClient, 
   applicationsClient,

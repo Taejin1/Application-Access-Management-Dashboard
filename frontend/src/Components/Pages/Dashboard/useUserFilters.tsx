@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
 
 type User = {
+  azureId: string
+  avatar: string
   id: string
   name: string
   email: string

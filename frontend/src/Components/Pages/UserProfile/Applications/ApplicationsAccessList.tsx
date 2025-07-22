@@ -88,6 +88,7 @@ export default function ApplicationsAccessList({ apps }) {
           onSave={handleSaveGroups}
           currentGroups={userGroups}
           userId={id ?? ''}
+          anchorEl={null}
       />
 
     <ListWrapper>
