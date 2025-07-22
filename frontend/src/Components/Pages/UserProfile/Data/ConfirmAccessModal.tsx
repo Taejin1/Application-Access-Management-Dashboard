@@ -25,11 +25,12 @@ const StyledDialogTitle = styled(DialogTitle)({
 })
 
 const StyledDialogContent = styled(DialogContent)({
-  padding: '0 32px 16px 32px',
+  // padding: '0 32px 16px 32px',
+  padding: '12px',
 })
 
 const StyledDialogActions = styled(DialogActions)({
-  padding: '16px 32px 32px 32px',
+  padding: '12px',
   gap: '16px',
   justifyContent: 'flex-end',
 })
@@ -49,7 +50,7 @@ const StudyAccordion = styled(Accordion)({
 })
 
 const StudyAccordionSummary = styled(AccordionSummary)({
-  padding: '16px 24px',
+  padding: '12px',
   minHeight: '64px',
   '& .MuiAccordionSummary-content': {
     alignItems: 'center',
@@ -98,25 +99,38 @@ const NetChangeText = styled(CustomTypography)<{ isPositive?: boolean }>(({ isPo
   marginLeft: 'auto',
 }))
 
-const SampleSection = styled(Box)<{ isAdded?: boolean }>(({ isAdded }) => ({
-  backgroundColor: isAdded ? corePalette.green10 : corePalette.red10,
-  border: `1px solid ${isAdded ? corePalette.green30 : corePalette.red30}`,
-  borderRadius: '8px',
-  padding: '16px',
-  marginBottom: '16px',
+const SampleSection = styled(Box)<{ columnPosition?: 'left' | 'right' }>(({ columnPosition }) => ({
+  margin: '0px',
+  backgroundColor: corePalette.white,
+  border: `1px solid ${corePalette.grey30}`,
+  overflow: 'hidden',
+  borderRadius: 0,
+  ...(columnPosition === 'left' && {
+    borderTopLeftRadius: '8px',
+    borderBottomLeftRadius: '8px',
+  }),
+  ...(columnPosition === 'right' && {
+    borderTopRightRadius: '8px',
+    borderBottomRightRadius: '8px',
+  }),
 }))
 
-const SampleSectionHeader = styled(Box)({
+const SampleSectionHeader = styled(Box)<{ isAdded?: boolean }>(({ isAdded }) => ({
   display: 'flex',
   alignItems: 'center',
   gap: '8px',
-  marginBottom: '16px',
-})
+  backgroundColor: isAdded ? '#E8FFF2' : corePalette.red10,
+  borderRadius: 0,
+  padding: '12px',
+  margin: 0,
+  minHeight: '40px',
+}))
 
 const SampleCountPill = styled(Box)<{ isAdded?: boolean }>(({ isAdded }) => ({
-  backgroundColor: isAdded ? corePalette.green150 : corePalette.red200,
-  color: corePalette.white,
-  borderRadius: '12px',
+  backgroundColor: isAdded ? corePalette.green10 : corePalette.red10,
+  border: `1px solid ${isAdded ? corePalette.green150 : corePalette.red30}`,
+  color: corePalette.offBlack100,
+  borderRadius: '100px',
   padding: '2px 8px',
   fontSize: '12px',
   fontWeight: 700,
@@ -124,27 +138,38 @@ const SampleCountPill = styled(Box)<{ isAdded?: boolean }>(({ isAdded }) => ({
   textAlign: 'center',
 }))
 
-const SampleGrid = styled(Box)({
+const SampleGrid = styled(Box)<{ columns?: number }>(({ columns }) => ({
   display: 'grid',
-  gridTemplateColumns: 'repeat(5, 1fr)',
-  gap: '8px',
+  gridTemplateColumns: `repeat(${columns || 5}, 1fr)`,
+  // gap: '8px',
   backgroundColor: 'transparent',
-  maxHeight: '200px',
+  maxHeight: '240px', 
+  minHeight: '240px',
   overflowY: 'auto',
-})
+  // padding: '12px'
+}))
 
 const SampleCell = styled(Box)({
   backgroundColor: corePalette.white,
-  padding: '12px 16px',
-  fontSize: '14px',
+  fontSize: '12px',
   color: corePalette.offBlack100,
+  display: 'flex',
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: '4px',
+  border: `1px solid ${corePalette.grey30}`,
+  boxSizing: 'border-box',
+  height: '40px',
 })
 
 const TwoColumnContainer = styled(Box)({
   display: 'grid',
   gridTemplateColumns: '1fr 1fr',
-  gap: '16px',
+  gap: '0px',
+  margin: '12px',
+  padding: '0px',
 })
+
 
 // Types for study changes
 interface StudyChange {
@@ -188,33 +213,43 @@ export default function ConfirmAccessModal({
     }
   }
 
-  const renderSampleSection = (title: string, count: number, samples: string[], isAdded: boolean) => {
-    if (count === 0) return null
+  const renderSampleSection = (
+    title: string,
+    count: number,
+    samples: string[],
+    isAdded: boolean,
+    columnPosition?: 'left' | 'right'
+  ) => {
+    if (count === 0) return null;
 
-    // Render the sample section with title, count, and samples
+    const maxRows = 6;
+    const columns = Math.ceil(samples.length / maxRows) || 1;
+    const totalCells = maxRows * columns;
+    const sampleCells = samples.map((sample, index) => (
+      <SampleCell key={index}>
+        <span style={{ color: corePalette.offBlack100, display: 'inline', marginLeft: 12 }}>010-1089</span>
+        <span style={{ color: corePalette.grey100, display: 'inline' }}>S1XXXX</span>
+      </SampleCell>
+    ));
+    const emptyCells = Array.from({ length: totalCells - sampleCells.length }).map((_, idx) => (
+      <SampleCell key={`empty-${idx}`} />
+    ));
+
     return (
-      <SampleSection isAdded={isAdded}>
-        <SampleSectionHeader>
-          <CustomTypography
-            variant='bodyRegular'
-            fontWeight='medium'
-            sx={{ color: isAdded ? corePalette.green200 : corePalette.red300 }}
-          >
+      <SampleSection columnPosition={columnPosition}>
+        <SampleSectionHeader isAdded={isAdded}>
+          <CustomTypography variant='bodyRegular' fontWeight='medium'>
             {title}
           </CustomTypography>
           <SampleCountPill isAdded={isAdded}>{count}</SampleCountPill>
         </SampleSectionHeader>
-        <SampleGrid>
-          {samples.map((sample, index) => (
-            <SampleCell key={index}>
-              <span style={{ color: corePalette.offBlack100 }}>010-1089 </span>
-              <span style={{ color: corePalette.grey100 }}>S1XXXX</span>
-            </SampleCell>
-          ))}
+        <SampleGrid columns={columns}>
+          {sampleCells}
+          {emptyCells}
         </SampleGrid>
       </SampleSection>
-    )
-  }
+    );
+  };
   // Render the modal with study changes
   return (
     <StyledDialog open={open} onClose={onClose} maxWidth={false}>
@@ -235,18 +270,17 @@ export default function ConfirmAccessModal({
           const isExpanded = expandedStudy === study.id
           const hasAddedSamples = study.addedSamples.length > 0
           const hasRemovedSamples = study.removedSamples.length > 0
-          const canExpand = study.id === 'zero2' // Only ZERO2 is expandable
+          // const canExpand = study.id === 'zero2' // Only ZERO2 is expandable
 
           return (
             <StudyAccordion
               key={study.id}
               expanded={isExpanded}
-              onChange={canExpand ? () => handleStudyToggle(study.id) : undefined}
+              onChange={() => handleStudyToggle(study.id)}
               disableGutters
             >
               <StudyAccordionSummary
-                expandIcon={canExpand ? <ChevronDown size={20} /> : null}
-                sx={{ cursor: canExpand ? 'pointer' : 'default' }}
+                sx={{ cursor: 'pointer' }}
               >
                 <StudyIcon>
                   <Box component='img' src={study.icon} alt='' sx={{ width: 20, height: 20 }} />
@@ -262,21 +296,19 @@ export default function ConfirmAccessModal({
                 </StudyInfo>
               </StudyAccordionSummary>
 
-              {canExpand && (
-                <AccordionDetails sx={{ padding: '0 24px 24px 24px' }}>
-                  {hasAddedSamples && hasRemovedSamples ? (
-                    <TwoColumnContainer>
-                      {renderSampleSection('Sample added', study.addedSamples.length, study.addedSamples, true)}
-                      {renderSampleSection('Sample removed', study.removedSamples.length, study.removedSamples, false)}
-                    </TwoColumnContainer>
-                  ) : (
-                    <>
-                      {renderSampleSection('Sample added', study.addedSamples.length, study.addedSamples, true)}
-                      {renderSampleSection('Sample removed', study.removedSamples.length, study.removedSamples, false)}
-                    </>
-                  )}
-                </AccordionDetails>
-              )}
+              <AccordionDetails sx={{ padding: '0px 0px 0px 0px' }}>
+                {hasAddedSamples && hasRemovedSamples ? (
+                  <TwoColumnContainer>
+                    <Box width="100%">{renderSampleSection('Sample added', study.addedSamples.length, study.addedSamples, true, 'left')}</Box>
+                    <Box width="100%">{renderSampleSection('Sample removed', study.removedSamples.length, study.removedSamples, false, 'right')}</Box>
+                  </TwoColumnContainer>
+                ) : (
+                  <>
+                    {renderSampleSection('Sample added', study.addedSamples.length, study.addedSamples, true)}
+                    {renderSampleSection('Sample removed', study.removedSamples.length, study.removedSamples, false)}
+                  </>
+                )}
+              </AccordionDetails>
             </StudyAccordion>
           )
         })}
