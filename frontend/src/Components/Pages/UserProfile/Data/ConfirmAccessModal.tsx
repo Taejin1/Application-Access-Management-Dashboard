@@ -25,7 +25,6 @@ const StyledDialogTitle = styled(DialogTitle)({
 })
 
 const StyledDialogContent = styled(DialogContent)({
-  // padding: '0 32px 16px 32px',
   padding: '12px',
 })
 
@@ -141,12 +140,10 @@ const SampleCountPill = styled(Box)<{ isAdded?: boolean }>(({ isAdded }) => ({
 const SampleGrid = styled(Box)<{ columns?: number }>(({ columns }) => ({
   display: 'grid',
   gridTemplateColumns: `repeat(${columns || 5}, 1fr)`,
-  // gap: '8px',
   backgroundColor: 'transparent',
   maxHeight: '240px', 
   minHeight: '240px',
   overflowY: 'auto',
-  // padding: '12px'
 }))
 
 const SampleCell = styled(Box)({
@@ -231,8 +228,9 @@ export default function ConfirmAccessModal({
         <span style={{ color: corePalette.grey100, display: 'inline' }}>S1XXXX</span>
       </SampleCell>
     ));
-    const emptyCells = Array.from({ length: totalCells - sampleCells.length }).map((_, idx) => (
-      <SampleCell key={`empty-${idx}`} />
+    // to fill up the empty cells otherwise it fills up weirdly 
+    const emptyCells = Array.from({ length: totalCells - sampleCells.length }).map((_, index) => (
+      <SampleCell key={`emptycell-${index}`} />
     ));
 
     return (
