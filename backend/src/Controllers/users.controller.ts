@@ -47,6 +47,11 @@ export class UsersController {
     return this.usersService.getRolesStudiesSamples(userId);
   }
 
+  @Get(':userId/scope-access')
+  async getUserScopeAccess(@Param('userId') userId: string): Promise<any[]> {
+    return this.usersService.getUserScopeAccess(userId);
+  }
+
   @Put(':userId/status')
   async updateUserStatus(@Param('userId') userId: string): Promise<any> {
     return this.usersService.updateUserStatus(userId);
