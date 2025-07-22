@@ -1,7 +1,7 @@
 import { Box, styled, Tabs, Tab } from '@mui/material'
 import { useState, useEffect } from 'react'
 import { corePalette } from '../../../../Themes/colours'
-import DataPermissionPage from '../DataPermissionPage'
+import DataPermissionPage from '../Data/DataPermissionPage'
 import ApplicationsAccessList from '../Applications/ApplicationsAccessList'
 import UserGroupsSection from "../Applications/UserGroupsSection";
 import LogoMini from '../../../Icons/logo_mini.svg';

@@ -19,7 +19,7 @@ export const filterOptions = [
 ] as const;
 
 export const applicationIcons: Record<string, { src: string; sx: object }> = {
-  'ZERO DASH': {
+  'ZERODASH': {
     src: logoMiniSrc,
     sx: {
       width: 20,

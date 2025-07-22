@@ -40,7 +40,8 @@ export class UsersClient {
         status: this.knex.raw("CASE WHEN u.is_active = 1 THEN 'Active' ELSE 'Inactive' END"),
         groups: this.knex.raw("GROUP_CONCAT(DISTINCT g.name SEPARATOR ',')"),
         applications: this.knex.raw("GROUP_CONCAT(DISTINCT a.name SEPARATOR ',')"),
-        studies: this.knex.raw("GROUP_CONCAT(DISTINCT study.name SEPARATOR ',')")
+        studies: this.knex.raw("GROUP_CONCAT(DISTINCT study.name SEPARATOR ',')"),
+        avatar: 'u.avatar_source'
       })
       .leftJoin('zcc_user_group_xref as ug', 'u.id', 'ug.user_id')
       .leftJoin('zcc_group as g', 'ug.group_id', 'g.id')
