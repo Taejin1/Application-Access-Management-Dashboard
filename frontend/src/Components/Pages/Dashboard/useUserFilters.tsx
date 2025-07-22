@@ -4,7 +4,8 @@ type User = {
   azureId: string
   avatar: string
   id: string
-  name: string
+  name?: string
+  fullName?: string
   email: string
   status: string
   groups?: string[]
@@ -18,7 +19,7 @@ export default function useUserFilters(
   rawUsers: User[],
   searchValue: string,
   selectedFilters: string[],
-  selectedSort: string,
+  selectedSort: 'fullName' | 'status' | 'name',
 ) {
   return useMemo(() => {
     let users = [...rawUsers]
@@ -26,11 +27,13 @@ export default function useUserFilters(
     // Text search
     if (searchValue.trim()) {
       const needle = searchValue.toLowerCase()
-      users = users.filter(
-        u =>
-          (u.name ?? '').toLowerCase().includes(needle) ||
-          (u.email ?? '').toLowerCase().includes(needle),
-      )
+      users = users.filter((u) => {
+        const displayName = (u.fullName ?? u.name ?? '').toLowerCase()
+        return (
+          displayName.includes(needle) ||
+          u.email.toLowerCase().includes(needle)
+        )
+      })
     }
 
     // group filter
@@ -41,18 +44,22 @@ export default function useUserFilters(
     }
 
     // sort
-switch (selectedSort) {
-  case 'name':
-    users.sort((a, b) =>
-      (a.name ?? '').localeCompare(b.name ?? ''),
-    )
-    break
-  case 'status':
-    users.sort((a, b) =>
-      (a.status ?? '').localeCompare(b.status ?? ''),
-    )
-    break
-}
+    users.sort((a, b) => {
+      switch (selectedSort) {
+        case 'fullName':
+        case 'name':
+          {
+            const aName = (a.fullName ?? a.name ?? '').localeCompare(
+              b.fullName ?? b.name ?? ''
+            )
+            return aName
+          }
+        case 'status':
+          return (a.status ?? '').localeCompare(b.status ?? '')
+        default:
+          return 0
+      }
+    })
 
     return users
   }, [rawUsers, searchValue, selectedFilters, selectedSort])
