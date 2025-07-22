@@ -280,4 +280,15 @@ export class UsersClient {
   }
 }
 
+async getUserScopeAccess(userId: string): Promise<any> {
+  return this.knex('zcc_user_scope_xref')
+    .select({
+      scope_id: 'scope_id',
+      scope_name: 'name',
+    })
+    .leftJoin('zcc_scope as scope', 'zcc_user_scope_xref.scope_id', 'scope.id')
+    .where('zcc_user_scope_xref.user_id', userId);
+}
+
+
 }

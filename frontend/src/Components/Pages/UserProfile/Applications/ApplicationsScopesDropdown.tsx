@@ -157,6 +157,7 @@ export default function ApplicationsScopesDropdown({ icon, name, roles, idx } : 
   const { id: userId } = useParams();
 
   useEffect(() => {
+    // Gets all the scopes AVAILABLE for access for the user 
     if (expanded && userId) {
       setLoading(true);
       setError(null);
@@ -172,6 +173,20 @@ export default function ApplicationsScopesDropdown({ icon, name, roles, idx } : 
         });
     }
   }, [expanded, userId]); //todo: understand expanded
+
+  // gets all the scopes that the user HAS access to 
+  useEffect(() => {
+    if (userId) {
+      usersClient.getUserScopeAccess(userId).then((data) => {
+        // record is like key value pair 
+        const initialSelected: Record<string, boolean> = {};
+        (data || []).forEach((scope: any) => {
+          initialSelected[scope.scope_id] = true;
+        });
+        setSelectedScopes(initialSelected);
+      });
+    }
+  }, [userId]);
 
   const CATEGORY_KEYS = ['curation', 'clinical', 'report', 'evidence', 'file', 'common'];
 
@@ -209,11 +224,18 @@ export default function ApplicationsScopesDropdown({ icon, name, roles, idx } : 
   //group each scope by category
   const groupedScopes = groupScopesByCategory(deduplicatedScopes);
 
-  const handleToggleScope = (scopeId: string) => {
-    setSelectedScopes((prev) => ({
-      ...prev,
-      [scopeId]: !prev[scopeId],
-    }));
+  const handleToggleScope = async (scopeId: string, scopeName: string) => {
+    if (!userId) return;
+    const newAccess = !selectedScopes[scopeId];
+    try {
+      await usersClient.updateUserScopes(userId, scopeName, newAccess);
+      setSelectedScopes((prev) => ({
+        ...prev,
+        [scopeId]: newAccess,
+      }));
+    } catch (error) {
+      console.error('Failed to update user scope:', error);
+    }
   };
 
   return (
@@ -334,7 +356,7 @@ export default function ApplicationsScopesDropdown({ icon, name, roles, idx } : 
                           control={
                             <Checkbox
                               checked={!!selectedScopes[scope.scopeId]}
-                              onChange={() => handleToggleScope(scope.scopeId)}
+                              onChange={() => handleToggleScope(scope.scopeId, scope.scopeName)}
                               sx={{
                                 opacity: 0.5
                               }}

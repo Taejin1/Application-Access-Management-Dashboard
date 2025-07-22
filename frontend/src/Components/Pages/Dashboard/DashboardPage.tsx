@@ -44,9 +44,9 @@ const DashboardPage: React.FC = (): JSX.Element => {
   const [rowsPerPage, setRowsPerPage] = useState(20)
   const [selectedFilters, setSelectedFilters] = useState<string[]>([])
   const [tempFilters, setTempFilters]     = useState<string[]>([]);
-  const [selectedSort, setSelectedSort] = useState<string>('fullName')
+  const [selectedSort, setSelectedSort] = useState<'fullName' | 'status' | 'name'>('fullName');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
-  const [tempSort, setTempSort] = useState<string>(selectedSort);
+  const [tempSort, setTempSort] = useState<'fullName' | 'status' | 'name'>(selectedSort);
   const [tempSortDirection, setTempSortDirection] = useState<'asc'|'desc'>(sortDirection);
 
   const [users, setUsers] = useState<any[]>([])
@@ -548,7 +548,7 @@ const openSortMenu = (e: React.MouseEvent<HTMLElement>) => {
         slotProps={{ paper: { sx: { width: 385, borderRadius: 8 } } }}
       >
         <Box p='16px 20px' sx={{ maxHeight: 436, overflowY: 'auto' }}>
-        <RadioGroup value={tempSort} onChange={(e) => setTempSort(e.target.value)}>
+        <RadioGroup value={tempSort} onChange={(e) => setTempSort(e.target.value as 'fullName' | 'status' | 'name')}>
           {[
             ['fullName', 'Name'],
             ['status', 'Status'],

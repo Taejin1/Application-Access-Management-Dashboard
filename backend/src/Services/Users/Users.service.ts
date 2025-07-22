@@ -60,6 +60,10 @@ export class UsersService {
     return this.usersClient.getUserDetails(userId);
   }
 
+  async getUserScopeAccess(userId: string): Promise<any> {
+    return this.usersClient.getUserScopeAccess(userId);
+  }
+
   async updateUserStatus(userId: string): Promise<any> {
     return this.usersClient.updateUserStatus(userId);
   }

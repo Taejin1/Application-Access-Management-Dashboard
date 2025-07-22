@@ -15,6 +15,7 @@ export interface IUsersClient {
   updateUserStatus(userId: string): Promise<any>;
   updateUserGroups(userId: string, groups: string[]): Promise<any>;
   updateUserScopes(userId: string, scopeName: string, access: boolean): Promise<any>;
+  getUserScopeAccess(userId: string): Promise<any>;
 }
 
 export function createUsersClient(instance: AxiosInstance): IUsersClient {
@@ -84,6 +85,10 @@ export function createUsersClient(instance: AxiosInstance): IUsersClient {
     const resp = await instance.put(`/auth/users/${userId}/scopes/${scopeName}`, { access });
     return resp.data;
   }
+  async function getUserScopeAccess(userId: string): Promise<any> {
+    const resp = await instance.get(`/auth/users/${userId}/scope-access`);
+    return resp.data;
+  }
 
   return {
     getAllUsers,
@@ -98,5 +103,6 @@ export function createUsersClient(instance: AxiosInstance): IUsersClient {
     updateUserStatus,
     updateUserGroups,
     updateUserScopes,
+    getUserScopeAccess,
   };
 }
