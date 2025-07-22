@@ -1,9 +1,9 @@
 import { Box, styled, Tabs, Tab } from '@mui/material'
 import { useState, useEffect } from 'react'
 import { corePalette } from '../../../../Themes/colours'
-import DataPermissionPage from '../Data/DataPermissionPage'
-import ApplicationsAccessList from '../ApplicationsAccessList'
-import UserGroupsSection from "../UserGroupsSection/UserGroupsSection";
+import DataPermissionPage from '../DataPermissionPage'
+import ApplicationsAccessList from '../Applications/ApplicationsAccessList'
+import UserGroupsSection from "../Applications/UserGroupsSection";
 import LogoMini from '../../../Icons/logo_mini.svg';
 import GeneIcon from '../../../Icons/Gene.svg';
 import { CustomTabs } from '../../../Common/Tabs'
@@ -99,11 +99,15 @@ export default function ApplicationsDataGroup(): JSX.Element {
     <RowWrapper>
       <BottomBorder>
         <CustomTabs
-          variant="navigation"
+          variant="sub-navigation"
+          tabs={[
+            { label: 'Applications', value: 'applications' },
+            { label: 'Data', value: 'data' },
+          ]}
           size="large"
-          mode="light"
           indicatorLocation="bottom"
           tabGap="12px"
+          mode="light"
           value={tab}
           onChange={(_, value) => setTab(value)}
           tabProps={{
@@ -112,23 +116,14 @@ export default function ApplicationsDataGroup(): JSX.Element {
               padding: '20px 12px',
               color: corePalette.grey100,
               fontSize: '16px',
-              fontWeight: 500,
               lineHeight: '150%',
               letterSpacing: '0.32px',
-              fontFeatureSettings: "'liga' off, 'clig' off",
-              position: 'relative',
               '&.Mui-selected': {
                 color: corePalette.green300,
                 fontWeight: 700,
-                fontFeatureSettings: 'normal',
-                zIndex: 1,
               },
             },
           }}
-          tabs={[
-            { label: 'Applications', value: 'applications' },
-            { label: 'Data', value: 'data' },
-          ]}
         />
         </BottomBorder>
     </RowWrapper>

@@ -15,6 +15,7 @@ import { getInitials } from '../../../../Utils/Misc/strings';
 import { 
   usersClient, 
 } from '../../apiClients';
+import { Bold } from 'lucide-react';
 
 const HeaderWrapper = styled(AppBar)({
 	display: 'flex',
@@ -41,6 +42,12 @@ const NameEmailStatus = styled(Box)({
   alignItems: 'flex-start',
 })
 
+const NameStatus = styled(Box)({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '12px'
+})
+
 const getStatusChip = (status: string) => {
   if (status === 'ACTIVE') {
     return (
@@ -56,8 +63,8 @@ const getStatusChip = (status: string) => {
   return (
     <CustomChip
       label={status}
-      colour={corePalette.red200}
-      backgroundColour={corePalette.red10}
+      colour={chipColours.chipRedText}
+      backgroundColour={chipColours.chipRedBg}
       fontWeight='bold'
       size='small'
     />
@@ -74,7 +81,7 @@ export default function UserProfileHeader(): JSX.Element {
       async function fetchUser() {
         try {
           // Use userId from params if available, else fallback to a default/test id
-          const userId = id ?? '159803e-ce66-46aa-ac6a-a5a543f7feef';
+          const userId = id ?? '159803e-ce66-46aa-ac6a-a5a543f7feef'; //TODO: Fix
           const details = await usersClient.getUserDetails(userId);
           setUser(details);
         } catch (error) {
@@ -99,19 +106,9 @@ export default function UserProfileHeader(): JSX.Element {
           size="medium"
           onClick={() => navigate('/dashboard')}
           startIcon={<Box component="img" src={BackButton} alt="Back button" />}
-            sx={{
-              padding: '12px',
-              borderRadius: '90px',
-            }}
-          label={
+          label= {
             <CustomTypography
-              sx={{
-                color: "#19A55F",
-                fontSize: '16px',
-                fontWeight: 700,
-                lineHeight: '150%',
-                letterSpacing: '0.32px',
-              }}
+              fontWeight="bold"
             >
               All Users
             </CustomTypography>
@@ -128,55 +125,36 @@ export default function UserProfileHeader(): JSX.Element {
               givenName: user?.given_name ?? user?.name?.split(' ')?.[0] ?? '',
               familyName: user?.family_name ?? user?.name?.split(' ')?.slice(1).join(' ') ?? '',
             }}
+            avatarContent={
+              <CustomTypography
+                fontWeight="bold"
+                fontSize="18.9px"
+              >
+                {getInitials(`${user?.given_name ?? user?.name?.split(' ')?.[0] ?? ''} ${user?.family_name ?? user?.name?.split(' ')?.slice(1).join(' ') ?? ''}`)}
+              </CustomTypography>
+            }
             sx={{
               width: '54px',
               height: '54px',
-              padding: '10.8px 0px',
-              gap: '13.5px',
-              aspectRatio: '1 / 1',
-              borderRadius: '43.2px',
             }}
-
-            avatarContent={
-              <CustomTypography
-                sx={{
-                  fontSize: '18.9px',
-                  fontStyle: 'normal',
-                  fontWeight: 700,
-                  lineHeight: '140%',
-                  letterSpacing: '0.189px',
-                }}
-              >
-                {getInitials(
-                  `${user?.given_name ?? user?.name?.split(' ')?.[0] ?? ''} ${user?.family_name ?? user?.name?.split(' ')?.slice(1).join(' ') ?? ''}`
-                )}
-              </CustomTypography>
-            }
           />
+
           <NameEmailStatus>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <NameStatus>
               <CustomTypography
-                sx={{
-                  color: corePalette.offBlack100,
-                  fontSize: '34px',
-                  fontStyle: 'normal',
-                  fontWeight: 500,
-                  lineHeight: '140%',
-                }}
+                variant="h2"
+                fontWeight="medium"
+                lineHeight="140%"
+                letterSpacing="0"
               >
                 {user.name || `${user.given_name || ''} ${user.family_name || ''}`}
               </CustomTypography>
 
               {getStatusChip(user.is_active ? 'ACTIVE' : 'INACTIVE')}
-            </Box>
+            </NameStatus>
 
             <CustomTypography
-              sx={{
-                color: corePalette.grey100,
-                fontFeatureSettings: `'liga' off, 'clig' off`,
-                fontStyle: 'normal',
-                letterSpacing: '0.32px',
-              }}
+              color={corePalette.grey100}
             >
               {user.email}
             </CustomTypography>

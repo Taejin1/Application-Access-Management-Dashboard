@@ -1,11 +1,11 @@
 import { Box, styled } from '@mui/material';
-import { corePalette } from '../../../Themes/colours';
-import CustomTypography from '../../Common/Typography';
-import CustomChip from '../../Common/Chip';
+import { corePalette } from '../../../../Themes/colours';
+import CustomTypography from '../../../Common/Typography';
+import CustomChip from '../../../Common/Chip';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useState , useEffect } from 'react';
 
-import UserGroupsSection from "./UserGroupsSection/UserGroupsSection";
+import UserGroupsSection from "./UserGroupsSection";
 import LogoMini from '../../../Icons/logo_mini.svg';
 import GeneIcon from '../../../Icons/Gene.svg';
 import ApplicationsScopesDropdown from './ApplicationsScopesDropdown';
@@ -13,11 +13,9 @@ import {
   usersClient,
   groupsClient,
   applicationsClient,
-} from '../apiClients';
+} from '../../apiClients';
 import { useParams } from 'react-router-dom';
-import EditUserGroupsModal from '../Dashboard/EditUserGroupsModal';
-
-const exampleUserId = '0159803e-ce66-46aa-ac6a-a5a543f7feef';
+import EditUserGroupsModal from '../../Dashboard/EditUserGroupsModal';
 
 export interface AppAccess {
   icon: string;
@@ -39,7 +37,7 @@ const ProfileContentWrapper = styled(Box)({
   marginBottom: '27px',
 
   background: corePalette.grey10,
-  position: 'relative',
+  position: 'relative', //todo
   minHeight: 'calc(100vh - 200px)',
 });
 
@@ -50,57 +48,7 @@ const ListWrapper = styled(Box)({
   alignSelf: 'stretch',
 });
 
-//todo
-const IconWrapper = styled(Box)({
-  display: 'flex',
-  width: '32px',
-  height: '32px',
-  justifyContent: 'center',
-  alignItems: 'center',
-  borderRadius: '8px',
-});
-
-const Row = styled(Box)({
-  display: 'flex',
-  alignItems: 'center',
-  padding: '16px',
-  gap: '16px',
-  width: '1856px',
-  border: `1px solid ${corePalette.grey30}`,
-  borderRadius: '16px',
-  background: corePalette.white,
-  cursor: 'pointer',
-});
-
-const NameText = styled(CustomTypography)({
-  color: '#022034',
-  fontFamily: 'Roboto',
-  fontSize: '20px',
-  fontStyle: 'normal',
-  fontWeight: 500,
-  lineHeight: '150%',
-  letterSpacing: '0.2px',
-});
-
-const ChipsRow = styled(Box)({
-  display: 'flex',
-  gap: '8px',
-});
-
-const DropdownWrapper = styled(Box)({
-  display: 'flex',
-  width: '32px',
-  height: '32px',
-  justifyContent: 'center',
-  alignItems: 'center',
-  borderRadius: '48px',
-  marginLeft: 'auto'
-});
-
-//todo: ask if multiple dropdowns can be open at same time
 export default function ApplicationsAccessList({ apps }) {
-  //currently only zero dash expands
-  const [isZeroDashExpanded, setIsZeroDashExpanded] = useState(false);
   const { id } = useParams();
   const [userGroups, setUserGroups] = useState<string[]>([])
   const [editModalOpen, setEditModalOpen] = useState(false);
