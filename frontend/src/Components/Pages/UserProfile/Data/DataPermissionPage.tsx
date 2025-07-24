@@ -221,9 +221,9 @@ const DataPermissionPage = (): JSX.Element => {
   const [searchValue, setSearchValue] = useState('');
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [toggledSamplesMap, setToggledSamplesMap] = useState<Map<string, Set<string>>>(new Map());
-  // Add a map to track original sample states for comparison
   const [originalSamplesMap, setOriginalSamplesMap] = useState<Map<string, Set<string>>>(new Map());
 
+  // Filter studies based on search input
   const getAccessDisplay = (studyId: string, baseAccessLevel: string, _fallbackSampleCount: string, totalSamples: string) => {
     const selectedIds = toggledSamplesMap.get(studyId);
     const sampleCount = selectedIds ? selectedIds.size.toString() : '0';
@@ -249,6 +249,7 @@ const DataPermissionPage = (): JSX.Element => {
     return <CustomChip label={displayAccessLevel} colour={corePalette.red200} backgroundColour={corePalette.red10} fontWeight="bold" size="small" />
   }
 
+  // Fetch all studies, including those the user doesn't have access to
   useEffect(() => {
     async function fetchStudies() {
       const userId = id ?? 'your-default-user-id';
@@ -290,6 +291,7 @@ const DataPermissionPage = (): JSX.Element => {
     fetchStudies();
   }, [id, refreshTrigger]); // Keep refreshTrigger as a dependency
 
+  // Updates the access level display when toggled samples change
   const handleUpdateSampleAccess = (studyId: string, giveFullAccess: boolean) => {
     const study = studies.find((s) => s.id === studyId)
     if (!study) return
@@ -350,6 +352,7 @@ const DataPermissionPage = (): JSX.Element => {
     })
   }
 
+  // Reverts a single study's sample access to its original state
   const handleResetStudy = (studyId: string) => {
     // Reset to original state
     const originalSet = originalSamplesMap.get(studyId) || new Set();
@@ -381,10 +384,13 @@ const DataPermissionPage = (): JSX.Element => {
     })
   }
 
+  // Toggles the dropdown for a study
   const toggleDropdown = (studyId: string) => {
     setExpandedStudyId((prev) => (prev === studyId ? null : studyId))
   }
 
+  // Renders "Give Full Access", "Revoke Access", and "Reset" buttons for each study
+  // Buttons are disabled based on current access state
   const getActionButtons = (accessLevel: string, studyId: string, sampleId: string, hasChanges: boolean) => {
     const pendingLevel = pendingAccessLevels.get(studyId)
     const currentLevel = pendingLevel || accessLevel
@@ -471,6 +477,7 @@ const DataPermissionPage = (): JSX.Element => {
     )
   }
 
+  // Updates internal maps when sample selections change via dropdown. Used to track pending state vs original
   const handleAccessChange = (studyId: string, hasChanges: boolean, changeData?: StudyChangeData) => {
     setModifiedStudies((prev) => {
       const newSet = new Set(prev)
@@ -493,6 +500,7 @@ const DataPermissionPage = (): JSX.Element => {
     })
   }
 
+  // Reverts all sample access changes across all studies
   const handleResetAllChanges = () => {
     // Reset all studies to their original states
     setToggledSamplesMap(new Map(originalSamplesMap));
@@ -502,10 +510,12 @@ const DataPermissionPage = (): JSX.Element => {
     setPendingAccessLevels(new Map())
   }
 
+  // Triggers confirmation modal for updating access
   const handleUpdateAccess = () => {
     setShowConfirmModal(true)
   }
 
+  // Sends access updates requests to backend, then resets state
   const handleConfirmAccess = async () => {
     const userId = id ?? 'your-default-user-id';
 
@@ -530,7 +540,7 @@ const DataPermissionPage = (): JSX.Element => {
         })
     );
 
-    // Optimistically update toggledSamplesMap before refresh
+    // Update the toggled samples map based on changes
     setToggledSamplesMap((prev) => {
       const newMap = new Map(prev);
       studies.forEach((study) => {
@@ -553,6 +563,7 @@ const DataPermissionPage = (): JSX.Element => {
       return newMap;
     });
 
+    // Update the original samples map to reflect the new state
     setOriginalSamplesMap((prev) => {
       const newMap = new Map(prev);
       studies.forEach((study) => {
@@ -583,10 +594,12 @@ const DataPermissionPage = (): JSX.Element => {
     setRefreshTrigger((prev) => prev + 1);
   };
 
+  // Cancels the confirmation modal without making changes
   const handleCancelConfirm = () => {
     setShowConfirmModal(false)
   }
 
+  // Handles toggling of individual samples in the dropdown
   const handleSampleToggle = (studyId: string, sampleId: string, selected: boolean) => {
     setToggledSamplesMap((prev) => {
       const newMap = new Map(prev);
@@ -666,6 +679,7 @@ const DataPermissionPage = (): JSX.Element => {
     removedSamples: string[]
   }
 
+  // Converts study changes into a format suitable for the modal
   const getStudyChangesForModal = (): StudyChangeModalData[] => {
     const changes: StudyChangeModalData[] = []
 

@@ -59,7 +59,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
   const [groupColumnAnchorEl, setGroupColumnAnchorEl] = useState<null | HTMLElement>(null)
 
 
-  // Create refs for each row's group column
+  // Map of refs to each user's group column, for the EditUserGroupsModal
   const groupColumnRefs = useRef<Map<string, HTMLElement | null>>(new Map())
 
   useEffect(() => {
@@ -82,58 +82,67 @@ const DashboardPage: React.FC = (): JSX.Element => {
     fetchData()
   }, [])
   
-const filteredUsers = useUserFilters(users, searchValue, selectedFilters, selectedSort);
+  const filteredUsers = useUserFilters(users, searchValue, selectedFilters, selectedSort);
 
-const sortedUsers = useMemo(() => {
-  return [...filteredUsers].sort((a, b) => {
-    const aVal = (a as any)[selectedSort] ?? '';
-    const bVal = (b as any)[selectedSort] ?? '';
-    if (aVal < bVal) return sortDirection === 'asc' ? -1 : 1;
-    if (aVal > bVal) return sortDirection === 'asc' ? 1 : -1;
-    return 0;
-  });
-}, [filteredUsers, selectedSort, sortDirection]);
+  // Sorting logic based on selected field and direction
+  const sortedUsers = useMemo(() => {
+    return [...filteredUsers].sort((a, b) => {
+      const aVal = (a as any)[selectedSort] ?? '';
+      const bVal = (b as any)[selectedSort] ?? '';
+      if (aVal < bVal) return sortDirection === 'asc' ? -1 : 1;
+      if (aVal > bVal) return sortDirection === 'asc' ? 1 : -1;
+      return 0;
+    });
+  }, [filteredUsers, selectedSort, sortDirection]);
 
-const pagedUsers = useMemo(
-  () => sortedUsers.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage),
-  [sortedUsers, currentPage, rowsPerPage]
-);
+  // Paginate the sorted users
+  const pagedUsers = useMemo(
+    () => sortedUsers.slice((currentPage - 1) * rowsPerPage, currentPage * rowsPerPage),
+    [sortedUsers, currentPage, rowsPerPage]
+  );
 
-  // handlers
+  // Open the 3-dot menu for a specific user
   const handleMenuClick = (e: React.MouseEvent<HTMLElement>, userId: string) => {
     e.stopPropagation()
     setAnchorEl(e.currentTarget)
     setSelectedUserId(userId)
-  }
+  };
+
+  // Close the 3-dot menu
   const handleMenuClose = () => {
     setAnchorEl(null)
     setSelectedUserId(null)
-  }
-const openFilterMenu = (e: React.MouseEvent<HTMLElement>) => {
-  setTempFilters(selectedFilters);
-  setFilterAnchorEl(e.currentTarget);
-};
+  };
+
+  // Convert DB group names to frontend display names
+  const openFilterMenu = (e: React.MouseEvent<HTMLElement>) => {
+    setTempFilters(selectedFilters);
+    setFilterAnchorEl(e.currentTarget);
+  };
 
   const closeFilterMenu = () => setFilterAnchorEl(null)
 
-const openSortMenu = (e: React.MouseEvent<HTMLElement>) => {
-  setTempSort(selectedSort);
-  setTempSortDirection(sortDirection);
-  setSortAnchorEl(e.currentTarget);
-};
+  // Open the sort menu
+  const openSortMenu = (e: React.MouseEvent<HTMLElement>) => {
+    setTempSort(selectedSort);
+    setTempSortDirection(sortDirection);
+    setSortAnchorEl(e.currentTarget);
+  };
 
   const closeSortMenu = () => setSortAnchorEl(null)
 
   const toggleFilter = (option: string) =>
     setSelectedFilters((prev) => (prev.includes(option) ? prev.filter((o) => o !== option) : [...prev, option]))
 
+  // Toggle filters inside the filter popup (doesn't apply until saved)
   const toggleTempFilter = (opt: string) =>
     setTempFilters((prev) =>
       prev.includes(opt)
         ? prev.filter((o) => o !== opt)
         : [...prev, opt]
     )
-  // Function to get the user status for the 'Activate user' or 'Deactivate user'
+    
+  // Determine status action for user (toggle between activate/deactivate)
   const getUserStatus = (userId: string) => {
     const user = users.find((u) => u.id === userId)
     if (user) {
@@ -147,7 +156,7 @@ const openSortMenu = (e: React.MouseEvent<HTMLElement>) => {
     }
   }
 
-  // function to call the PUT request to update the user status, refresh the users list and close the menu
+  // Call the PUT request to update the user status, refresh the users list and close the menu
   const handleUpdateUserStatus = async (userId: string) => {
     try {
       await usersClient.updateUserStatus(userId)
@@ -160,7 +169,7 @@ const openSortMenu = (e: React.MouseEvent<HTMLElement>) => {
     }
   }
 
-  // chip helpers
+  // Renders coloured chips for user status
   const getStatusChip = (status: string) =>
     status === 'Active' ? (
       <CustomChip
@@ -180,6 +189,7 @@ const openSortMenu = (e: React.MouseEvent<HTMLElement>) => {
       />
     )
 
+  // Save the selected user groups from the EditUserGroupsModal
   const handleSaveUserGroups = async (selectedGroups: string[]) => {
     if (!editingUser) return
 
@@ -195,6 +205,7 @@ const openSortMenu = (e: React.MouseEvent<HTMLElement>) => {
     }
   }
 
+  // Opens the EditUserGroupsModal modal and anchors it to the correct table cell
   const handleEditUserGroups = (userId: string) => {
     const user = users.find((u) => u.id === userId)
     if (user) {
@@ -563,7 +574,7 @@ const openSortMenu = (e: React.MouseEvent<HTMLElement>) => {
           ))}
         </RadioGroup>
 
-        {/*direction selector */}
+        {/* direction selector */}
         <Box mt={2} mb={1}>
           <CustomTypography variant="label" color={corePalette.grey100}>
             Order
