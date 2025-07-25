@@ -128,6 +128,7 @@ interface StudySampleDropdownProps {
   clearPendingToggle?: () => void
 }
 
+// Types for study changes to be used in the dropdown
 const StudySampleDropdown = ({
   studyId,
   studyName,
@@ -154,6 +155,7 @@ const StudySampleDropdown = ({
 
   const hasChanges = samples.some((sample, index) => sample.selected !== initialSamples[index].selected)
 
+  // Helper to get the change data between initial and current sample selections
   const getChangeData = (): StudyChangeData => {
     const addedSamples: string[] = []
     const removedSamples: string[] = []
@@ -177,6 +179,7 @@ const StudySampleDropdown = ({
     }
   }
 
+  // Handles pending toggle to select/deselect all samples
   useEffect(() => {
     if (typeof pendingToggle === 'boolean') {
       setSamples((prev) => prev.map((sample) => ({ ...sample, selected: pendingToggle })))
@@ -184,12 +187,14 @@ const StudySampleDropdown = ({
     }
   }, [pendingToggle, clearPendingToggle])
 
+  // Updates initial and current samples when samplesProp changes
   useEffect(() => {
     const newSamples = samplesProp.map((s) => ({ id: s.id, selected: s.selected }));
     setInitialSamples(newSamples);
     setSamples(newSamples); 
   }, [samplesProp]);
 
+  // Notifies parent if there are changes in sample selection
   useEffect(() => {
     if (hasChanges) {
       const changeData = getChangeData()
@@ -199,12 +204,14 @@ const StudySampleDropdown = ({
     }
   }, [samples, hasChanges, studyId, onAccessChange])
 
+  // Handles toggling of individual sample selection
   const handleSampleToggle = (sampleId: string, index: number) => {
     const newSelected = !samples[index].selected;
     setSamples((prev) => prev.map((sample, i) => (i === index ? { ...sample, selected: newSelected } : sample)));
     onSampleToggle?.(studyId, sampleId, newSelected);
   };
 
+  // Handles expanding/collapsing the sample list accordion
   const handleToggleSampleList = () => {
     setSampleListExpanded(!sampleListExpanded)
   }

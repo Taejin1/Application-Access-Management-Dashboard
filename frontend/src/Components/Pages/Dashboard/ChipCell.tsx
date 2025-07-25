@@ -5,6 +5,7 @@ import { corePalette } from '../../../Themes/colours'
 import type { ReactNode } from 'react'
 import type { JSX } from 'react/jsx-runtime' 
 
+// Style for the chip cell container
 const CellContainer = styled(Box)<{ isHovered?: boolean }>(({ isHovered }) => ({
   display: 'flex',
   alignItems: 'center',
@@ -16,6 +17,7 @@ const CellContainer = styled(Box)<{ isHovered?: boolean }>(({ isHovered }) => ({
   overflow: 'hidden',
 }))
 
+// Wrapper for the chips to handle overflow and layout
 const ChipsWrapper = styled(Box)({
   display: 'flex',
   alignItems: 'center',
@@ -32,7 +34,7 @@ interface ChipCellProps {
     backgroundColour?: string
     icon?: ReactNode
   }
-  maxWidth?: number
+  maxWidth?: number // Max width of the chip container before truncation
 }
 
 export default function ChipCell({ items, getChipProps = () => ({}), maxWidth = 300 }: ChipCellProps): JSX.Element {
@@ -42,6 +44,7 @@ export default function ChipCell({ items, getChipProps = () => ({}), maxWidth = 
   const chipsRef = useRef<HTMLDivElement[]>([])
 
   useEffect(() => {
+    // Dynamically calculate how many chips fit within the container
     const calculateVisibleChips = () => {
       if (!containerRef.current || items.length === 0) return
 
@@ -58,7 +61,7 @@ export default function ChipCell({ items, getChipProps = () => ({}), maxWidth = 
         const chipWidth = chipElement.offsetWidth
         const newTotalWidth = totalWidth + chipWidth + (count > 0 ? chipGap : 0)
 
-        // Check if space is reverved for the counter
+        // If at least 1 chip not shown, reserve space for '+N'
         const needsCounter = i < items.length - 1
         const requiredWidth = newTotalWidth + (needsCounter ? chipGap + counterWidth : 0)
 
@@ -73,6 +76,7 @@ export default function ChipCell({ items, getChipProps = () => ({}), maxWidth = 
       setVisibleCount(Math.max(1, count))
     }
 
+    // Observe the container for size changes
     const resizeObserver = new ResizeObserver(calculateVisibleChips)
     if (containerRef.current) {
       resizeObserver.observe(containerRef.current)

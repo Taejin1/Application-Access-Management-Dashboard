@@ -210,6 +210,7 @@ export default function ConfirmAccessModal({
     }
   }
 
+  // Render the sample section with added/removed samples
   const renderSampleSection = (
     title: string,
     count: number,

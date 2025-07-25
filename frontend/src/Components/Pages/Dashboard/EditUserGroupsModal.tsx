@@ -80,6 +80,7 @@ const ALL_GROUPS = [
   ['App Viewer', 'AppViewer'],
 ]
 
+// Converts backend group names to frontend display names
 function dbGroupsNamesToFrontend(dbGroups: string[]): string[] {
   const frontendGroupNames = dbGroups.map((groupname) => {
     const match = ALL_GROUPS.find(([_, dbName]) => {
@@ -94,6 +95,7 @@ function dbGroupsNamesToFrontend(dbGroups: string[]): string[] {
   return frontendGroupNames
 }
 
+// Converts frontend group names to backend database names
 function FrontendtoDBName(frontendGroups: string[]): string[] {
   const dbGroupNames = frontendGroups.map((groupname) => {
     const match = ALL_GROUPS.find(([frontName, _]) => {
@@ -116,20 +118,29 @@ export default function EditUserGroupsModal({
   currentGroups,
   userId,
 }: EditUserGroupsModalProps): JSX.Element {
+  // Stores the list of selected groups (frontend format)
   const [selectedGroups, setSelectedGroups] = useState<string[]>(currentGroups)
 
   useEffect(() => {
     setSelectedGroups(dbGroupsNamesToFrontend(currentGroups))
   }, [currentGroups, open])
 
+  // Add/remove group from selection
   const handleToggleGroup = (group: string) => {
-    setSelectedGroups((prev) => (prev.includes(group) ? prev.filter((g) => g !== group) : [...prev, group]))
+    setSelectedGroups((prev) => 
+      (prev.includes(group) 
+        ? prev.filter((g) => g !== group) 
+        : [...prev, group]
+      )
+    )
   }
 
+  // Removes a group from the top chips section
   const handleRemoveGroup = (group: string) => {
     setSelectedGroups((prev) => prev.filter((g) => g !== group))
   }
 
+  // Save the selected groups to the backend and close the modal
   const handleSave = async () => {
     const backendGroups = FrontendtoDBName(selectedGroups)
     await usersClient.updateUserGroups(userId, backendGroups)
@@ -137,6 +148,7 @@ export default function EditUserGroupsModal({
     onClose()
   }
 
+  // Cancel and reset to current groups
   const handleCancel = () => {
     setSelectedGroups(currentGroups)
     onClose()
@@ -165,6 +177,7 @@ export default function EditUserGroupsModal({
       }}
     >
       <PopoverContent>
+        {/* Selected group chips at the top */}
         <SelectedGroupsContainer>
           {selectedGroups.length === 0 ? (
             <CustomTypography variant='bodySmall' color={corePalette.grey100} style={{ fontStyle: 'italic' }}>
@@ -186,6 +199,7 @@ export default function EditUserGroupsModal({
           )}
         </SelectedGroupsContainer>
 
+        {/* List of all groups with checkboxes */}
         <GroupsListContainer>
           {ALL_GROUPS.map(([frontendName, _]) => {
             const isSelected = selectedGroups.includes(frontendName)
@@ -217,6 +231,7 @@ export default function EditUserGroupsModal({
           })}
         </GroupsListContainer>
 
+        {/* Save/Cancel buttons at the bottom */}
         <PopoverFooter>
           <CustomButton variant='subtle' size='small' label='Cancel' onClick={handleCancel} />
           <CustomButton variant='bold' size='small' label='Save' onClick={handleSave} />
