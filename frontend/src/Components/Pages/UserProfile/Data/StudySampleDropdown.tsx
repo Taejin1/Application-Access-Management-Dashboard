@@ -1,5 +1,6 @@
+import type React from 'react'
 import { Box, Checkbox, FormControlLabel, styled, Accordion, AccordionSummary, AccordionDetails } from '@mui/material'
-import { ChevronDown, Minus } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import CustomTypography from '../../../Common/Typography'
 import { corePalette } from '../../../../Themes/colours'
@@ -39,7 +40,7 @@ const StyledAccordion = styled(Accordion)({
 })
 
 const StyledAccordionSummary = styled(AccordionSummary)({
-  backgroundColor: corePalette.grey10,
+  backgroundColor: corePalette.white,
   borderRadius: '4px 4px 0 0',
   minHeight: '48px',
   borderBottom: `1px solid ${corePalette.grey50}`,
@@ -64,20 +65,20 @@ const SampleListHeader = styled(Box)({
   order: 1,
 })
 
-const MinusIconContainer = styled(Box)({
-  width: '20px',
-  height: '20px',
-  backgroundColor: corePalette.grey200,
-  borderRadius: '4px',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
+const IndeterminateCheckbox = styled(Checkbox)({
+  padding: 0,
+  '&.MuiCheckbox-indeterminate': {
+    color: corePalette.grey200,
+  },
+  '& .MuiSvgIcon-root': {
+    fontSize: '20px',
+  },
 })
 
 const SampleGrid = styled(Box)({
   display: 'grid',
   gridTemplateColumns: 'repeat(5, 1fr)',
-  backgroundColor: corePalette.white,
+  backgroundColor: corePalette.grey10,
 })
 
 const SampleCell = styled(Box)({
@@ -87,7 +88,7 @@ const SampleCell = styled(Box)({
   padding: '12px 16px',
   borderRight: `1px solid ${corePalette.grey50}`,
   borderBottom: `1px solid ${corePalette.grey50}`,
-  backgroundColor: corePalette.white,
+  backgroundColor: corePalette.grey10,
   '&:nth-child(5n)': {
     borderRight: 'none',
   },
@@ -100,6 +101,22 @@ const SampleItem = styled(FormControlLabel)({
     fontSize: '14px',
     flex: 1,
   },
+})
+
+const SampleIdContainer = styled(Box)({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '4px',
+})
+
+const SampleIdPrimary = styled('span')({
+  color: corePalette.offBlack100,
+  fontWeight: 'normal',
+})
+
+const SampleIdSecondary = styled('span')({
+  color: corePalette.grey100,
+  fontWeight: 'normal',
 })
 
 interface StudyChangeData {
@@ -124,11 +141,39 @@ interface StudySampleDropdownProps {
   samples: Sample[]
   onAccessChange?: (studyId: string, hasChanges: boolean, changeData?: StudyChangeData) => void
   pendingToggle?: boolean
-  onSampleToggle?: (studyId: string, sampleId: string, selected: boolean) => void;
+  onSampleToggle?: (studyId: string, sampleId: string, selected: boolean) => void
   clearPendingToggle?: () => void
 }
 
-// Types for study changes to be used in the dropdown
+// Format sample ID with grey second part
+const formatSampleId = (sampleId: string) => {
+  // Split by space or underscore, whichever comes first
+  const spaceIndex = sampleId.indexOf(' ')
+  const underscoreIndex = sampleId.indexOf('_')
+
+  let splitIndex = -1
+  if (spaceIndex !== -1 && underscoreIndex !== -1) {
+    splitIndex = Math.min(spaceIndex, underscoreIndex)
+  } else if (spaceIndex !== -1) {
+    splitIndex = spaceIndex
+  } else if (underscoreIndex !== -1) {
+    splitIndex = underscoreIndex
+  }
+
+  if (splitIndex !== -1) {
+    const primary = sampleId.substring(0, splitIndex)
+    const secondary = sampleId.substring(splitIndex)
+    return (
+      <SampleIdContainer>
+        <SampleIdPrimary>{primary}</SampleIdPrimary>
+        <SampleIdSecondary>{secondary}</SampleIdSecondary>
+      </SampleIdContainer>
+    )
+  }
+
+  return <SampleIdPrimary>{sampleId}</SampleIdPrimary>
+}
+
 const StudySampleDropdown = ({
   studyId,
   studyName,
@@ -145,7 +190,7 @@ const StudySampleDropdown = ({
   const [sampleListExpanded, setSampleListExpanded] = useState(true)
 
   const [initialSamples, setInitialSamples] = useState<Sample[]>(() =>
-    samplesProp.map((s) => ({ id: s.id, selected: s.selected }))
+    samplesProp.map((s) => ({ id: s.id, selected: s.selected })),
   )
 
   const [samples, setSamples] = useState<Sample[]>(initialSamples)
@@ -155,7 +200,16 @@ const StudySampleDropdown = ({
 
   const hasChanges = samples.some((sample, index) => sample.selected !== initialSamples[index].selected)
 
-  // Helper to get the change data between initial and current sample selections
+  // Calculate checkbox state for the indeterminate checkbox
+  const getCheckboxState = () => {
+    if (selectedCount === 0) return { checked: false, indeterminate: false }
+    if (selectedCount === samples.length) return { checked: true, indeterminate: false }
+    return { checked: false, indeterminate: true }
+  }
+
+  const checkboxState = getCheckboxState()
+
+  // Get the change data between initial and current sample selections
   const getChangeData = (): StudyChangeData => {
     const addedSamples: string[] = []
     const removedSamples: string[] = []
@@ -189,10 +243,10 @@ const StudySampleDropdown = ({
 
   // Updates initial and current samples when samplesProp changes
   useEffect(() => {
-    const newSamples = samplesProp.map((s) => ({ id: s.id, selected: s.selected }));
-    setInitialSamples(newSamples);
-    setSamples(newSamples); 
-  }, [samplesProp]);
+    const newSamples = samplesProp.map((s) => ({ id: s.id, selected: s.selected }))
+    setInitialSamples(newSamples)
+    setSamples(newSamples)
+  }, [samplesProp])
 
   // Notifies parent if there are changes in sample selection
   useEffect(() => {
@@ -206,14 +260,23 @@ const StudySampleDropdown = ({
 
   // Handles toggling of individual sample selection
   const handleSampleToggle = (sampleId: string, index: number) => {
-    const newSelected = !samples[index].selected;
-    setSamples((prev) => prev.map((sample, i) => (i === index ? { ...sample, selected: newSelected } : sample)));
-    onSampleToggle?.(studyId, sampleId, newSelected);
-  };
+    const newSelected = !samples[index].selected
+    setSamples((prev) => prev.map((sample, i) => (i === index ? { ...sample, selected: newSelected } : sample)))
+    onSampleToggle?.(studyId, sampleId, newSelected)
+  }
 
   // Handles expanding/collapsing the sample list accordion
   const handleToggleSampleList = () => {
     setSampleListExpanded(!sampleListExpanded)
+  }
+
+  // Handles the indeterminate checkbox click to select/deselect all
+  const handleSelectAll = (event: React.MouseEvent) => {
+    // Prevent the click from propagating to the accordion
+    event.stopPropagation()
+
+    const newSelectedState = !checkboxState.checked && !checkboxState.indeterminate
+    setSamples((prev) => prev.map((sample) => ({ ...sample, selected: newSelectedState })))
   }
 
   return (
@@ -231,9 +294,11 @@ const StudySampleDropdown = ({
         <StyledAccordion expanded={sampleListExpanded} onChange={handleToggleSampleList}>
           <StyledAccordionSummary expandIcon={<ChevronDown size={20} />}>
             <SampleListHeader>
-              <MinusIconContainer>
-                <Minus size={12} color={corePalette.white} />
-              </MinusIconContainer>
+              <IndeterminateCheckbox
+                checked={checkboxState.checked}
+                indeterminate={checkboxState.indeterminate}
+                onClick={handleSelectAll}
+              />
               <CustomTypography variant='bodyRegular' fontWeight='medium'>
                 Sample list
               </CustomTypography>
@@ -257,7 +322,7 @@ const StudySampleDropdown = ({
                         }}
                       />
                     }
-                    label={`${sample.id}`}
+                    label={formatSampleId(sample.id)}
                   />
                 </SampleCell>
               ))}
