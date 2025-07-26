@@ -6,7 +6,7 @@ const knex_service_1 = require("./knex.service");
 exports.connectionFactory = [
     {
         provide: constants_1.KNEX_CONNECTION,
-        useFactory: async (knexService) => (knexService.getKnexConnection()),
+        useFactory: async (knexService) => knexService.getKnexConnection(),
         inject: [knex_service_1.KnexService],
     },
     {

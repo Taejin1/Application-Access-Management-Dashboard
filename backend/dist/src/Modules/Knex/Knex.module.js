@@ -25,9 +25,7 @@ let KnexModule = KnexModule_1 = class KnexModule {
                     max: 40,
                 },
             },
-        ], [
-            constants_1.KNEX_OPTIONS,
-        ]);
+        ], [constants_1.KNEX_OPTIONS]);
     }
     static register(options, constants) {
         return {
@@ -63,7 +61,7 @@ let KnexModule = KnexModule_1 = class KnexModule {
         }
         return {
             provide: constants_1.KNEX_OPTIONS,
-            useFactory: async (optionsFactory) => (optionsFactory.createNestjsKnexOptions()),
+            useFactory: async (optionsFactory) => optionsFactory.createNestjsKnexOptions(),
             inject: [options.useExisting || options.useClass],
         };
     }

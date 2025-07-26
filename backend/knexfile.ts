@@ -16,32 +16,26 @@ function getDefaultConnectionConfiguration(): Knex.ConnectionConfig {
     password: normalizeString(process.env.DB_PASSWORD),
     port: parseInt(process.env.DB_PORT, 10),
     user: normalizeString(process.env.DB_USERNAME),
-    ...(process.env.DB_SSL_CA
-    || process.env.DB_SSL_CERT
-    || process.env.DB_SSL_KEY
+    ...(process.env.DB_SSL_CA || process.env.DB_SSL_CERT || process.env.DB_SSL_KEY
       ? {
-        ssl: {
-          ...(process.env.DB_SSL_CA
-            ? {
-              ca: fs.readFileSync(path.resolve(process.env.DB_SSL_CA)),
-            }
-            : {}),
-          ...(process.env.DB_SSL_CERT
-            ? {
-              cert: fs.readFileSync(
-                path.resolve(__dirname, process.env.DB_SSL_CERT),
-              ),
-            }
-            : {}),
-          ...(process.env.DB_SSL_KEY
-            ? {
-              key: fs.readFileSync(
-                path.resolve(__dirname, process.env.DB_SSL_KEY),
-              ),
-            }
-            : {}),
-        },
-      }
+          ssl: {
+            ...(process.env.DB_SSL_CA
+              ? {
+                  ca: fs.readFileSync(path.resolve(process.env.DB_SSL_CA)),
+                }
+              : {}),
+            ...(process.env.DB_SSL_CERT
+              ? {
+                  cert: fs.readFileSync(path.resolve(__dirname, process.env.DB_SSL_CERT)),
+                }
+              : {}),
+            ...(process.env.DB_SSL_KEY
+              ? {
+                  key: fs.readFileSync(path.resolve(__dirname, process.env.DB_SSL_KEY)),
+                }
+              : {}),
+          },
+        }
       : {}),
   };
   return config;

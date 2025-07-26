@@ -1,6 +1,6 @@
-import { Box, Button, OutlinedInput, styled } from '@mui/material'
-import { corePalette } from '../../../Themes/colours'
-import { NAVBAR_HEIGHT } from '../../../Constants/Common/Dimensions.constants'
+import { Box, Button, OutlinedInput, styled } from '@mui/material';
+import { corePalette } from '../../../Themes/colours';
+import { NAVBAR_HEIGHT } from '../../../Constants/Common/Dimensions.constants';
 
 // Main containers
 
@@ -10,7 +10,7 @@ export const PageContainer = styled(Box)({
   width: '100%',
   height: `calc(100vh - ${NAVBAR_HEIGHT}px)`,
   backgroundColor: corePalette.grey10,
-})
+});
 
 export const HeaderSection = styled(Box)({
   display: 'flex',
@@ -20,7 +20,7 @@ export const HeaderSection = styled(Box)({
   borderRadius: '0 0 16px 16px',
   backgroundColor: corePalette.white,
   marginTop: 65,
-})
+});
 
 export const HeaderChips = styled(Box)({
   display: 'flex',
@@ -32,7 +32,7 @@ export const HeaderChips = styled(Box)({
   border: '1px solid #CED8E2',
   background: '#FFFFFF',
   minHeight: 40,
-})
+});
 
 // Buttons used inside menus
 
@@ -48,7 +48,7 @@ export const CancelBtn = styled(Button)({
   background: '#ECF0F3',
   color: '#000000',
   textTransform: 'none',
-})
+});
 
 export const SaveBtn = styled(Button)({
   display: 'flex',
@@ -63,7 +63,7 @@ export const SaveBtn = styled(Button)({
   color: '#000000',
   textTransform: 'none',
   '&:hover': { background: '#F5C940' },
-})
+});
 
 export const MenuFooter = styled(Box)({
   display: 'flex',
@@ -71,7 +71,7 @@ export const MenuFooter = styled(Box)({
   gap: '12px',
   padding: '16px',
   borderTop: '1px solid #ECF0F3',
-})
+});
 
 // Inputs
 export const SearchInput = styled(OutlinedInput)({
@@ -87,7 +87,7 @@ export const SearchInput = styled(OutlinedInput)({
   },
   '& .MuiInputAdornment-root': { alignSelf: 'center' },
   '& .MuiOutlinedInput-notchedOutline': { border: 'none' },
-})
+});
 
 export const FilterControls = styled(Box)({
   display: 'flex',
@@ -105,7 +105,7 @@ export const FilterControls = styled(Box)({
     width: '1px',
     backgroundColor: corePalette.grey50,
   },
-})
+});
 
 // Table layout
 
@@ -118,21 +118,21 @@ export const TableSection = styled(Box)({
   gap: '32px',
   background: '#FFF',
   marginTop: 22,
-})
+});
 
 export const DataTableBox = styled(Box)({
   width: '100%',
   border: `1px solid ${corePalette.grey50}`,
   borderRadius: '8px',
   overflow: 'hidden',
-})
+});
 
 export const TableContainer = styled(Box)({
   width: '100%',
   flex: 1,
   backgroundColor: corePalette.white,
   border: 'none',
-})
+});
 
 export const TableHeader = styled(Box)({
   display: 'grid',
@@ -159,7 +159,7 @@ export const TableHeader = styled(Box)({
   '@media (min-width: 1440px)': {
     gridTemplateColumns: '1.1fr 0.5fr 1.6fr 1.7fr 1.8fr',
   },
-})
+});
 
 export const TableFooter = styled(Box)({
   display: 'flex',
@@ -168,7 +168,7 @@ export const TableFooter = styled(Box)({
   gap: '21px',
   padding: '16px 24px',
   backgroundColor: corePalette.white,
-})
+});
 
 export const TableRow = styled(Box)<{ isHovered?: boolean }>(({ isHovered }) => ({
   display: 'grid',
@@ -184,25 +184,25 @@ export const TableRow = styled(Box)<{ isHovered?: boolean }>(({ isHovered }) => 
   '@media (min-width: 1440px)': {
     gridTemplateColumns: '1.1fr 0.5fr 1.6fr 1.7fr 1.8fr',
   },
-}))
+}));
 
 export const UserCell = styled(Box)({
   display: 'flex',
   flexDirection: 'row',
   alignItems: 'center',
   gap: '12px',
-})
+});
 
 export const UserInfo = styled(Box)({
   display: 'flex',
   flexDirection: 'column',
   gap: '2px',
-})
+});
 
 export const StatusCell = styled(Box)({
   display: 'flex',
   alignItems: 'center',
-})
+});
 
 export const GroupCell = styled(Box)({
   display: 'flex',
@@ -210,7 +210,7 @@ export const GroupCell = styled(Box)({
   gap: '8px',
   overflow: 'hidden',
   width: '100%',
-})
+});
 
 export const ApplicationsCell = styled(Box)({
   display: 'flex',
@@ -218,7 +218,7 @@ export const ApplicationsCell = styled(Box)({
   gap: '8px',
   overflow: 'hidden',
   width: '100%',
-})
+});
 
 export const StudiesCell = styled(Box)({
   display: 'flex',
@@ -227,13 +227,13 @@ export const StudiesCell = styled(Box)({
   gap: '8px',
   overflow: 'hidden',
   width: '100%',
-})
+});
 
 export const RowsPerPageContainer = styled(Box)({
   display: 'flex',
   alignItems: 'center',
   gap: '10px',
-})
+});
 
 export const EmptyState = styled(Box)({
   width: '100%',

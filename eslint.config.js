@@ -1,6 +1,6 @@
-import js from '@eslint/js'
-import ts from '@typescript-eslint/eslint-plugin'
-import tsParser from '@typescript-eslint/parser'
+import js from '@eslint/js';
+import ts from '@typescript-eslint/eslint-plugin';
+import tsParser from '@typescript-eslint/parser';
 
 /** @type {import("eslint").Linter.FlatConfig[]} */
 export default [
@@ -21,4 +21,4 @@ export default [
       ...ts.configs.recommended.rules,
     },
   },
-]
+];

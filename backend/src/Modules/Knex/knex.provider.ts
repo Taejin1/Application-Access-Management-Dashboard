@@ -6,7 +6,7 @@ export function createKnexProviders(options: Knex.Config[], constants?: string[]
     providers.push({
       provide: constants[i],
       useValue: options[i],
-    })
+    });
   }
   return providers;
 }

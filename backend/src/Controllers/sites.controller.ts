@@ -3,9 +3,7 @@ import { SitesService } from 'src/Services/Sites/Sites.service';
 
 @Controller('/auth/sites')
 export class SitesController {
-  constructor(
-    private readonly sitesService: SitesService,
-  ) {}
+  constructor(private readonly sitesService: SitesService) {}
 
   @Get()
   async getAllSites(@Query() query: any): Promise<any[]> {

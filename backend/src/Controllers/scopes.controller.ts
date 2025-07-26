@@ -3,9 +3,7 @@ import { ScopesService } from 'src/Services/Scopes/Scopes.service';
 
 @Controller('auth')
 export class ScopesController {
-  constructor(
-      private readonly scopesService: ScopesService,
-  ) {}
+  constructor(private readonly scopesService: ScopesService) {}
 
   @Get('scopes')
   async getAllScopes(@Query() query: any): Promise<any[]> {

@@ -1,13 +1,21 @@
-import { Box, Checkbox, FormControlLabel, styled, Accordion, AccordionSummary, AccordionDetails } from '@mui/material'
-import { ChevronDown, Minus } from 'lucide-react'
-import { useState, useEffect } from 'react'
-import CustomTypography from '../../../Common/Typography'
-import { corePalette } from '../../../../Themes/colours'
-import type { JSX } from 'react/jsx-runtime'
+import {
+  Box,
+  Checkbox,
+  FormControlLabel,
+  styled,
+  Accordion,
+  AccordionSummary,
+  AccordionDetails,
+} from '@mui/material';
+import { ChevronDown, Minus } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import CustomTypography from '../../../Common/Typography';
+import { corePalette } from '../../../../Themes/colours';
+import type { JSX } from 'react/jsx-runtime';
 
 const DropdownContainer = styled(Box)({
   borderTop: `1px solid ${corePalette.grey50}`,
-})
+});
 
 const ExpandedContent = styled(Box)({
   padding: '24px',
@@ -16,14 +24,14 @@ const ExpandedContent = styled(Box)({
   borderBottom: `1px solid ${corePalette.grey50}`,
   borderBottomLeftRadius: '8px',
   borderBottomRightRadius: '8px',
-})
+});
 
 const SampleSectionHeader = styled(Box)({
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
   marginBottom: '16px',
-})
+});
 
 const StyledAccordion = styled(Accordion)({
   backgroundColor: corePalette.white,
@@ -36,7 +44,7 @@ const StyledAccordion = styled(Accordion)({
   '&.Mui-expanded': {
     margin: 0,
   },
-})
+});
 
 const StyledAccordionSummary = styled(AccordionSummary)({
   backgroundColor: corePalette.grey10,
@@ -55,14 +63,14 @@ const StyledAccordionSummary = styled(AccordionSummary)({
     color: corePalette.grey100,
     order: 2,
   },
-})
+});
 
 const SampleListHeader = styled(Box)({
   display: 'flex',
   alignItems: 'center',
   gap: '8px',
   order: 1,
-})
+});
 
 const MinusIconContainer = styled(Box)({
   width: '20px',
@@ -72,13 +80,13 @@ const MinusIconContainer = styled(Box)({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-})
+});
 
 const SampleGrid = styled(Box)({
   display: 'grid',
   gridTemplateColumns: 'repeat(5, 1fr)',
   backgroundColor: corePalette.white,
-})
+});
 
 const SampleCell = styled(Box)({
   display: 'flex',
@@ -91,7 +99,7 @@ const SampleCell = styled(Box)({
   '&:nth-child(5n)': {
     borderRight: 'none',
   },
-})
+});
 
 const SampleItem = styled(FormControlLabel)({
   margin: 0,
@@ -100,32 +108,32 @@ const SampleItem = styled(FormControlLabel)({
     fontSize: '14px',
     flex: 1,
   },
-})
+});
 
 interface StudyChangeData {
-  oldCount: number
-  newCount: number
-  addedSamples: string[]
-  removedSamples: string[]
+  oldCount: number;
+  newCount: number;
+  addedSamples: string[];
+  removedSamples: string[];
 }
 
 interface Sample {
-  id: string
-  selected: boolean
+  id: string;
+  selected: boolean;
 }
 
 interface StudySampleDropdownProps {
-  studyId: string
-  studyName: string
-  accessLevel: string
-  sampleCount: string
-  totalSamples: string
-  iconSrc: string
-  samples: Sample[]
-  onAccessChange?: (studyId: string, hasChanges: boolean, changeData?: StudyChangeData) => void
-  pendingToggle?: boolean
+  studyId: string;
+  studyName: string;
+  accessLevel: string;
+  sampleCount: string;
+  totalSamples: string;
+  iconSrc: string;
+  samples: Sample[];
+  onAccessChange?: (studyId: string, hasChanges: boolean, changeData?: StudyChangeData) => void;
+  pendingToggle?: boolean;
   onSampleToggle?: (studyId: string, sampleId: string, selected: boolean) => void;
-  clearPendingToggle?: () => void
+  clearPendingToggle?: () => void;
 }
 
 // Types for study changes to be used in the dropdown
@@ -142,88 +150,96 @@ const StudySampleDropdown = ({
   pendingToggle,
   clearPendingToggle,
 }: StudySampleDropdownProps): JSX.Element => {
-  const [sampleListExpanded, setSampleListExpanded] = useState(true)
+  const [sampleListExpanded, setSampleListExpanded] = useState(true);
 
   const [initialSamples, setInitialSamples] = useState<Sample[]>(() =>
-    samplesProp.map((s) => ({ id: s.id, selected: s.selected }))
-  )
+    samplesProp.map((s) => ({ id: s.id, selected: s.selected })),
+  );
 
-  const [samples, setSamples] = useState<Sample[]>(initialSamples)
+  const [samples, setSamples] = useState<Sample[]>(initialSamples);
 
-  const selectedCount = samples.filter((sample) => sample.selected).length
-  const initialSelectedCount = initialSamples.filter((sample) => sample.selected).length
+  const selectedCount = samples.filter((sample) => sample.selected).length;
+  const initialSelectedCount = initialSamples.filter((sample) => sample.selected).length;
 
-  const hasChanges = samples.some((sample, index) => sample.selected !== initialSamples[index].selected)
+  const hasChanges = samples.some(
+    (sample, index) => sample.selected !== initialSamples[index].selected,
+  );
 
   // Helper to get the change data between initial and current sample selections
   const getChangeData = (): StudyChangeData => {
-    const addedSamples: string[] = []
-    const removedSamples: string[] = []
+    const addedSamples: string[] = [];
+    const removedSamples: string[] = [];
 
     samples.forEach((sample, index) => {
-      const wasSelected = initialSamples[index].selected
-      const isSelected = sample.selected
+      const wasSelected = initialSamples[index].selected;
+      const isSelected = sample.selected;
 
       if (!wasSelected && isSelected) {
-        addedSamples.push(sample.id)
+        addedSamples.push(sample.id);
       } else if (wasSelected && !isSelected) {
-        removedSamples.push(sample.id)
+        removedSamples.push(sample.id);
       }
-    })
+    });
 
     return {
       oldCount: initialSelectedCount,
       newCount: selectedCount,
       addedSamples,
       removedSamples,
-    }
-  }
+    };
+  };
 
   // Handles pending toggle to select/deselect all samples
   useEffect(() => {
     if (typeof pendingToggle === 'boolean') {
-      setSamples((prev) => prev.map((sample) => ({ ...sample, selected: pendingToggle })))
-      clearPendingToggle?.()
+      setSamples((prev) => prev.map((sample) => ({ ...sample, selected: pendingToggle })));
+      clearPendingToggle?.();
     }
-  }, [pendingToggle, clearPendingToggle])
+  }, [pendingToggle, clearPendingToggle]);
 
   // Updates initial and current samples when samplesProp changes
   useEffect(() => {
     const newSamples = samplesProp.map((s) => ({ id: s.id, selected: s.selected }));
     setInitialSamples(newSamples);
-    setSamples(newSamples); 
+    setSamples(newSamples);
   }, [samplesProp]);
 
   // Notifies parent if there are changes in sample selection
   useEffect(() => {
     if (hasChanges) {
-      const changeData = getChangeData()
-      onAccessChange?.(studyId, true, changeData)
+      const changeData = getChangeData();
+      onAccessChange?.(studyId, true, changeData);
     } else {
-      onAccessChange?.(studyId, false)
+      onAccessChange?.(studyId, false);
     }
-  }, [samples, hasChanges, studyId, onAccessChange])
+  }, [samples, hasChanges, studyId, onAccessChange]);
 
   // Handles toggling of individual sample selection
   const handleSampleToggle = (sampleId: string, index: number) => {
     const newSelected = !samples[index].selected;
-    setSamples((prev) => prev.map((sample, i) => (i === index ? { ...sample, selected: newSelected } : sample)));
+    setSamples((prev) =>
+      prev.map((sample, i) => (i === index ? { ...sample, selected: newSelected } : sample)),
+    );
     onSampleToggle?.(studyId, sampleId, newSelected);
   };
 
   // Handles expanding/collapsing the sample list accordion
   const handleToggleSampleList = () => {
-    setSampleListExpanded(!sampleListExpanded)
-  }
+    setSampleListExpanded(!sampleListExpanded);
+  };
 
   return (
     <DropdownContainer>
       <ExpandedContent>
         <SampleSectionHeader>
-          <CustomTypography variant='bodySmall' color={corePalette.grey100}>
+          <CustomTypography variant="bodySmall" color={corePalette.grey100}>
             To provide access to specific sample select from the list below.
           </CustomTypography>
-          <CustomTypography variant='bodySmall' fontWeight='medium' sx={{ color: corePalette.green150 }}>
+          <CustomTypography
+            variant="bodySmall"
+            fontWeight="medium"
+            sx={{ color: corePalette.green150 }}
+          >
             {selectedCount}/{totalSamples} Samples selected
           </CustomTypography>
         </SampleSectionHeader>
@@ -234,7 +250,7 @@ const StudySampleDropdown = ({
               <MinusIconContainer>
                 <Minus size={12} color={corePalette.white} />
               </MinusIconContainer>
-              <CustomTypography variant='bodyRegular' fontWeight='medium'>
+              <CustomTypography variant="bodyRegular" fontWeight="medium">
                 Sample list
               </CustomTypography>
             </SampleListHeader>
@@ -266,7 +282,7 @@ const StudySampleDropdown = ({
         </StyledAccordion>
       </ExpandedContent>
     </DropdownContainer>
-  )
-}
+  );
+};
 
-export default StudySampleDropdown
+export default StudySampleDropdown;

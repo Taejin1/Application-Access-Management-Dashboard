@@ -1,20 +1,12 @@
 import { Knex } from 'knex';
 
-import {
-  DynamicModule,
-  Global,
-  Module,
-  Provider,
-} from '@nestjs/common';
+import { DynamicModule, Global, Module, Provider } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 
 import { knexConnectionConfig } from '../../../knexfile';
 import { connectionFactory } from './connection.provider';
 import { KNEX_OPTIONS } from './constants';
-import {
-  INestjsKnexAsyncOptions,
-  INestjsKnexOptionsFactory,
-} from './interfaces';
+import { INestjsKnexAsyncOptions, INestjsKnexOptionsFactory } from './interfaces';
 import { createKnexProviders } from './knex.provider';
 import { KnexService } from './knex.service';
 
@@ -26,17 +18,18 @@ import { KnexService } from './knex.service';
 })
 export class KnexModule {
   public static create(): DynamicModule {
-    return this.register([
-      {
-        ...knexConnectionConfig,
-        pool: {
-          min: 10,
-          max: 40,
+    return this.register(
+      [
+        {
+          ...knexConnectionConfig,
+          pool: {
+            min: 10,
+            max: 40,
+          },
         },
-      },
-    ], [
-      KNEX_OPTIONS,
-    ]);
+      ],
+      [KNEX_OPTIONS],
+    );
   }
 
   /**
@@ -53,9 +46,7 @@ export class KnexModule {
    * Registers a configured NestjsKnex Module for import into the current module
    * using dynamic options (factory, etc)
    */
-  private static registerAsync(
-    options: INestjsKnexAsyncOptions,
-  ): DynamicModule {
+  private static registerAsync(options: INestjsKnexAsyncOptions): DynamicModule {
     return {
       module: KnexModule,
       providers: [...this.createProviders(options)],
@@ -76,9 +67,7 @@ export class KnexModule {
     ];
   }
 
-  private static createOptionsProvider(
-    options: INestjsKnexAsyncOptions,
-  ): Provider {
+  private static createOptionsProvider(options: INestjsKnexAsyncOptions): Provider {
     if (options.useFactory) {
       return {
         provide: KNEX_OPTIONS,
@@ -89,9 +78,8 @@ export class KnexModule {
 
     return {
       provide: KNEX_OPTIONS,
-      useFactory: async (optionsFactory: INestjsKnexOptionsFactory) => (
-        optionsFactory.createNestjsKnexOptions()
-      ),
+      useFactory: async (optionsFactory: INestjsKnexOptionsFactory) =>
+        optionsFactory.createNestjsKnexOptions(),
       inject: [options.useExisting || options.useClass],
     };
   }

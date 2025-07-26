@@ -17,7 +17,7 @@ export class UsersClient {
         familyName: 'family_name',
         // uniqueName: 'unique_name',
         email: 'email',
-        avatar: 'avatar_source'
+        avatar: 'avatar_source',
       })
       .where('azure_id', azureId)
       .first();
@@ -41,7 +41,7 @@ export class UsersClient {
         groups: this.knex.raw("GROUP_CONCAT(DISTINCT g.name SEPARATOR ',')"),
         applications: this.knex.raw("GROUP_CONCAT(DISTINCT a.name SEPARATOR ',')"),
         studies: this.knex.raw("GROUP_CONCAT(DISTINCT study.name SEPARATOR ',')"),
-        avatar: 'u.avatar_source'
+        avatar: 'u.avatar_source',
       })
       .leftJoin('zcc_user_group_xref as ug', 'u.id', 'ug.user_id')
       .leftJoin('zcc_group as g', 'ug.group_id', 'g.id')
@@ -54,20 +54,18 @@ export class UsersClient {
       .orderBy('u.family_name', 'u.given_name', 'asc');
 
     // Convert comma-separated fields to arrays
-    return results.map(user => ({
+    return results.map((user) => ({
       ...user,
       groups: user.groups ? user.groups.split(',') : [],
       applications: user.applications ? user.applications.split(',') : [],
       studies: user.studies ? user.studies.split(',') : [],
     }));
-
   }
 
   // async getCurrentUser(): Promise<any> {
   //   // Placeholder: implement auth context to get current user
   //   return {};
   // }
-
 
   async getUserById(userId: string): Promise<any> {
     return this.knex('zcc_user').where('id', userId).first();
@@ -80,7 +78,7 @@ export class UsersClient {
         name: this.knex.raw("CONCAT(given_name, ' ', family_name)"),
         email: 'email',
         is_active: 'is_active',
-        avatar: 'avatar_source'
+        avatar: 'avatar_source',
       })
       .where('id', userId)
       .first();
@@ -89,9 +87,12 @@ export class UsersClient {
   async getUserAppRoleScopes(userId: string): Promise<any[]> {
     const rows = await this.knex
       .select(
-        'app.id as appId', 'app.name as appName',
-        'role.id as roleId', 'role.name as roleName',
-        'scope.id as scopeId', 'scope.name as scopeName'
+        'app.id as appId',
+        'app.name as appName',
+        'role.id as roleId',
+        'role.name as roleName',
+        'scope.id as scopeId',
+        'scope.name as scopeName',
       )
       .from('zcc_user_role_xref as urx')
       .join('zcc_role as role', 'urx.role_id', 'role.id')
@@ -134,9 +135,7 @@ export class UsersClient {
       .where('urx.user_id', userId);
 
     // Get all studies
-    const studies = await this.knex
-      .select('id', 'name')
-      .from('zcc_study');
+    const studies = await this.knex.select('id', 'name').from('zcc_study');
 
     // Get all biosamples, grouped by study
     const allSamples = await this.knex
@@ -151,16 +150,16 @@ export class UsersClient {
       .where('user_id', userId)
       .whereNotNull('biosample_id');
 
-    const userSampleSet = new Set(userSamples.map(s => s.biosample_id));
+    const userSampleSet = new Set(userSamples.map((s) => s.biosample_id));
 
     // Group all samples by study
-    const studySampleMap = new Map<string, { id: string, selected: boolean }[]>();
+    const studySampleMap = new Map<string, { id: string; selected: boolean }[]>();
     for (const s of allSamples) {
       if (!studySampleMap.has(s.study_id)) {
         studySampleMap.set(s.study_id, []);
       }
       const sampleArray = studySampleMap.get(s.study_id)!;
-      if (!sampleArray.find(sample => sample.id === s.biosample_id)) {
+      if (!sampleArray.find((sample) => sample.id === s.biosample_id)) {
         sampleArray.push({
           id: s.biosample_id,
           selected: userSampleSet.has(s.biosample_id),
@@ -173,10 +172,13 @@ export class UsersClient {
       const studyId = study.id;
       const sampleList = studySampleMap.get(studyId) || [];
 
-      const userStudySamples = userSamples.filter(s => s.study_id === studyId);
-      const is_readonly = userStudySamples.length === 0
-        ? null
-        : userStudySamples.every(s => s.is_readonly === 1) ? 1 : 0;
+      const userStudySamples = userSamples.filter((s) => s.study_id === studyId);
+      const is_readonly =
+        userStudySamples.length === 0
+          ? null
+          : userStudySamples.every((s) => s.is_readonly === 1)
+            ? 1
+            : 0;
 
       return {
         studyId: study.id,
@@ -187,7 +189,7 @@ export class UsersClient {
     });
 
     // Attach to each role
-    return roles.map(role => ({
+    return roles.map((role) => ({
       roleId: role.roleId,
       roleName: role.roleName,
       studies: studyData,
@@ -197,31 +199,27 @@ export class UsersClient {
   async updateUserStatus(userId: string): Promise<any> {
     return this.knex('zcc_user')
       .where('id', userId)
-      .update({ 
-        is_active: this.knex.raw('CASE WHEN is_active = 1 THEN 0 ELSE 1 END') 
+      .update({
+        is_active: this.knex.raw('CASE WHEN is_active = 1 THEN 0 ELSE 1 END'),
       });
   }
 
   async updateUserGroups(userId: string, groups: string[]): Promise<any> {
     try {
-      await this.knex('zcc_user_group_xref')
-        .where('user_id', userId)
-        .delete();
+      await this.knex('zcc_user_group_xref').where('user_id', userId).delete();
 
       // Get group ids from group names
       const groupIds = await Promise.all(
         groups.map(async (groupName) => {
-          const group = await this.knex('zcc_group')
-            .where('name', groupName)
-            .first();
+          const group = await this.knex('zcc_group').where('name', groupName).first();
           if (!group) {
             console.error(`Group not found in DB: ${groupName}`);
           }
           return group?.id;
-        })
+        }),
       );
 
-      const newGroups = groupIds.map(groupId => ({
+      const newGroups = groupIds.map((groupId) => ({
         user_id: userId,
         group_id: groupId,
       }));
@@ -247,7 +245,8 @@ export class UsersClient {
           scope_id: scope.id,
         })
         // if its already in the db, ignore so it doenst dupe
-        .onConflict(['user_id', 'scope_id']).ignore(); 
+        .onConflict(['user_id', 'scope_id'])
+        .ignore();
     } else {
       await this.knex('zcc_user_scope_xref')
         .where({ user_id: userId, scope_id: scope.id })
@@ -255,40 +254,42 @@ export class UsersClient {
     }
   }
 
-  async updateUserSampleAccess(userId: string, studyId: string, samples: { biosample_id: string; is_readonly: boolean }[],): Promise<void> {
-  const trx = await this.knex.transaction();
+  async updateUserSampleAccess(
+    userId: string,
+    studyId: string,
+    samples: { biosample_id: string; is_readonly: boolean }[],
+  ): Promise<void> {
+    const trx = await this.knex.transaction();
 
-  try {
-    for (const { biosample_id, is_readonly } of samples) {
-      await trx('zcc_user_access_control')
-        .insert({
-          id: randomUUID(),
-          user_id: userId,
-          study_id: studyId,
-          biosample_id,
-          is_readonly: is_readonly ? 1 : 0,
-        })
-        .onConflict(['user_id', 'study_id', 'biosample_id'])
-        .merge({ is_readonly: is_readonly ? 1 : 0 });
+    try {
+      for (const { biosample_id, is_readonly } of samples) {
+        await trx('zcc_user_access_control')
+          .insert({
+            id: randomUUID(),
+            user_id: userId,
+            study_id: studyId,
+            biosample_id,
+            is_readonly: is_readonly ? 1 : 0,
+          })
+          .onConflict(['user_id', 'study_id', 'biosample_id'])
+          .merge({ is_readonly: is_readonly ? 1 : 0 });
+      }
+
+      await trx.commit();
+    } catch (error) {
+      await trx.rollback();
+      console.error('Error updating user sample access:', error);
+      throw error;
     }
-
-    await trx.commit();
-  } catch (error) {
-    await trx.rollback();
-    console.error('Error updating user sample access:', error);
-    throw error;
   }
-}
 
-async getUserScopeAccess(userId: string): Promise<any> {
-  return this.knex('zcc_user_scope_xref')
-    .select({
-      scope_id: 'scope_id',
-      scope_name: 'name',
-    })
-    .leftJoin('zcc_scope as scope', 'zcc_user_scope_xref.scope_id', 'scope.id')
-    .where('zcc_user_scope_xref.user_id', userId);
-}
-
-
+  async getUserScopeAccess(userId: string): Promise<any> {
+    return this.knex('zcc_user_scope_xref')
+      .select({
+        scope_id: 'scope_id',
+        scope_name: 'name',
+      })
+      .leftJoin('zcc_scope as scope', 'zcc_user_scope_xref.scope_id', 'scope.id')
+      .where('zcc_user_scope_xref.user_id', userId);
+  }
 }

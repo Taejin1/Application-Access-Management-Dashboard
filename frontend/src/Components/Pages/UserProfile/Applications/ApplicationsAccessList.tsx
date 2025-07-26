@@ -3,17 +3,13 @@ import { corePalette } from '../../../../Themes/colours';
 import CustomTypography from '../../../Common/Typography';
 import CustomChip from '../../../Common/Chip';
 import { ChevronDown, ChevronUp } from 'lucide-react';
-import { useState , useEffect } from 'react';
+import { useState, useEffect } from 'react';
 
-import UserGroupsSection from "./UserGroupsSection";
+import UserGroupsSection from './UserGroupsSection';
 import LogoMini from '../../../Icons/logo_mini.svg';
 import GeneIcon from '../../../Icons/Gene.svg';
 import ApplicationsScopesDropdown from './ApplicationsScopesDropdown';
-import { 
-  usersClient,
-  groupsClient,
-  applicationsClient,
-} from '../../apiClients';
+import { usersClient, groupsClient, applicationsClient } from '../../apiClients';
 import { useParams } from 'react-router-dom';
 import EditUserGroupsModal from '../../Dashboard/EditUserGroupsModal';
 
@@ -50,7 +46,7 @@ const ListWrapper = styled(Box)({
 
 export default function ApplicationsAccessList({ apps }) {
   const { id } = useParams();
-  const [userGroups, setUserGroups] = useState<string[]>([])
+  const [userGroups, setUserGroups] = useState<string[]>([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
 
   const handleSaveGroups = (newGroups: string[]) => {
@@ -59,39 +55,36 @@ export default function ApplicationsAccessList({ apps }) {
 
   // API request test useEffect
   useEffect(() => {
-  async function fetchUserGroups() {
-    const userId = id ?? '159803e-ce66-46aa-ac6a-a5a543f7feef'; // fallback ID if needed
-    try {
-      const groups = await groupsClient.getGroupsByUserId(userId);
-      // Assuming groups is an array of objects with a 'name' property:
-      const groupNames = groups.map((g: { name: string }) => g.name);
-      setUserGroups(groupNames);
-    } catch (error) {
-      console.error('Failed to fetch user groups:', error);
-      setUserGroups([]);
+    async function fetchUserGroups() {
+      const userId = id ?? '159803e-ce66-46aa-ac6a-a5a543f7feef'; // fallback ID if needed
+      try {
+        const groups = await groupsClient.getGroupsByUserId(userId);
+        // Assuming groups is an array of objects with a 'name' property:
+        const groupNames = groups.map((g: { name: string }) => g.name);
+        setUserGroups(groupNames);
+      } catch (error) {
+        console.error('Failed to fetch user groups:', error);
+        setUserGroups([]);
+      }
     }
-  }
 
-  fetchUserGroups();
+    fetchUserGroups();
   }, [id]);
 
   return (
     <ProfileContentWrapper>
-      <UserGroupsSection
-        groups={userGroups}
-        onEdit={() => setEditModalOpen(true)}
-        />
-        <EditUserGroupsModal
-          open={editModalOpen}
-          anchorEl={null}
-          onClose={() => setEditModalOpen(false)}
-          onSave={handleSaveGroups}
-          currentGroups={userGroups}
-          userId={id ?? ''}
+      <UserGroupsSection groups={userGroups} onEdit={() => setEditModalOpen(true)} />
+      <EditUserGroupsModal
+        open={editModalOpen}
+        anchorEl={null}
+        onClose={() => setEditModalOpen(false)}
+        onSave={handleSaveGroups}
+        currentGroups={userGroups}
+        userId={id ?? ''}
       />
 
-    <ListWrapper>
-      {apps.map(({ icon, name, roles }, idx) => {
+      <ListWrapper>
+        {apps.map(({ icon, name, roles }, idx) => {
           return (
             <ApplicationsScopesDropdown
               key={name}
@@ -101,7 +94,7 @@ export default function ApplicationsAccessList({ apps }) {
               idx={idx}
             />
           );
-    })}
+        })}
       </ListWrapper>
     </ProfileContentWrapper>
   );

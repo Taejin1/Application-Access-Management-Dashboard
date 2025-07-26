@@ -9,8 +9,14 @@ export interface IUsersClient {
   getUserByAzureId(azureId: string): Promise<IUserWithMetadata>;
   getUserAppRoleScopes(userId: string): Promise<any[]>;
   getRolesStudiesSamples(userId: string): Promise<any[]>;
-  getUserDetails(userId: string): Promise<{ id: string; name: string; email: string, is_active: boolean, avatar: string }>;
-  updateUserSampleAccess(userId: string, studyId: string, samples: { biosample_id: string; is_readonly: boolean }[]): Promise<any>;
+  getUserDetails(
+    userId: string,
+  ): Promise<{ id: string; name: string; email: string; is_active: boolean; avatar: string }>;
+  updateUserSampleAccess(
+    userId: string,
+    studyId: string,
+    samples: { biosample_id: string; is_readonly: boolean }[],
+  ): Promise<any>;
   updateUserStatus(userId: string): Promise<any>;
   updateUserStatus(userId: string): Promise<any>;
   updateUserGroups(userId: string, groups: string[]): Promise<any>;
@@ -57,13 +63,19 @@ export function createUsersClient(instance: AxiosInstance): IUsersClient {
     const resp = await instance.get(`/auth/users/${userId}/roles-studies-samples`);
     return resp.data;
   }
-  
-  async function getUserDetails(userId: string): Promise<{ id: string; name: string; email: string, is_active: boolean, avatar: string }> {
+
+  async function getUserDetails(
+    userId: string,
+  ): Promise<{ id: string; name: string; email: string; is_active: boolean; avatar: string }> {
     const resp = await instance.get(`/auth/users/${userId}/details`);
     return resp.data;
   }
 
-  async function updateUserSampleAccess(userId: string, studyId: string, samples: { biosample_id: string; is_readonly: boolean }[]): Promise<any> {
+  async function updateUserSampleAccess(
+    userId: string,
+    studyId: string,
+    samples: { biosample_id: string; is_readonly: boolean }[],
+  ): Promise<any> {
     const resp = await instance.put(`/auth/users/${userId}/sample-access`, {
       study_id: studyId,
       samples,
@@ -81,7 +93,11 @@ export function createUsersClient(instance: AxiosInstance): IUsersClient {
     return resp.data;
   }
 
-  async function updateUserScopes(userId: string, scopeName: string, access: boolean): Promise<any> {
+  async function updateUserScopes(
+    userId: string,
+    scopeName: string,
+    access: boolean,
+  ): Promise<any> {
     const resp = await instance.put(`/auth/users/${userId}/scopes/${scopeName}`, { access });
     return resp.data;
   }

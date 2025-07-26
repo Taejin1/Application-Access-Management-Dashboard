@@ -66,10 +66,7 @@ const MessageWrapper = styled('div')(({ theme }) => ({
   transform: 'translate(-50%, -50%)',
 }));
 
-const Dot = styled('div')<IProps>(({
-  theme,
-  dotColour,
-}) => ({
+const Dot = styled('div')<IProps>(({ theme, dotColour }) => ({
   position: 'absolute',
   width: '10px',
   height: '10px',
@@ -80,10 +77,7 @@ const Dot = styled('div')<IProps>(({
   zIndex: 10,
 }));
 
-const Base = styled('div')<IProps>(({
-  theme,
-  baseColour,
-}) => ({
+const Base = styled('div')<IProps>(({ theme, baseColour }) => ({
   position: 'absolute',
   width: '1px',
   height: '10px',
@@ -157,39 +151,31 @@ const bases = [
   },
 ];
 
-const animatedDots = dots.map((d) => styled(Dot)({
-  left: d.left,
-  animation: d.animation,
-}));
+const animatedDots = dots.map((d) =>
+  styled(Dot)({
+    left: d.left,
+    animation: d.animation,
+  }),
+);
 
-const animatedBases = bases.map((d) => styled(Base)({
-  left: d.left,
-  animation: d.animation,
-}));
+const animatedBases = bases.map((d) =>
+  styled(Base)({
+    left: d.left,
+    animation: d.animation,
+  }),
+);
 
-export default function LoadingAnimation({
-  msg,
-  dotColour,
-  baseColour,
-}: IProps): JSX.Element {
+export default function LoadingAnimation({ msg, dotColour, baseColour }: IProps): JSX.Element {
   return (
     <Container>
       <AnimationWrapper>
         {animatedDots.map((StyledDot) => (
-          <StyledDot
-            dotColour={dotColour}
-          />
+          <StyledDot dotColour={dotColour} />
         ))}
         {animatedBases.map((StyledBase) => (
-          <StyledBase
-            baseColour={baseColour}
-          />
+          <StyledBase baseColour={baseColour} />
         ))}
-        {msg && (
-          <MessageWrapper>
-            {msg}
-          </MessageWrapper>
-        )}
+        {msg && <MessageWrapper>{msg}</MessageWrapper>}
       </AnimationWrapper>
     </Container>
   );

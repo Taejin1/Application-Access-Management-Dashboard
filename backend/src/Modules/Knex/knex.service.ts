@@ -14,9 +14,7 @@ export class KnexService implements IKnexService {
 
   private connection: any;
 
-  constructor(
-    @Inject(KNEX_OPTIONS) private knexOptions: Knex.Config,
-  ) {
+  constructor(@Inject(KNEX_OPTIONS) private knexOptions: Knex.Config) {
     this.logger = new Logger('KnexService');
     this.logger.log('Setting up Knex Service');
   }

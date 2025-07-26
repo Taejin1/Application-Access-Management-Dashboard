@@ -11,7 +11,7 @@ interface IProps<DataType> {
     data: DataType,
     key: number,
     update?: (value: DataType) => void,
-    setRefresh?: Dispatch<SetStateAction<boolean>>
+    setRefresh?: Dispatch<SetStateAction<boolean>>,
   ) => ReactNode;
   beforeMappingContent?: ReactNode;
   className?: string;
@@ -43,7 +43,7 @@ export default function InfiniteScrollSection<DataType>({
     setPage,
     setEmpty,
     refresh,
-    setRefresh
+    setRefresh,
   );
 
   useEffect(() => {
@@ -98,8 +98,8 @@ export default function InfiniteScrollSection<DataType>({
               newList[key] = newItem;
               setList(newList);
             },
-            setRefresh
-          )
+            setRefresh,
+          ),
         )}
       </div>
       {(loading || !loadOnce) && (

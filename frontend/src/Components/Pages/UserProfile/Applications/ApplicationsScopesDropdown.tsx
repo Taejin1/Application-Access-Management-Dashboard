@@ -8,13 +8,7 @@ import { useEffect } from 'react';
 import { usersClient } from '../../apiClients';
 import { useParams } from 'react-router-dom';
 
-import {
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-  Typography,
-  Divider
-} from '@mui/material';
+import { Accordion, AccordionSummary, AccordionDetails, Typography, Divider } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
 interface ApplicationsScopesDropdownProps {
@@ -48,7 +42,7 @@ const ApplicationHeader = styled(AccordionSummary)({
     order: 0,
     marginLeft: 'auto',
     marginRight: 0,
-  }
+  },
 });
 
 const IconWrapper = styled(Box)({
@@ -59,7 +53,7 @@ const IconWrapper = styled(Box)({
   justifyContent: 'center',
   alignItems: 'center',
   borderRadius: '6.4px',
-  background: corePalette.offBlack100
+  background: corePalette.offBlack100,
 });
 
 const ChipsRow = styled(Box)({
@@ -106,8 +100,8 @@ const ScopeDropdown = styled(Accordion)({
   width: '100%',
   '&:last-of-type': {
     borderBottom: 'none',
-  }
-})
+  },
+});
 
 const ScopeHeader = styled(AccordionSummary)({
   display: 'flex',
@@ -120,7 +114,7 @@ const ScopeHeader = styled(AccordionSummary)({
     order: 0,
     marginLeft: 'auto',
     marginRight: 0,
-  }
+  },
 });
 
 const ScopeGrid = styled(AccordionDetails)({
@@ -146,7 +140,12 @@ const ScopeItem = styled(Box)({
   //gap: '12px',
 });
 
-export default function ApplicationsScopesDropdown({ icon, name, roles, idx } : ApplicationsScopesDropdownProps) {
+export default function ApplicationsScopesDropdown({
+  icon,
+  name,
+  roles,
+  idx,
+}: ApplicationsScopesDropdownProps) {
   const [expanded, setExpanded] = useState(false);
   const [scopes, setScopes] = useState<any[]>([]);
 
@@ -157,7 +156,7 @@ export default function ApplicationsScopesDropdown({ icon, name, roles, idx } : 
   const { id: userId } = useParams();
 
   useEffect(() => {
-    // Gets all the scopes AVAILABLE for access for the user 
+    // Gets all the scopes AVAILABLE for access for the user
     if (expanded && userId) {
       setLoading(true);
       setError(null);
@@ -174,11 +173,11 @@ export default function ApplicationsScopesDropdown({ icon, name, roles, idx } : 
     }
   }, [expanded, userId]); //todo: understand expanded
 
-  // gets all the scopes that the user HAS access to 
+  // gets all the scopes that the user HAS access to
   useEffect(() => {
     if (userId) {
       usersClient.getUserScopeAccess(userId).then((data) => {
-        // record is like key value pair 
+        // record is like key value pair
         const initialSelected: Record<string, boolean> = {};
         (data || []).forEach((scope: any) => {
           initialSelected[scope.scope_id] = true;
@@ -213,13 +212,11 @@ export default function ApplicationsScopesDropdown({ icon, name, roles, idx } : 
   //get all scopes from current application
   const app = scopes.find((a: any) => a.appName === name);
 
-  //get all scopes 
+  //get all scopes
   const allScopes = app?.roles.flatMap((r: any) => r.scopes) || [];
 
   //todo: check for duplicated scopes
-  const deduplicatedScopes = Array.from(
-    new Map(allScopes.map((s) => [s.scopeId, s])).values()
-  );
+  const deduplicatedScopes = Array.from(new Map(allScopes.map((s) => [s.scopeId, s])).values());
 
   //group each scope by category
   const groupedScopes = groupScopesByCategory(deduplicatedScopes);
@@ -240,24 +237,13 @@ export default function ApplicationsScopesDropdown({ icon, name, roles, idx } : 
 
   return (
     <ApplicationWrapper expanded={expanded} onChange={() => setExpanded(!expanded)}>
-      <ApplicationHeader
-        expandIcon={
-          <ChevronDown
-            color={corePalette.offBlack200}
-            size={20}
-          />
-        }
-      >
+      <ApplicationHeader expandIcon={<ChevronDown color={corePalette.offBlack200} size={20} />}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: '16px', flex: 1 }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: '12px'}}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <IconWrapper>
               <Box component="img" src={icon} alt={`${name} logo`} />
             </IconWrapper>
-            <CustomTypography
-              variant='titleRegular'
-              fontWeight="medium"
-              letterSpacing="0.2px"
-            >
+            <CustomTypography variant="titleRegular" fontWeight="medium" letterSpacing="0.2px">
               {name}
             </CustomTypography>
           </Box>
@@ -266,13 +252,17 @@ export default function ApplicationsScopesDropdown({ icon, name, roles, idx } : 
             {roles.map((role) => (
               <CustomChip
                 key={role}
-                backgroundColour={role === 'NO ACCESS' ? chipColours.chipRedBg : chipColours.chipGreyBg}
+                backgroundColour={
+                  role === 'NO ACCESS' ? chipColours.chipRedBg : chipColours.chipGreyBg
+                }
                 label={
                   <CustomTypography
-                    variant='label'
-                    fontWeight='bold'
-                    color={role === 'NO ACCESS' ? chipColours.chipRedText : chipColours.chipGreyText}
-                    letterSpacing='0.24px'
+                    variant="label"
+                    fontWeight="bold"
+                    color={
+                      role === 'NO ACCESS' ? chipColours.chipRedText : chipColours.chipGreyText
+                    }
+                    letterSpacing="0.24px"
                   >
                     {role}
                   </CustomTypography>
@@ -285,112 +275,96 @@ export default function ApplicationsScopesDropdown({ icon, name, roles, idx } : 
 
       <StyledAccordionDetails>
         <RoleScope>
-          <CustomTypography
-            variant='titleRegular'
-            fontWeight="medium"
-            letterSpacing='0.2px'
-          >
-            Role scopes for {' '}
-            <span style={{ color: corePalette.green150 }}>{name}</span>
+          <CustomTypography variant="titleRegular" fontWeight="medium" letterSpacing="0.2px">
+            Role scopes for <span style={{ color: corePalette.green150 }}>{name}</span>
           </CustomTypography>
 
           <AllScopes>
             {CATEGORY_KEYS.map((category) => {
               const items = groupedScopes[category] || [];
               if (items.length === 0) return null; //todo - check if none under category, remove
-                return (
-                  <ScopeDropdown key={category}>
-                    <ScopeHeader
-                      expandIcon={
-                        <ChevronDown
-                          color={corePalette.offBlack200}
-                          size={20}
-                        />
-                      }
-                    >
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              return (
+                <ScopeDropdown key={category}>
+                  <ScopeHeader
+                    expandIcon={<ChevronDown color={corePalette.offBlack200} size={20} />}
+                  >
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <CustomTypography
+                        variant="bodyRegular"
+                        fontWeight="medium"
+                        letterSpacing="0.32px"
+                      >
+                        {category.charAt(0).toUpperCase() + category.slice(1)} scopes
+                      </CustomTypography>
 
-                        <CustomTypography
-                          variant='bodyRegular'
-                          fontWeight="medium"
-                          letterSpacing='0.32px'
-                        >
-                          {category.charAt(0).toUpperCase() + category.slice(1)} scopes
-                        </CustomTypography>
-
-                        <CustomChip 
-                          label={`${items.filter(scope => selectedScopes[scope.scopeId]).length}/${items.length}`}
-                          backgroundColour={
-                            items.length > 0 && items.every(scope => selectedScopes[scope.scopeId])
-                              ? significanceColours.green0
-                              : chipColours.chipGreyBg
-                          }
-                          colour={
-                            items.length > 0 && items.every(scope => selectedScopes[scope.scopeId])
-                              ? chipColours.chipGreenText
-                              : corePalette.offBlack200
-                          }
-                          sx={{ 
-                            borderRadius: '24px', 
-                            //todo //padding: '4px 8px' 
-                            }}
-                        />
-                      </Box>
-
-                    </ScopeHeader>
+                      <CustomChip
+                        label={`${items.filter((scope) => selectedScopes[scope.scopeId]).length}/${items.length}`}
+                        backgroundColour={
+                          items.length > 0 && items.every((scope) => selectedScopes[scope.scopeId])
+                            ? significanceColours.green0
+                            : chipColours.chipGreyBg
+                        }
+                        colour={
+                          items.length > 0 && items.every((scope) => selectedScopes[scope.scopeId])
+                            ? chipColours.chipGreenText
+                            : corePalette.offBlack200
+                        }
+                        sx={{
+                          borderRadius: '24px',
+                          //todo //padding: '4px 8px'
+                        }}
+                      />
+                    </Box>
+                  </ScopeHeader>
 
                   <ScopeGrid>
                     {items.map((scope, index) => {
                       const isLastCol = (index + 1) % 4 === 0;
                       const isLastRow = index >= items.length - (items.length % 4 || 4);
 
-                    return (
-                      <ScopeItem
-                        key={scope.scopeId}
-                        sx={{
-                          borderRight: isLastCol ? 'none' : '1px solid #CED8E2',
-                          borderBottom: isLastRow ? 'none' : '1px solid #CED8E2',
-                        }}
-                      >
-                        <FormControlLabel
-                          control={
-                            <Checkbox
-                              checked={!!selectedScopes[scope.scopeId]}
-                              onChange={() => handleToggleScope(scope.scopeId, scope.scopeName)}
-                              sx={{
-                                opacity: 0.5
-                              }}
-                            />
-                          }
-                          label={
-                            <CustomTypography 
-                              variant="bodySmall" 
-                              fontWeight="medium"
-                              color="#1F313D"
-                              letterSpacing="0.14px"
+                      return (
+                        <ScopeItem
+                          key={scope.scopeId}
+                          sx={{
+                            borderRight: isLastCol ? 'none' : '1px solid #CED8E2',
+                            borderBottom: isLastRow ? 'none' : '1px solid #CED8E2',
+                          }}
+                        >
+                          <FormControlLabel
+                            control={
+                              <Checkbox
+                                checked={!!selectedScopes[scope.scopeId]}
+                                onChange={() => handleToggleScope(scope.scopeId, scope.scopeName)}
+                                sx={{
+                                  opacity: 0.5,
+                                }}
+                              />
+                            }
+                            label={
+                              <CustomTypography
+                                variant="bodySmall"
+                                fontWeight="medium"
+                                color="#1F313D"
+                                letterSpacing="0.14px"
                               >
-                              {scope.scopeName}
-                            </CustomTypography>
-                          }
+                                {scope.scopeName}
+                              </CustomTypography>
+                            }
                             labelPlacement="top"
                             sx={{
                               gap: '12px',
                             }}
-                        />
-                      </ScopeItem>
-                    );
-                  })}
-                </ScopeGrid>
-
-              </ScopeDropdown>
-              
+                          />
+                        </ScopeItem>
+                      );
+                    })}
+                  </ScopeGrid>
+                </ScopeDropdown>
               );
             })}
-
           </AllScopes>
         </RoleScope>
       </StyledAccordionDetails>
     </ApplicationWrapper>
-
   );
 }

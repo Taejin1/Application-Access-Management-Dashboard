@@ -15,7 +15,7 @@ dotenv.config();
 async function bootstrap() {
     const PORT = (0, port_util_1.normalizePort)(process.env.HTTP_PORT || process.env.PORT, 3001);
     const app = await core_1.NestFactory.create(app_module_1.AppModule);
-    app.useLogger((app.get(nest_winston_1.WINSTON_MODULE_NEST_PROVIDER)));
+    app.useLogger(app.get(nest_winston_1.WINSTON_MODULE_NEST_PROVIDER));
     app.enableCors({ credentials: true });
     app.use((0, helmet_1.default)());
     app.use(compression());

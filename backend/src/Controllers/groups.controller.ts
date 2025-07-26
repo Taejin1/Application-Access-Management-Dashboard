@@ -19,5 +19,4 @@ export class GroupsController {
   async getGroupsByUser(@Param('userId') userId: string): Promise<{ id: string; name: string }[]> {
     return this.groupsService.getGroupsByUserId(userId);
   }
-
 }

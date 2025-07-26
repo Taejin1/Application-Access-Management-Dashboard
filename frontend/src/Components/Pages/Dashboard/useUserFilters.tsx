@@ -1,66 +1,94 @@
-import { useMemo } from 'react'
+import { useMemo } from 'react';
 
 type User = {
-  azureId: string
-  avatar: string
-  id: string
-  name?: string
-  fullName?: string
-  email: string
-  status: string
-  groups?: string[]
-  applications?: string[]
-  studies?: string[]
+  azureId: string;
+  avatar: string;
+  id: string;
+  name?: string;
+  fullName?: string;
+  email: string;
+  status: string;
+  groups?: string[];
+  applications?: string[];
+  studies?: string[];
+};
+
+export type SortField = 'fullName' | 'status' | 'name';
+export type SortDirection = 'asc' | 'desc';
+
+export interface UseUserFiltersParams {
+  rawUsers: User[];
+  searchValue: string;
+  selectedFilters: string[];
+  sortField: SortField;
+  sortDirection: SortDirection;
+  currentPage: number;
+  rowsPerPage: number;
 }
 
-// searching, filtering and sorting 
+export interface UseUserFiltersResult {
+  pagedUsers: User[];
+  totalCount: number;
+  pageCount: number;
+}
 
-export default function useUserFilters(
-  rawUsers: User[],
-  searchValue: string,
-  selectedFilters: string[],
-  selectedSort: 'fullName' | 'status' | 'name',
-) {
+// searching, filtering and sorting
+export default function useUserFilters({
+  rawUsers,
+  searchValue,
+  selectedFilters,
+  sortField,
+  sortDirection,
+  currentPage,
+  rowsPerPage,
+}: UseUserFiltersParams): UseUserFiltersResult {
   return useMemo(() => {
-    let users = [...rawUsers]
+    let users = [...rawUsers];
 
-    // Text search
+    // text search
     if (searchValue.trim()) {
-      const needle = searchValue.toLowerCase()
+      const needle = searchValue.toLowerCase();
       users = users.filter((u) => {
-        const displayName = (u.fullName ?? u.name ?? '').toLowerCase()
-        return (
-          displayName.includes(needle) ||
-          u.email.toLowerCase().includes(needle)
-        )
-      })
+        const displayName = (u.fullName ?? u.name ?? '').toLowerCase();
+        return displayName.includes(needle) || u.email.toLowerCase().includes(needle);
+      });
     }
 
-    // group filter
+    // group filters
     if (selectedFilters.length) {
-    users = users.filter(
-        u => selectedFilters.every(f => (u.groups ?? []).includes(f)),
-    )
+      users = users.filter((u) => selectedFilters.every((f) => (u.groups ?? []).includes(f)));
     }
 
     // sort
     users.sort((a, b) => {
-      switch (selectedSort) {
-        case 'fullName':
-        case 'name':
-          {
-            const aName = (a.fullName ?? a.name ?? '').localeCompare(
-              b.fullName ?? b.name ?? ''
-            )
-            return aName
-          }
-        case 'status':
-          return (a.status ?? '').localeCompare(b.status ?? '')
-        default:
-          return 0
-      }
-    })
+      let aVal: string = '';
+      let bVal: string = '';
 
-    return users
-  }, [rawUsers, searchValue, selectedFilters, selectedSort])
+      switch (sortField) {
+        case 'fullName':
+          aVal = a.fullName ?? '';
+          bVal = b.fullName ?? '';
+          break;
+        case 'name':
+          aVal = a.name ?? '';
+          bVal = b.name ?? '';
+          break;
+        case 'status':
+          aVal = a.status ?? '';
+          bVal = b.status ?? '';
+          break;
+      }
+
+      const cmp = aVal.localeCompare(bVal);
+      return sortDirection === 'asc' ? cmp : -cmp;
+    });
+
+    // pagination
+    const totalCount = users.length;
+    const pageCount = Math.max(1, Math.ceil(totalCount / rowsPerPage));
+    const startIdx = (currentPage - 1) * rowsPerPage;
+    const pagedUsers = users.slice(startIdx, startIdx + rowsPerPage);
+
+    return { pagedUsers, totalCount, pageCount };
+  }, [rawUsers, searchValue, selectedFilters, sortField, sortDirection, currentPage, rowsPerPage]);
 }

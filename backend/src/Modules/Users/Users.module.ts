@@ -10,5 +10,4 @@ import { UsersController } from 'src/Controllers/users.controller';
   providers: [UsersService, UsersClient],
   exports: [UsersService],
 })
-
 export class UsersModule {}

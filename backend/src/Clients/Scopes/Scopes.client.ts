@@ -1,12 +1,10 @@
-import { Inject, Injectable } from "@nestjs/common";
-import { Knex } from "knex";
-import { KNEX_CONNECTION } from "src/Modules/Knex/constants";
+import { Inject, Injectable } from '@nestjs/common';
+import { Knex } from 'knex';
+import { KNEX_CONNECTION } from 'src/Modules/Knex/constants';
 
 @Injectable()
 export class ScopesClient {
-  constructor(
-    @Inject(KNEX_CONNECTION) private readonly knex: Knex,
-  ) {}
+  constructor(@Inject(KNEX_CONNECTION) private readonly knex: Knex) {}
 
   async getAllScopes(query?: any): Promise<any[]> {
     return this.knex('zcc_scope').select('id', 'application_id', 'name');
