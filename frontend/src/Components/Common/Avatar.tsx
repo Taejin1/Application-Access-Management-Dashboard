@@ -63,7 +63,7 @@ const Avatar = styled(MuiAvatar)<IAvatarProps>(
     color: colour || theme.colours.core.offBlack100,
     border: border || `1px solid ${theme.colours.core.grey50}`,
     ...mapSizes(size),
-  })
+  }),
 );
 
 interface IProps extends AvatarProps {

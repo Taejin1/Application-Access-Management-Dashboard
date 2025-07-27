@@ -551,7 +551,7 @@ export const zccTheme = createTheme({
           '& .MuiPaper-root': {
             boxShadow: `0px 4px 16px ${corePalette.grey200}24`,
           },
-        }
+        },
       },
     },
     MuiOutlinedInput: {

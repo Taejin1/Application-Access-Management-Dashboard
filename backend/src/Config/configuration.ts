@@ -1,4 +1,4 @@
-import { normalizeString } from "src/Utils/string.util";
+import { normalizeString } from 'src/Utils/string.util';
 
 /* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 export interface IDatabaseConnectionConfig {
@@ -46,8 +46,6 @@ export interface IConfig {
   database: IDatabaseConfig;
   auth: IAuthConfig;
 }
-
-
 
 export default (): IConfig => ({
   database: {

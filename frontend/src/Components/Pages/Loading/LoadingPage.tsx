@@ -12,10 +12,7 @@ export default function LoadingPage(): JSX.Element {
       width="100vw"
       height="100vh"
     >
-      <LoadingAnimation
-        baseColour={corePalette.offBlack100}
-        dotColour={corePalette.offBlack100}
-      />
+      <LoadingAnimation baseColour={corePalette.offBlack100} dotColour={corePalette.offBlack100} />
     </Box>
   );
 }

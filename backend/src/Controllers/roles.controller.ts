@@ -3,7 +3,6 @@ import { RolesService } from 'src/Services/Roles/Roles.service';
 
 @Controller('auth/roles')
 export class RolesController {
-
   constructor(private readonly rolesService: RolesService) {}
 
   @Get()

@@ -27,10 +27,10 @@ let ScopeGuard = class ScopeGuard {
             return true;
         }
         const { user } = context.switchToHttp().getRequest();
-        return requiredScopes.some((scope) => user
-            && user.scopes
-            && Array.isArray(user.scopes)
-            && user.scopes.map((s) => s.name).includes(scope));
+        return requiredScopes.some((scope) => user &&
+            user.scopes &&
+            Array.isArray(user.scopes) &&
+            user.scopes.map((s) => s.name).includes(scope));
     }
 };
 exports.ScopeGuard = ScopeGuard;

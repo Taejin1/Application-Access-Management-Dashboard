@@ -3,9 +3,7 @@ import { UsersService } from 'src/Services/Users/Users.service';
 
 @Controller('/auth/users')
 export class UsersController {
-  constructor(
-    private readonly usersService: UsersService,
-  ) {}
+  constructor(private readonly usersService: UsersService) {}
 
   @Get()
   async getAllUsers(@Query() query: any): Promise<any[]> {
@@ -58,19 +56,28 @@ export class UsersController {
   }
 
   @Put(':userId/groups')
-  async updateUserGroups(@Param('userId') userId: string, @Body('groups') groups: string[]): Promise<any> {
+  async updateUserGroups(
+    @Param('userId') userId: string,
+    @Body('groups') groups: string[],
+  ): Promise<any> {
     return this.usersService.updateUserGroups(userId, groups);
   }
 
   @Put(':userId/scopes/:scopeName')
-  async updateUserScopes(@Param('userId') userId: string, @Param('scopeName') scopeName: string, @Body('access') access: boolean): Promise<any> {
+  async updateUserScopes(
+    @Param('userId') userId: string,
+    @Param('scopeName') scopeName: string,
+    @Body('access') access: boolean,
+  ): Promise<any> {
     return this.usersService.updateUserScopes(userId, scopeName, access);
   }
 
   @Put(':userId/sample-access')
-  async updateUserSampleAccess(@Param('userId') userId: string, @Body() body: { study_id: string; samples: { biosample_id: string; is_readonly: boolean }[] },): Promise<any> {
+  async updateUserSampleAccess(
+    @Param('userId') userId: string,
+    @Body() body: { study_id: string; samples: { biosample_id: string; is_readonly: boolean }[] },
+  ): Promise<any> {
     await this.usersService.updateUserSampleAccess(userId, body.study_id, body.samples);
     return { message: 'Sample access updated' };
   }
-
 }

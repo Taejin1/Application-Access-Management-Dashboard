@@ -15,9 +15,7 @@ export interface IAuthSDK {
   scopes: IScopesClient;
 }
 
-export function createAuthSDK(
-  instance: AxiosInstance,
-): IAuthSDK {
+export function createAuthSDK(instance: AxiosInstance): IAuthSDK {
   return {
     users: createUsersClient(instance),
     groups: createGroupsClient(instance),

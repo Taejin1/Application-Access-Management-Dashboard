@@ -23,7 +23,7 @@ export function createGroupsClient(instance: AxiosInstance): IGroupsClient {
     return resp.data;
   }
 
-   async function getGroupsByUserId(userId: string): Promise<{ id: string; name: string }[]> {
+  async function getGroupsByUserId(userId: string): Promise<{ id: string; name: string }[]> {
     const resp = await instance.get(`/auth/groups/user/${userId}`);
     return resp.data;
   }

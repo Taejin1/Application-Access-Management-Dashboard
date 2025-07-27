@@ -26,9 +26,9 @@ export interface IMetadata {
 export interface IUserWithMetadata extends IUser, IMetadata {}
 
 export interface IAvatar {
-  background?: string,
-  border?: string,
-  url?: string,
+  background?: string;
+  border?: string;
+  url?: string;
 }
 
 export interface IFetchUsersFilter {

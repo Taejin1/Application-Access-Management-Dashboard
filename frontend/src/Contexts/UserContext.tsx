@@ -1,5 +1,10 @@
 import {
-  useEffect, useState, createContext, ReactNode, useContext, useMemo,
+  useEffect,
+  useState,
+  createContext,
+  ReactNode,
+  useContext,
+  useMemo,
   useCallback,
 } from 'react';
 import { IUserWithMetadata } from '../Types/User/User.types';
@@ -57,7 +62,7 @@ export function UserProvider({ children }: IProps): JSX.Element {
 
     async function getAllUsers(): Promise<void> {
       const usersResp = await baseSDK.auth.users.getAllUsers();
-      const filteredUsers = usersResp.filter(u => u.givenName);
+      const filteredUsers = usersResp.filter((u) => u.givenName);
       setUsers(filteredUsers.sort((a, b) => a.givenName.localeCompare(b.givenName)));
       // setUsers(usersResp.sort((a, b) => a.givenName.localeCompare(b.givenName)));
     }
@@ -90,33 +95,24 @@ export function UserProvider({ children }: IProps): JSX.Element {
     }
   }, [baseSDK.auth]);
 
-  const getGroupById = useCallback((groupId: string): Group | null => (
-    groups.find((group) => group.id === groupId)?.name || null
-  ), [groups]);
-
-  const value = useMemo<IUserContext>(() => ({
-    currentUser,
-    loading,
-    error,
-    users,
-    groups,
-    roles,
-    pseudoRoleScopes,
-    getGroupById,
-  }), [
-    currentUser,
-    loading,
-    error,
-    users,
-    groups,
-    roles,
-    pseudoRoleScopes,
-    getGroupById,
-  ]);
-
-  return (
-    <UserContext.Provider value={value}>
-      {children}
-    </UserContext.Provider>
+  const getGroupById = useCallback(
+    (groupId: string): Group | null => groups.find((group) => group.id === groupId)?.name || null,
+    [groups],
   );
+
+  const value = useMemo<IUserContext>(
+    () => ({
+      currentUser,
+      loading,
+      error,
+      users,
+      groups,
+      roles,
+      pseudoRoleScopes,
+      getGroupById,
+    }),
+    [currentUser, loading, error, users, groups, roles, pseudoRoleScopes, getGroupById],
+  );
+
+  return <UserContext.Provider value={value}>{children}</UserContext.Provider>;
 }

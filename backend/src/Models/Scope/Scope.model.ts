@@ -4,6 +4,6 @@ export const scopes = [
   // endpoint with a scope guard will return a 403.
   'example.scope.read',
 ] as const;
-export type Scope = typeof scopes[number];
+export type Scope = (typeof scopes)[number];
 
 export const SCOPES_KEY = 'SCOPES';

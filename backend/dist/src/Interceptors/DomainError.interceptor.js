@@ -13,9 +13,7 @@ const operators_1 = require("rxjs/operators");
 const domainErrorResolver_util_1 = require("../Utils/domainErrorResolver.util");
 let ErrorsInterceptor = class ErrorsInterceptor {
     intercept(context, next) {
-        return next
-            .handle()
-            .pipe((0, operators_1.catchError)((err) => (0, rxjs_1.throwError)((0, domainErrorResolver_util_1.domainErrorToRestResponse)(err))));
+        return next.handle().pipe((0, operators_1.catchError)((err) => (0, rxjs_1.throwError)((0, domainErrorResolver_util_1.domainErrorToRestResponse)(err))));
     }
 };
 exports.ErrorsInterceptor = ErrorsInterceptor;

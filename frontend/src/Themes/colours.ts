@@ -1,4 +1,4 @@
-import { IChipColours, ICorePalette } from "../Types/theme.types";
+import { IChipColours, ICorePalette } from '../Types/theme.types';
 
 export const corePalette: ICorePalette = {
   // Special

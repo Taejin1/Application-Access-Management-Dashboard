@@ -52,7 +52,7 @@
       },
       {
         "selector": "interface",
-        "prefix": ["I"], 
+        "prefix": ["I"],
         "format": ["PascalCase"]
       },
       {
@@ -78,15 +78,15 @@
         "types": ["function"],
         "format": ["PascalCase", "camelCase"]
       },
-      { 
+      {
         "selector": "enum",
         "format": ["PascalCase", "UPPER_CASE"]
       },
-      { 
+      {
         "selector": "enumMember",
         "format": ["UPPER_CASE"]
       },
-      { 
+      {
         "selector": "property",
         "format": ["camelCase", "snake_case", "UPPER_CASE"]
       },

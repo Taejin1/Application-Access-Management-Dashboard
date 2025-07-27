@@ -3,9 +3,7 @@ import { StudiesService } from 'src/Services/Studies/Studies.service';
 
 @Controller('/auth/studies')
 export class StudiesController {
-  constructor(
-    private readonly studiesService: StudiesService,
-  ) {}
+  constructor(private readonly studiesService: StudiesService) {}
   @Get()
   async getAllStudies(@Query() query: any): Promise<any[]> {
     return this.studiesService.getAllStudies(query);

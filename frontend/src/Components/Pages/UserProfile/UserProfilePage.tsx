@@ -1,6 +1,6 @@
-import UserProfileHeader from "./UserProfileHeader/UserProfileHeader";
-import ApplicationsDataGroup from "./UserProfileHeader/ApplicationsDataGroup";
-import UserGroupsSection from "./Applications/UserGroupsSection";
+import UserProfileHeader from './UserProfileHeader/UserProfileHeader';
+import ApplicationsDataGroup from './UserProfileHeader/ApplicationsDataGroup';
+import UserGroupsSection from './Applications/UserGroupsSection';
 import ApplicationsAccessList from './Applications/ApplicationsAccessList';
 import LogoMini from '../../Icons/logo_mini.svg';
 import GeneIcon from '../../Icons/Gene.svg';
@@ -8,13 +8,12 @@ import { useParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 
 export default function UserProfilePage(): JSX.Element {
-
-  // // Test for getUserDetails API call 
-  // // id is hardcoded rn cause the data displayed is mock data 
+  // // Test for getUserDetails API call
+  // // id is hardcoded rn cause the data displayed is mock data
   // const id = '0159803e-ce66-46aa-ac6a-a5a543f7feef'
   // const [userDetails, setUserDetails] = useState<{ id: string; name: string; email: string,
   //    is_active: boolean, avatar: string } | null>(null);
-  
+
   // useEffect(() => {
   //   const fetchUser = async () => {
   //     try {
@@ -28,11 +27,10 @@ export default function UserProfilePage(): JSX.Element {
   //   fetchUser();
   // }, [id]);
 
-
-    return (
-        <>
-          <UserProfileHeader/>
-          <ApplicationsDataGroup/>
-        </>
-    );
+  return (
+    <>
+      <UserProfileHeader />
+      <ApplicationsDataGroup />
+    </>
+  );
 }

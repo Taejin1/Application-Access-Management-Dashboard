@@ -4,9 +4,7 @@ import { UsersService } from '../Users/Users.service';
 
 @Injectable()
 export class AuthService {
-  constructor(
-    private readonly userService: UsersService,
-  ) {}
+  constructor(private readonly userService: UsersService) {}
 
   async findUser(token: string): Promise<IUserWithMetadata | null> {
     const user = await this.userService.getCurrentUser(token);

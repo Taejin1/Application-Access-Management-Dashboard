@@ -5,8 +5,8 @@ definitions:
     - step: &set-non-prod-tag
         name: Set tag name
         runs-on:
-          - "self.hosted"
-          - "linux"
+          - 'self.hosted'
+          - 'linux'
         script:
           - IMAGE_TAG=${BITBUCKET_BRANCH}_$(date +%Y-%m-%d)_$BITBUCKET_BUILD_NUMBER
           - echo ${IMAGE_TAG}
@@ -17,8 +17,8 @@ definitions:
     - step: &set-prod-tag
         name: Set tag name
         runs-on:
-          - "self.hosted"
-          - "linux"
+          - 'self.hosted'
+          - 'linux'
         script:
           - echo "export IMAGE_TAG=$BITBUCKET_TAG" >> set-tag.sh
         artifacts:
@@ -27,8 +27,8 @@ definitions:
     - step: &build-and-push-image
         name: Build and push image
         runs-on:
-          - "self.hosted"
-          - "linux"
+          - 'self.hosted'
+          - 'linux'
         script:
           - source set-tag.sh
           - IMAGE_NAME=$BASE_IMAGE_NAME:${IMAGE_TAG}
@@ -40,24 +40,24 @@ definitions:
           - pipe: snyk/snyk-scan:1.0.2
             variables:
               SNYK_TOKEN: $SNYK_TOKEN
-              LANGUAGE: "docker"
-              DONT_BREAK_BUILD: "true"
+              LANGUAGE: 'docker'
+              DONT_BREAK_BUILD: 'true'
               IMAGE_NAME: ${IMAGE_NAME}
           - pipe: atlassian/azure-acr-push-image:0.3.2
             variables:
-              AZURE_TOKEN_NAME: "$AZURE_ACR_TOKEN_NAME"
-              AZURE_TOKEN_PWD: "$AZURE_ACR_TOKEN_PWD"
-              AZURE_REGISTRY: "https://$AZURE_ACR_REGISTRY"
+              AZURE_TOKEN_NAME: '$AZURE_ACR_TOKEN_NAME'
+              AZURE_TOKEN_PWD: '$AZURE_ACR_TOKEN_PWD'
+              AZURE_REGISTRY: 'https://$AZURE_ACR_REGISTRY'
               IMAGE_NAME: $BASE_IMAGE_NAME
-              TAGS: "${IMAGE_TAG}"
+              TAGS: '${IMAGE_TAG}'
         size: 2x
         artifacts:
-          - "*.tar"
+          - '*.tar'
     - step: &deploy-image
         name: Deploy image to kubernetes
         runs-on:
-          - "self.hosted"
-          - "linux"
+          - 'self.hosted'
+          - 'linux'
         script:
           - source set-tag.sh
           - IMAGE_NAME=$AZURE_ACR_REGISTRY/$BASE_IMAGE_NAME:${IMAGE_TAG}
@@ -75,8 +75,8 @@ definitions:
     - step: &run-migrations
         name: Run migrations
         runs-on:
-          - "self.hosted"
-          - "linux"
+          - 'self.hosted'
+          - 'linux'
         script:
           - source set-tag.sh
           - IMAGE_NAME=$BASE_IMAGE_NAME:${IMAGE_TAG}

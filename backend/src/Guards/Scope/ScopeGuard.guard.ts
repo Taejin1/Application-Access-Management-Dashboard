@@ -5,9 +5,7 @@ import { SCOPES_KEY, Scope } from 'src/Models/Scope/Scope.model';
 
 @Injectable()
 export class ScopeGuard implements CanActivate {
-  constructor(
-    private reflector: Reflector,
-  ) {}
+  constructor(private reflector: Reflector) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     // this will get scopes from either controller or method, merge both of them if both are defined
@@ -23,10 +21,11 @@ export class ScopeGuard implements CanActivate {
     const { user }: IAuthenticatedRequest = context.switchToHttp().getRequest();
 
     return requiredScopes.some(
-      (scope) => user
-        && user.scopes
-        && Array.isArray(user.scopes)
-        && user.scopes.map((s) => s.name).includes(scope),
+      (scope) =>
+        user &&
+        user.scopes &&
+        Array.isArray(user.scopes) &&
+        user.scopes.map((s) => s.name).includes(scope),
     );
   }
 }

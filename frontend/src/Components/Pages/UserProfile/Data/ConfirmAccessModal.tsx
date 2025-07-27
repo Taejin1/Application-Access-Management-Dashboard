@@ -1,9 +1,20 @@
-import { Dialog, DialogTitle, DialogContent, DialogActions, Box, IconButton, Accordion, AccordionSummary, AccordionDetails, styled, } from '@mui/material'
-import { X, ChevronDown } from 'lucide-react'
-import { useState } from 'react'
-import CustomButton from '../../../Common/Button'
-import CustomTypography from '../../../Common/Typography'
-import { corePalette } from '../../../../Themes/colours'
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Box,
+  IconButton,
+  Accordion,
+  AccordionSummary,
+  AccordionDetails,
+  styled,
+} from '@mui/material';
+import { X, ChevronDown } from 'lucide-react';
+import { useState } from 'react';
+import CustomButton from '../../../Common/Button';
+import CustomTypography from '../../../Common/Typography';
+import { corePalette } from '../../../../Themes/colours';
 
 const StyledDialog = styled(Dialog)({
   '& .MuiDialog-paper': {
@@ -12,7 +23,7 @@ const StyledDialog = styled(Dialog)({
     width: '100%',
     margin: '32px',
   },
-})
+});
 
 const StyledDialogTitle = styled(DialogTitle)({
   display: 'flex',
@@ -22,17 +33,17 @@ const StyledDialogTitle = styled(DialogTitle)({
   fontSize: '28px',
   fontWeight: 500,
   color: corePalette.offBlack100,
-})
+});
 
 const StyledDialogContent = styled(DialogContent)({
   padding: '12px',
-})
+});
 
 const StyledDialogActions = styled(DialogActions)({
   padding: '12px',
   gap: '16px',
   justifyContent: 'flex-end',
-})
+});
 
 const StudyAccordion = styled(Accordion)({
   backgroundColor: corePalette.grey10,
@@ -46,7 +57,7 @@ const StudyAccordion = styled(Accordion)({
   '&.Mui-expanded': {
     margin: '0 0 8px 0',
   },
-})
+});
 
 const StudyAccordionSummary = styled(AccordionSummary)({
   padding: '12px',
@@ -64,7 +75,7 @@ const StudyAccordionSummary = styled(AccordionSummary)({
       transform: 'rotate(0deg)',
     },
   },
-})
+});
 
 const StudyIcon = styled(Box)({
   width: 32,
@@ -77,26 +88,26 @@ const StudyIcon = styled(Box)({
   alignItems: 'center',
   justifyContent: 'center',
   marginRight: '16px',
-})
+});
 
 const StudyInfo = styled(Box)({
   display: 'flex',
   alignItems: 'center',
   flex: 1,
   gap: '16px',
-})
+});
 
 const SampleChangeText = styled(CustomTypography)({
   color: corePalette.grey100,
   fontSize: '16px',
-})
+});
 
 const NetChangeText = styled(CustomTypography)<{ isPositive?: boolean }>(({ isPositive }) => ({
   color: isPositive ? corePalette.green150 : corePalette.red200,
   fontSize: '16px',
   fontWeight: 500,
   marginLeft: 'auto',
-}))
+}));
 
 const SampleSection = styled(Box)<{ columnPosition?: 'left' | 'right' }>(({ columnPosition }) => ({
   margin: '0px',
@@ -112,7 +123,7 @@ const SampleSection = styled(Box)<{ columnPosition?: 'left' | 'right' }>(({ colu
     borderTopRightRadius: '8px',
     borderBottomRightRadius: '8px',
   }),
-}))
+}));
 
 const SampleSectionHeader = styled(Box)<{ isAdded?: boolean }>(({ isAdded }) => ({
   display: 'flex',
@@ -123,7 +134,7 @@ const SampleSectionHeader = styled(Box)<{ isAdded?: boolean }>(({ isAdded }) => 
   padding: '12px',
   margin: 0,
   minHeight: '40px',
-}))
+}));
 
 const SampleCountPill = styled(Box)<{ isAdded?: boolean }>(({ isAdded }) => ({
   backgroundColor: isAdded ? corePalette.green10 : corePalette.red10,
@@ -135,16 +146,16 @@ const SampleCountPill = styled(Box)<{ isAdded?: boolean }>(({ isAdded }) => ({
   fontWeight: 700,
   minWidth: '24px',
   textAlign: 'center',
-}))
+}));
 
 const SampleGrid = styled(Box)<{ columns?: number }>(({ columns }) => ({
   display: 'grid',
   gridTemplateColumns: `repeat(${columns || 5}, 1fr)`,
   backgroundColor: 'transparent',
-  maxHeight: '240px', 
+  maxHeight: '240px',
   minHeight: '240px',
   overflowY: 'auto',
-}))
+}));
 
 const SampleCell = styled(Box)({
   backgroundColor: corePalette.white,
@@ -157,7 +168,7 @@ const SampleCell = styled(Box)({
   border: `1px solid ${corePalette.grey30}`,
   boxSizing: 'border-box',
   height: '40px',
-})
+});
 
 const TwoColumnContainer = styled(Box)({
   display: 'grid',
@@ -165,26 +176,25 @@ const TwoColumnContainer = styled(Box)({
   gap: '0px',
   margin: '12px',
   padding: '0px',
-})
-
+});
 
 // Types for study changes
 interface StudyChange {
-  id: string
-  name: string
-  icon: string
-  oldCount: number
-  newCount: number
-  addedSamples: string[]
-  removedSamples: string[]
+  id: string;
+  name: string;
+  icon: string;
+  oldCount: number;
+  newCount: number;
+  addedSamples: string[];
+  removedSamples: string[];
 }
 
 // Types for modal data
 interface ConfirmAccessModalProps {
-  open: boolean
-  onClose: () => void
-  onConfirm: () => void
-  studyChanges: StudyChange[]
+  open: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+  studyChanges: StudyChange[];
 }
 
 export default function ConfirmAccessModal({
@@ -193,22 +203,22 @@ export default function ConfirmAccessModal({
   onConfirm,
   studyChanges,
 }: ConfirmAccessModalProps): JSX.Element {
-  const [expandedStudy, setExpandedStudy] = useState<string | null>(null)
+  const [expandedStudy, setExpandedStudy] = useState<string | null>(null);
 
   // Handler to toggle study expansion
   const handleStudyToggle = (studyId: string) => {
-    setExpandedStudy(expandedStudy === studyId ? null : studyId)
-  }
+    setExpandedStudy(expandedStudy === studyId ? null : studyId);
+  };
 
   // Function to calculate net change in sample count
   const getNetChange = (oldCount: number, newCount: number) => {
-    const diff = newCount - oldCount
+    const diff = newCount - oldCount;
     return {
       value: diff,
       text: diff > 0 ? `+${diff} Samples` : `${diff} Samples`,
       isPositive: diff > 0,
-    }
-  }
+    };
+  };
 
   // Render the sample section with added/removed samples
   const renderSampleSection = (
@@ -216,7 +226,7 @@ export default function ConfirmAccessModal({
     count: number,
     samples: string[],
     isAdded: boolean,
-    columnPosition?: 'left' | 'right'
+    columnPosition?: 'left' | 'right',
   ) => {
     if (count === 0) return null;
 
@@ -225,11 +235,13 @@ export default function ConfirmAccessModal({
     const totalCells = maxRows * columns;
     const sampleCells = samples.map((sample, index) => (
       <SampleCell key={index}>
-        <span style={{ color: corePalette.offBlack100, display: 'inline', marginLeft: 12 }}>010-1089</span>
+        <span style={{ color: corePalette.offBlack100, display: 'inline', marginLeft: 12 }}>
+          010-1089
+        </span>
         <span style={{ color: corePalette.grey100, display: 'inline' }}>S1XXXX</span>
       </SampleCell>
     ));
-    // to fill up the empty cells otherwise it fills up weirdly 
+    // to fill up the empty cells otherwise it fills up weirdly
     const emptyCells = Array.from({ length: totalCells - sampleCells.length }).map((_, index) => (
       <SampleCell key={`emptycell-${index}`} />
     ));
@@ -237,7 +249,7 @@ export default function ConfirmAccessModal({
     return (
       <SampleSection columnPosition={columnPosition}>
         <SampleSectionHeader isAdded={isAdded}>
-          <CustomTypography variant='bodyRegular' fontWeight='medium'>
+          <CustomTypography variant="bodyRegular" fontWeight="medium">
             {title}
           </CustomTypography>
           <SampleCountPill isAdded={isAdded}>{count}</SampleCountPill>
@@ -254,21 +266,24 @@ export default function ConfirmAccessModal({
     <StyledDialog open={open} onClose={onClose} maxWidth={false}>
       <StyledDialogTitle>
         Confirm access updates
-        <IconButton onClick={onClose} size='small'>
+        <IconButton onClick={onClose} size="small">
           <X size={24} color={corePalette.grey100} />
         </IconButton>
       </StyledDialogTitle>
 
       <StyledDialogContent>
-        <CustomTypography variant='bodyRegular' sx={{ color: corePalette.grey100, marginBottom: '24px' }}>
+        <CustomTypography
+          variant="bodyRegular"
+          sx={{ color: corePalette.grey100, marginBottom: '24px' }}
+        >
           The following updates were made:
         </CustomTypography>
 
         {studyChanges.map((study) => {
-          const netChange = getNetChange(study.oldCount, study.newCount)
-          const isExpanded = expandedStudy === study.id
-          const hasAddedSamples = study.addedSamples.length > 0
-          const hasRemovedSamples = study.removedSamples.length > 0
+          const netChange = getNetChange(study.oldCount, study.newCount);
+          const isExpanded = expandedStudy === study.id;
+          const hasAddedSamples = study.addedSamples.length > 0;
+          const hasRemovedSamples = study.removedSamples.length > 0;
           // const canExpand = study.id === 'zero2' // Only ZERO2 is expandable
 
           return (
@@ -278,14 +293,12 @@ export default function ConfirmAccessModal({
               onChange={() => handleStudyToggle(study.id)}
               disableGutters
             >
-              <StudyAccordionSummary
-                sx={{ cursor: 'pointer' }}
-              >
+              <StudyAccordionSummary sx={{ cursor: 'pointer' }}>
                 <StudyIcon>
-                  <Box component='img' src={study.icon} alt='' sx={{ width: 20, height: 20 }} />
+                  <Box component="img" src={study.icon} alt="" sx={{ width: 20, height: 20 }} />
                 </StudyIcon>
                 <StudyInfo>
-                  <CustomTypography variant='bodyRegular' fontWeight='medium'>
+                  <CustomTypography variant="bodyRegular" fontWeight="medium">
                     {study.name}
                   </CustomTypography>
                   <SampleChangeText>
@@ -298,25 +311,51 @@ export default function ConfirmAccessModal({
               <AccordionDetails sx={{ padding: '0px 0px 0px 0px' }}>
                 {hasAddedSamples && hasRemovedSamples ? (
                   <TwoColumnContainer>
-                    <Box width="100%">{renderSampleSection('Sample added', study.addedSamples.length, study.addedSamples, true, 'left')}</Box>
-                    <Box width="100%">{renderSampleSection('Sample removed', study.removedSamples.length, study.removedSamples, false, 'right')}</Box>
+                    <Box width="100%">
+                      {renderSampleSection(
+                        'Sample added',
+                        study.addedSamples.length,
+                        study.addedSamples,
+                        true,
+                        'left',
+                      )}
+                    </Box>
+                    <Box width="100%">
+                      {renderSampleSection(
+                        'Sample removed',
+                        study.removedSamples.length,
+                        study.removedSamples,
+                        false,
+                        'right',
+                      )}
+                    </Box>
                   </TwoColumnContainer>
                 ) : (
                   <>
-                    {renderSampleSection('Sample added', study.addedSamples.length, study.addedSamples, true)}
-                    {renderSampleSection('Sample removed', study.removedSamples.length, study.removedSamples, false)}
+                    {renderSampleSection(
+                      'Sample added',
+                      study.addedSamples.length,
+                      study.addedSamples,
+                      true,
+                    )}
+                    {renderSampleSection(
+                      'Sample removed',
+                      study.removedSamples.length,
+                      study.removedSamples,
+                      false,
+                    )}
                   </>
                 )}
               </AccordionDetails>
             </StudyAccordion>
-          )
+          );
         })}
       </StyledDialogContent>
 
       <StyledDialogActions>
-        <CustomButton variant='subtle' size='small' label='Cancel' onClick={onClose} />
-        <CustomButton variant='bold' size='small' label='Confirm' onClick={onConfirm} />
+        <CustomButton variant="subtle" size="small" label="Cancel" onClick={onClose} />
+        <CustomButton variant="bold" size="small" label="Confirm" onClick={onConfirm} />
       </StyledDialogActions>
     </StyledDialog>
-  )
+  );
 }
