@@ -10,7 +10,7 @@ import {
   AccordionDetails,
   styled,
 } from '@mui/material';
-import { X, ChevronDown } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useState } from 'react';
 import CustomButton from '../../../Common/Button';
 import CustomTypography from '../../../Common/Typography';
