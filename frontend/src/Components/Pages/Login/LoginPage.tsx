@@ -44,21 +44,21 @@ export default function LoginPage(): JSX.Element {
 
   return (
     <Box
-      display='flex'
-      flexDirection='column'
-      alignItems='center'
-      justifyContent='center'
-      width='100vw'
-      height='100vh'
+      display="flex"
+      flexDirection="column"
+      alignItems="center"
+      justifyContent="center"
+      width="100vw"
+      height="100vh"
     >
-      <CustomTypography variant='h1' style={{ marginBottom: '100px' }}>
+      <CustomTypography variant="h1" style={{ marginBottom: '100px' }}>
         Application Title
       </CustomTypography>
       <CustomButton
-        variant='bold'
-        size='medium'
+        variant="bold"
+        size="medium"
         loading={loading}
-        label='Login with CCIA'
+        label="Login with CCIA"
         onClick={handleLogin}
       />
     </Box>

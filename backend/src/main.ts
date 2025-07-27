@@ -17,10 +17,10 @@ dotenv.config();
 async function bootstrap() {
   const PORT: number = normalizePort(process.env.HTTP_PORT || process.env.PORT, 3001);
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
-  app.useLogger((app.get(WINSTON_MODULE_NEST_PROVIDER)));
+  app.useLogger(app.get(WINSTON_MODULE_NEST_PROVIDER));
   app.enableCors({ credentials: true });
   app.use(helmet());
-  app.use(compression())
+  app.use(compression());
   app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'tiny'));
 
   // Extend limit to 20mb for large payloads such as base64 image data
@@ -44,6 +44,5 @@ async function bootstrap() {
   await app.listen(PORT);
 
   console.log(`Application running on port ${PORT}`);
-
 }
 bootstrap();

@@ -14,9 +14,7 @@ function getDefaultConnectionConfiguration() {
         password: (0, string_util_1.normalizeString)(process.env.DB_PASSWORD),
         port: parseInt(process.env.DB_PORT, 10),
         user: (0, string_util_1.normalizeString)(process.env.DB_USERNAME),
-        ...(process.env.DB_SSL_CA
-            || process.env.DB_SSL_CERT
-            || process.env.DB_SSL_KEY
+        ...(process.env.DB_SSL_CA || process.env.DB_SSL_CERT || process.env.DB_SSL_KEY
             ? {
                 ssl: {
                     ...(process.env.DB_SSL_CA

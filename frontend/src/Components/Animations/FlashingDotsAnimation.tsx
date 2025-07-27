@@ -16,10 +16,7 @@ const dotFlashing = keyframes({
 });
 
 // eslint-disable-next-line @typescript-eslint/naming-convention
-const Dot = styled('div')<IProps>(({
-  theme,
-  colour,
-}) => ({
+const Dot = styled('div')<IProps>(({ theme, colour }) => ({
   position: 'relative',
   width: '4px',
   height: '4px',
@@ -52,9 +49,7 @@ const Container = styled('div')({
   gap: '3px',
 });
 
-export function FlashingDotsAnimation({
-  colour,
-}: IProps): JSX.Element {
+export function FlashingDotsAnimation({ colour }: IProps): JSX.Element {
   return (
     <Container>
       <DotLeft colour={colour} />

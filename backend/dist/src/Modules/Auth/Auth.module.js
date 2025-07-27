@@ -18,11 +18,7 @@ let AuthModule = class AuthModule {
 exports.AuthModule = AuthModule;
 exports.AuthModule = AuthModule = __decorate([
     (0, common_1.Module)({
-        imports: [
-            passport_1.PassportModule.register({ defaultStrategy: ['http-bearer'] }),
-            Users_module_1.UsersModule,
-            axios_1.HttpModule,
-        ],
+        imports: [passport_1.PassportModule.register({ defaultStrategy: ['http-bearer'] }), Users_module_1.UsersModule, axios_1.HttpModule],
         providers: [HTTPBearer_strategy_1.HTTPBearerStrategy, Auth_service_1.AuthService],
         exports: [passport_1.PassportModule, Auth_service_1.AuthService],
     })

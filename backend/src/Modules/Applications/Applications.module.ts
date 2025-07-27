@@ -3,7 +3,6 @@ import { ApplicationsService } from 'src/Services/Applications/Applications.serv
 import { ApplicationsController } from 'src/Controllers/applications.controller';
 import { ApplicationsClient } from 'src/Clients/Applications/Applications.client';
 
-
 @Module({
   controllers: [ApplicationsController],
   providers: [ApplicationsService, ApplicationsClient],

@@ -6,11 +6,7 @@ import { HTTPBearerStrategy } from 'src/Services/Auth/Strategies/HTTPBearer.stra
 import { UsersModule } from '../Users/Users.module';
 
 @Module({
-  imports: [
-    PassportModule.register({ defaultStrategy: ['http-bearer'] }),
-    UsersModule,
-    HttpModule,
-  ],
+  imports: [PassportModule.register({ defaultStrategy: ['http-bearer'] }), UsersModule, HttpModule],
   providers: [HTTPBearerStrategy, AuthService],
   exports: [PassportModule, AuthService],
 })

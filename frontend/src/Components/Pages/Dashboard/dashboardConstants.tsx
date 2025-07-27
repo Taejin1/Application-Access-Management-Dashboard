@@ -1,6 +1,6 @@
-import logoMiniSrc  from '../../Icons/logo_mini.svg';
-import geneSrc       from '../../Icons/Gene.svg';
-import vectorSrcImp  from '../../Icons/Vector.svg';
+import logoMiniSrc from '../../Icons/logo_mini.svg';
+import geneSrc from '../../Icons/Gene.svg';
+import vectorSrcImp from '../../Icons/Vector.svg';
 
 import { corePalette, chipColours } from '../../../Themes/colours';
 
@@ -19,7 +19,7 @@ export const filterOptions = [
 ] as const;
 
 export const applicationIcons: Record<string, { src: string; sx: object }> = {
-  'ZERODASH': {
+  ZERODASH: {
     src: logoMiniSrc,
     sx: {
       width: 20,
@@ -124,5 +124,5 @@ export const mockUsers = [
   },
 ];
 
-export const vectorSrc  = vectorSrcImp;
+export const vectorSrc = vectorSrcImp;
 export { corePalette, chipColours };

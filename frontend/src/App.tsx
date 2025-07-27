@@ -4,8 +4,8 @@ import DashboardPage from './Components/Pages/Dashboard/DashboardPage';
 import UserProfilePage from './Components/Pages/UserProfile/UserProfilePage';
 
 import { useState, useEffect } from 'react';
-import axios from 'axios'
-import { ICommonResp } from './Types/Common/Response.types'; 
+import axios from 'axios';
+import { ICommonResp } from './Types/Common/Response.types';
 import { IUser } from './Types/User/User.types';
 import { Group } from './Types/Auth/Group.types';
 import { Role } from './Types/Auth/Role.types';
@@ -50,33 +50,33 @@ export default function App(): JSX.Element {
   );
 }
 
-  // // States to hold responses
-  // const [groups, setGroups] = useState<ICommonResp<Group>[]>([]);
-  // const [groupUsers, setGroupUsers] = useState<IUser[]>([]);
+// // States to hold responses
+// const [groups, setGroups] = useState<ICommonResp<Group>[]>([]);
+// const [groupUsers, setGroupUsers] = useState<IUser[]>([]);
 
-  // const [roles, setRoles] = useState<ICommonResp<Role>[]>([]);
-  // const [roleUsers, setRoleUsers] = useState<IUser[]>([]);
+// const [roles, setRoles] = useState<ICommonResp<Role>[]>([]);
+// const [roleUsers, setRoleUsers] = useState<IUser[]>([]);
 
-  // const [scopes, setScopes] = useState<ICommonResp<Scope>[]>([]);
-  // const [roleScopes, setRoleScopes] = useState<ICommonResp<Scope>[]>([]);
+// const [scopes, setScopes] = useState<ICommonResp<Scope>[]>([]);
+// const [roleScopes, setRoleScopes] = useState<ICommonResp<Scope>[]>([]);
 
-  // const [sites, setSites] = useState<ICommonResp<string>[]>([]);
-  // const [siteUsers, setSiteUsers] = useState<IUser[]>([]);
+// const [sites, setSites] = useState<ICommonResp<string>[]>([]);
+// const [siteUsers, setSiteUsers] = useState<IUser[]>([]);
 
-  // const [studies, setStudies] = useState<ICommonResp<string>[]>([]);
-  // const [studyUsers, setStudyUsers] = useState<IUser[]>([]);
+// const [studies, setStudies] = useState<ICommonResp<string>[]>([]);
+// const [studyUsers, setStudyUsers] = useState<IUser[]>([]);
 
-  // const [allUsers, setAllUsers] = useState<IUserWithMetadata[]>([]);
-  // const [currentUser, setCurrentUser] = useState<IUserWithMetadata | null>(null);
-  // const [userById, setUserById] = useState<IUserWithMetadata | null>(null);
-  // const [userByAzureId, setUserByAzureId] = useState<IUserWithMetadata | null>(null);
+// const [allUsers, setAllUsers] = useState<IUserWithMetadata[]>([]);
+// const [currentUser, setCurrentUser] = useState<IUserWithMetadata | null>(null);
+// const [userById, setUserById] = useState<IUserWithMetadata | null>(null);
+// const [userByAzureId, setUserByAzureId] = useState<IUserWithMetadata | null>(null);
 
-  useEffect(() => {
-    async function fetchAll() {
-      try {
-        console.log('🔍 Testing new API routes...');
+useEffect(() => {
+  async function fetchAll() {
+    try {
+      console.log('🔍 Testing new API routes...');
 
-        // 1. Retrieve all applications
+      // 1. Retrieve all applications
       const allApplications = await applicationsClient.getAllApplications();
       console.log('✅ Applications:', allApplications);
 
@@ -88,95 +88,94 @@ export default function App(): JSX.Element {
       const userWithRolesAndScopes = await usersClient.getUserAppRoleScopes(exampleUserId);
       console.log('✅ Applications with Roles and Scopes:', userWithRolesAndScopes);
 
-        // Groups
-        // const groupsResp = await groupsClient.getAllGroups();
-        // setGroups(groupsResp);
-        // const groupUsersResp = await groupsClient.getUsersByGroupId(exampleGroupId);
-        // setGroupUsers(groupUsersResp);
+      // Groups
+      // const groupsResp = await groupsClient.getAllGroups();
+      // setGroups(groupsResp);
+      // const groupUsersResp = await groupsClient.getUsersByGroupId(exampleGroupId);
+      // setGroupUsers(groupUsersResp);
 
-        // // Roles
-        // const rolesResp = await rolesClient.getAllRoles();
-        // setRoles(rolesResp);
-        // const roleUsersResp = await rolesClient.getUsersByRoleId(exampleRoleId);
-        // setRoleUsers(roleUsersResp);
+      // // Roles
+      // const rolesResp = await rolesClient.getAllRoles();
+      // setRoles(rolesResp);
+      // const roleUsersResp = await rolesClient.getUsersByRoleId(exampleRoleId);
+      // setRoleUsers(roleUsersResp);
 
-        // // Scopes
-        // const scopesResp = await scopesClient.getAllScopes();
-        // setScopes(scopesResp);
-        // const roleScopesResp = await scopesClient.getScopesByRoleId(exampleRoleId);
-        // setRoleScopes(roleScopesResp);
+      // // Scopes
+      // const scopesResp = await scopesClient.getAllScopes();
+      // setScopes(scopesResp);
+      // const roleScopesResp = await scopesClient.getScopesByRoleId(exampleRoleId);
+      // setRoleScopes(roleScopesResp);
 
-        // Sites
-        // const sitesResp = await sitesClient.getAllSites();
-        // setSites(sitesResp);
-        // const siteUsersResp = await sitesClient.getUsersBySiteId(exampleSiteId);
-        // setSiteUsers(siteUsersResp);
+      // Sites
+      // const sitesResp = await sitesClient.getAllSites();
+      // setSites(sitesResp);
+      // const siteUsersResp = await sitesClient.getUsersBySiteId(exampleSiteId);
+      // setSiteUsers(siteUsersResp);
 
-        // Studies
-        // const studiesResp = await studiesClient.getAllStudies();
-        // setStudies(studiesResp);
-        // const studyUsersResp = await studiesClient.getUsersByStudyId(exampleStudyId);
-        // setStudyUsers(studyUsersResp);
+      // Studies
+      // const studiesResp = await studiesClient.getAllStudies();
+      // setStudies(studiesResp);
+      // const studyUsersResp = await studiesClient.getUsersByStudyId(exampleStudyId);
+      // setStudyUsers(studyUsersResp);
 
-        // Users
-        // const allUsersResp = await usersClient.getAllUsers();
-        // setAllUsers(allUsersResp);
+      // Users
+      // const allUsersResp = await usersClient.getAllUsers();
+      // setAllUsers(allUsersResp);
 
-        // const currentUserResp = await usersClient.getCurrentUser();
-        // setCurrentUser(currentUserResp);
+      // const currentUserResp = await usersClient.getCurrentUser();
+      // setCurrentUser(currentUserResp);
 
-        // const userByIdResp = await usersClient.getUserById(exampleUserId);
-        // setUserById(userByIdResp);
+      // const userByIdResp = await usersClient.getUserById(exampleUserId);
+      // setUserById(userByIdResp);
 
-        // const userByAzureIdResp = await usersClient.getUserByAzureId(exampleAzureUserId);
-        // setUserByAzureId(userByAzureIdResp);
-
-      } catch (error) {
-        console.error('API call failed:', error);
-      }
+      // const userByAzureIdResp = await usersClient.getUserByAzureId(exampleAzureUserId);
+      // setUserByAzureId(userByAzureIdResp);
+    } catch (error) {
+      console.error('API call failed:', error);
     }
+  }
 
-    fetchAll();
-  }, []);
+  fetchAll();
+}, []);
 
-  // return (
-  //   <div style={{ padding: 20 }}>
-  //     <h2>Groups</h2>
-  //     <pre>{JSON.stringify(groups, null, 2)}</pre>
-  //     <h3>Users in Group {exampleGroupId}</h3>
-  //     <pre>{JSON.stringify(groupUsers, null, 2)}</pre>
+// return (
+//   <div style={{ padding: 20 }}>
+//     <h2>Groups</h2>
+//     <pre>{JSON.stringify(groups, null, 2)}</pre>
+//     <h3>Users in Group {exampleGroupId}</h3>
+//     <pre>{JSON.stringify(groupUsers, null, 2)}</pre>
 
-  //     <h2>Roles</h2>
-  //     <pre>{JSON.stringify(roles, null, 2)}</pre>
-  //     <h3>Users with Role {exampleRoleId}</h3>
-  //     <pre>{JSON.stringify(roleUsers, null, 2)}</pre>
+//     <h2>Roles</h2>
+//     <pre>{JSON.stringify(roles, null, 2)}</pre>
+//     <h3>Users with Role {exampleRoleId}</h3>
+//     <pre>{JSON.stringify(roleUsers, null, 2)}</pre>
 
-  //     <h2>Scopes</h2>
-  //     <pre>{JSON.stringify(scopes, null, 2)}</pre>
-  //     <h3>Scopes for Role {exampleRoleId}</h3>
-  //     <pre>{JSON.stringify(roleScopes, null, 2)}</pre>
+//     <h2>Scopes</h2>
+//     <pre>{JSON.stringify(scopes, null, 2)}</pre>
+//     <h3>Scopes for Role {exampleRoleId}</h3>
+//     <pre>{JSON.stringify(roleScopes, null, 2)}</pre>
 
-  //     {/* <h2>Sites</h2>
-  //     <pre>{JSON.stringify(sites, null, 2)}</pre>
-  //     <h3>Users in Site {exampleSiteId}</h3>
-  //     <pre>{JSON.stringify(siteUsers, null, 2)}</pre>
+//     {/* <h2>Sites</h2>
+//     <pre>{JSON.stringify(sites, null, 2)}</pre>
+//     <h3>Users in Site {exampleSiteId}</h3>
+//     <pre>{JSON.stringify(siteUsers, null, 2)}</pre>
 
-  //     <h2>Studies</h2>
-  //     <pre>{JSON.stringify(studies, null, 2)}</pre>
-  //     <h3>Users in Study {exampleStudyId}</h3>
-  //     <pre>{JSON.stringify(studyUsers, null, 2)}</pre> */}
+//     <h2>Studies</h2>
+//     <pre>{JSON.stringify(studies, null, 2)}</pre>
+//     <h3>Users in Study {exampleStudyId}</h3>
+//     <pre>{JSON.stringify(studyUsers, null, 2)}</pre> */}
 
-  //     <h2>Users</h2>
-  //     <h3>All Users</h3>
-  //     <pre>{JSON.stringify(allUsers, null, 2)}</pre>
+//     <h2>Users</h2>
+//     <h3>All Users</h3>
+//     <pre>{JSON.stringify(allUsers, null, 2)}</pre>
 
-  //     <h3>Current User</h3>
-  //     <pre>{JSON.stringify(currentUser, null, 2)}</pre>
+//     <h3>Current User</h3>
+//     <pre>{JSON.stringify(currentUser, null, 2)}</pre>
 
-  //     <h3>User by ID ({exampleUserId})</h3>
-  //     <pre>{JSON.stringify(userById, null, 2)}</pre>
+//     <h3>User by ID ({exampleUserId})</h3>
+//     <pre>{JSON.stringify(userById, null, 2)}</pre>
 
-  //     <h3>User by Azure ID ({exampleAzureUserId})</h3>
-  //     <pre>{JSON.stringify(userByAzureId, null, 2)}</pre>
-  //   </div>
-  // );
+//     <h3>User by Azure ID ({exampleAzureUserId})</h3>
+//     <pre>{JSON.stringify(userByAzureId, null, 2)}</pre>
+//   </div>
+// );

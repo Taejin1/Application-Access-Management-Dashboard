@@ -13,4 +13,4 @@ export const userGroups = [
   'CancerGeneticists',
   'ClinicalFellows',
 ] as const;
-export type Group = typeof userGroups[number];
+export type Group = (typeof userGroups)[number];

@@ -1,9 +1,7 @@
-import { Injectable } from "@nestjs/common";
-import { ExampleClient } from "src/Clients/example.client";
+import { Injectable } from '@nestjs/common';
+import { ExampleClient } from 'src/Clients/example.client';
 
 @Injectable()
 export class ExampleService {
-  constructor(
-    private readonly exampleClient: ExampleClient,
-  ) {}
+  constructor(private readonly exampleClient: ExampleClient) {}
 }

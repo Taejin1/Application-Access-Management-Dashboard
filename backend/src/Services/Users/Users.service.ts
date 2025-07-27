@@ -16,7 +16,6 @@ export class UsersService {
     private readonly httpService: HttpService,
   ) {}
 
-
   public async getCurrentUser(token: string): Promise<IUserWithMetadata | null> {
     const baseurl = `${normalizeString(process.env.AUTH_BASE_API)}/users/me`;
     const resp = await this.httpService.axiosRef.get<IUserWithMetadata>(baseurl, {
@@ -76,8 +75,11 @@ export class UsersService {
     return this.usersClient.updateUserScopes(userId, scopeName, access);
   }
 
-  async updateUserSampleAccess(userId: string, studyId: string, samples: { biosample_id: string; is_readonly: boolean }[],): Promise<void> {
+  async updateUserSampleAccess(
+    userId: string,
+    studyId: string,
+    samples: { biosample_id: string; is_readonly: boolean }[],
+  ): Promise<void> {
     return this.usersClient.updateUserSampleAccess(userId, studyId, samples);
   }
-
 }

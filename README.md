@@ -1,4 +1,5 @@
 # 🛡️ Application Access Management Dashboard
+
 A secure, responsive, and user-friendly dashboard to manage user access to genomic applications and datasets for a clinical curation platform. Developed for COMP3900 at UNSW in collaboration with the Children’s Cancer Institute, the dashboard streamlines access control and enhances security for sensitive paediatric cancer data.
 
 ---
@@ -21,6 +22,7 @@ A secure, responsive, and user-friendly dashboard to manage user access to genom
 ---
 
 ## 📖 Background
+
 Managing access to clinical genomic data involves challenges around legal compliance, permission complexity, operational efficiency, and auditability. Without a proper tool, this process becomes inefficient, especially in sensitive medical environments.
 
 To address these concerns, we developed a comprehensive Access Management Dashboard for administrators of a clinical curation platform. It enables viewing, assigning, and revoking access to both applications and genomic sample datasets, all within a React-based user-friendly interface.
@@ -41,13 +43,16 @@ To address these concerns, we developed a comprehensive Access Management Dashbo
 
 ## 🖼️ Screenshots
 
-### User Dashboard  
+### User Dashboard
+
 ![User Dashboard](assets/dashboard.png)
 
-### Application Access Editor  
+### Application Access Editor
+
 ![App Access Editor](assets/applications.png)
 
-### Sample-Level Access  
+### Sample-Level Access
+
 ![Sample Access View](assets/data.png)
 
 ---
@@ -55,16 +60,19 @@ To address these concerns, we developed a comprehensive Access Management Dashbo
 ## 🛠️ Tech Stack
 
 ### Frontend
+
 - React (SPA)
 - Material UI
 - TypeScript
 
 ### Backend
+
 - NestJS (TypeScript)
 - MySQL
 - RESTful API
 
 ### Tooling
+
 - Git & GitHub
 - Jira (Agile project management)
 - ESLint + Prettier
@@ -77,45 +85,49 @@ To address these concerns, we developed a comprehensive Access Management Dashbo
 ### Prerequisites
 
 Ensure the following frameworks are installed:
+
 - Node.js
 - npm
 - MySQL
 
-### Installation 
+### Installation
+
 1. Clone the Repository (Git)
 2. Install Dependecies (npm)
 3. Set up Environment Variables (.env)
 
 ### Running the App
+
 - Run **npm run start:dev** in both the backend and frontend directories!
 
 ## 🧑‍💻 Usage
+
 1. Login as an administrator (Authentication is not applicable for this project)
 
 2. Use the dashboard to:
+   - View user details
 
-    - View user details
+   - Filter/search by group, application, or study
 
-    - Filter/search by group, application, or study
-
-    - Click into a user profile
+   - Click into a user profile
 
 3. Modify access:
 
 4. Applications tab: Assign roles and scopes
 
 5. Data tab: Assign sample-level access per study
+   - Stage changes using the UI controls (give full, revoke, reset)
 
-    - Stage changes using the UI controls (give full, revoke, reset)
+   - Confirm updates via sticky footer and modal
 
-    - Confirm updates via sticky footer and modal
-
-    - Backend logs all access changes automatically
+   - Backend logs all access changes automatically
 
 ---
 
 ## 👥 Team
+
 **Team Genentry: 25T2-W13A-DATE**
+
 - **Scrum Master**: Ian Lin
 - **Product Owner**: Connie Du
 - **Frontend Developer**: Jonathan Pham
@@ -125,12 +137,14 @@ Ensure the following frameworks are installed:
 
 ---
 
-## 🤝 Contributing 
+## 🤝 Contributing
+
 This project is part of a course assignment and is not open to public contributions. However, forks for academic use are welcome. Bug reports can be submitted via GitHub Issues.
 
 ---
 
 ## 📄 License
+
 This project is released under the terms of the UNSW COMP3900 educational license. For commercial or external use, please contact the authors or the Children’s Cancer Institute.
 
 ---

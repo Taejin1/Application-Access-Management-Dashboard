@@ -1,6 +1,4 @@
-import {
-  Dispatch, SetStateAction, useEffect, useRef, useState,
-} from 'react';
+import { Dispatch, SetStateAction, useEffect, useRef, useState } from 'react';
 
 export interface IUseFetch<DataType> {
   loading: boolean;
@@ -84,15 +82,12 @@ export default function useFetch<DataType>(
     if (refresh) {
       refreshList();
     }
-  }, [
-    refresh,
-    page,
-    setRefresh,
-    fetchData,
-    setEmpty,
-  ]);
+  }, [refresh, page, setRefresh, fetchData, setEmpty]);
 
   return {
-    loading, error, list, setList,
+    loading,
+    error,
+    list,
+    setList,
   };
 }

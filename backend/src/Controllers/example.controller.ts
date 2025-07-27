@@ -3,8 +3,5 @@ import { ExampleService } from 'src/Services/example.service';
 
 @Controller('/auth')
 export class ExampleController {
-  constructor(
-    private readonly exampleService: ExampleService,
-  ) {}
-
+  constructor(private readonly exampleService: ExampleService) {}
 }

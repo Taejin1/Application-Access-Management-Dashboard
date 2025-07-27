@@ -18,10 +18,9 @@ export class GroupsClient {
   }
 
   async getGroupsByUserId(userId: string): Promise<{ id: string; name: string }[]> {
-  return this.knex('zcc_group')
-    .join('zcc_user_group_xref', 'zcc_group.id', 'zcc_user_group_xref.group_id')
-    .where('zcc_user_group_xref.user_id', userId)
-    .select('zcc_group.id', 'zcc_group.name');
-}
-
+    return this.knex('zcc_group')
+      .join('zcc_user_group_xref', 'zcc_group.id', 'zcc_user_group_xref.group_id')
+      .where('zcc_user_group_xref.user_id', userId)
+      .select('zcc_group.id', 'zcc_group.name');
+  }
 }
