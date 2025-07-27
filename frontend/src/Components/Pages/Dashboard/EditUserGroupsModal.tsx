@@ -83,7 +83,7 @@ const ALL_GROUPS = [
 // Converts backend group names to frontend display names
 function dbGroupsNamesToFrontend(dbGroups: string[]): string[] {
   const frontendGroupNames = dbGroups.map((groupname) => {
-    const match = ALL_GROUPS.find(([_, dbName]) => {
+    const match = ALL_GROUPS.find(([dbName]) => {
       return dbName === groupname;
     });
     if (match) {
@@ -98,7 +98,7 @@ function dbGroupsNamesToFrontend(dbGroups: string[]): string[] {
 // Converts frontend group names to backend database names
 function FrontendtoDBName(frontendGroups: string[]): string[] {
   const dbGroupNames = frontendGroups.map((groupname) => {
-    const match = ALL_GROUPS.find(([frontName, _]) => {
+    const match = ALL_GROUPS.find(([frontName]) => {
       return frontName === groupname;
     });
     if (match) {
@@ -202,7 +202,7 @@ export default function EditUserGroupsModal({
 
         {/* List of all groups with checkboxes */}
         <GroupsListContainer>
-          {ALL_GROUPS.map(([frontendName, _]) => {
+          {ALL_GROUPS.map(([frontendName]) => {
             const isSelected = selectedGroups.includes(frontendName);
             return (
               <GroupItem key={frontendName} selected={isSelected} onClick={() => {}}>
