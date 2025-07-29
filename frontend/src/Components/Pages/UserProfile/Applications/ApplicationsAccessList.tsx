@@ -53,7 +53,7 @@ export default function ApplicationsAccessList({ apps }) {
   const handleSaveGroups = async (newGroups: string[]) => {
     setUserGroups(newGroups);
     // so that useEffect will run on save
-    setReloadTrigger(prev => prev + 1);
+    setReloadTrigger((prev) => prev + 1);
   };
 
   // API request test useEffect

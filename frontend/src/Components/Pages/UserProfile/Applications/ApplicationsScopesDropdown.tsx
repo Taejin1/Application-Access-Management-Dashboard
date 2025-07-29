@@ -167,7 +167,7 @@ export default function ApplicationsScopesDropdown({
         .getUserAppRoleScopes(userId)
         .then((data) => {
           setScopes(data || []);
-          
+
           // roles for this specific application
           const app = data?.find((a: any) => a.appName === name);
           if (app) {
@@ -176,7 +176,7 @@ export default function ApplicationsScopesDropdown({
           } else {
             setUserRoles([]);
           }
-          
+
           setLoading(false);
         })
         .catch((err) => {
@@ -184,7 +184,7 @@ export default function ApplicationsScopesDropdown({
           setLoading(false);
         });
     }
-  }, [expanded, userId, name, reloadTrigger]); 
+  }, [expanded, userId, name, reloadTrigger]);
 
   // gets all the scopes that the user HAS access to
   useEffect(() => {

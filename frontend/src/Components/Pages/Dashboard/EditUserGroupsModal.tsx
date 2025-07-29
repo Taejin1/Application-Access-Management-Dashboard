@@ -87,7 +87,7 @@ function dbGroupsNamesToFrontend(dbGroups: string[]): string[] {
       return backendName === dbGroupName;
     });
     if (match) {
-      return match[0]; 
+      return match[0];
     } else {
       return dbGroupName;
     }
@@ -102,7 +102,7 @@ function FrontendtoDBName(frontendGroups: string[]): string[] {
       return frontendName === frontendGroupName;
     });
     if (match) {
-      return match[1]; 
+      return match[1];
     } else {
       return frontendGroupName;
     }
