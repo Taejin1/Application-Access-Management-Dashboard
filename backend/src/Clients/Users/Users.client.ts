@@ -3,6 +3,7 @@ import { Injectable, Inject } from '@nestjs/common';
 import { USER_KNEX_CONNECTION } from 'src/Modules/Knex/constants';
 import { IUser } from 'src/Models/User/User.model';
 import { randomUUID } from 'crypto';
+import { group } from 'console';
 
 @Injectable()
 export class UsersClient {
@@ -209,7 +210,11 @@ export class UsersClient {
 
   async updateUserGroups(userId: string, groups: string[]): Promise<any> {
     try {
-      await this.knex('zcc_user_group_xref').where('user_id', userId).delete();
+      // Get list of old group IDs
+      const oldGroupsResult = await this.knex('zcc_user_group_xref')
+        .where('user_id', userId)
+        .select('group_id');
+      const oldGroupIds = oldGroupsResult.map(row => row.group_id);
 
       // Get group ids from group names
       const groupIds = await Promise.all(
@@ -219,19 +224,120 @@ export class UsersClient {
             console.error(`Group not found in DB: ${groupName}`);
           }
           return group?.id;
-        }),
+        })
       );
 
-      const newGroups = groupIds.map((groupId) => ({
-        user_id: userId,
-        group_id: groupId,
-      }));
+      // Get roles and scopes that were granted through the old groups
+      const oldGroupRoles = [];
+      const oldGroupScopes = [];
+      
+      for (const oldGroupId of oldGroupIds) {
+        // Get roles for this old group
+        const roles = await this.knex('zcc_group_role_xref')
+          .where('group_id', oldGroupId)
+          .select('role_id');
 
-      if (newGroups.length > 0) {
+        // Get all scopes for each role
+        for (const role of roles) {
+          oldGroupRoles.push(role.role_id);
+          
+          const roleScopes = await this.knex('zcc_role_scope_xref')
+            .where('role_id', role.role_id)
+            .select('scope_id');
+          oldGroupScopes.push(...roleScopes);
+        }
+      }
+
+      // Remove duplicates from old groups
+      const uniqueOldGroupRoles = [...new Set(oldGroupRoles)];
+      const uniqueOldGroupScopes = [...new Set(oldGroupScopes.map(scope => scope.scope_id))];
+
+      // delete all old groups for the user 
+      await this.knex('zcc_user_group_xref')
+        .where('user_id', userId)
+        .delete();
+
+      // put the new groups in the db
+      if (groupIds.length > 0) {
+        const newGroups = groupIds.map(groupId => ({
+          user_id: userId,
+          group_id: groupId,
+        }));
         await this.knex('zcc_user_group_xref').insert(newGroups);
       }
 
-      return { userId, groups, newGroups };
+      // Get all roles and scopes for the new groups
+      const newRoles = [];
+      const newScopes = [];
+      
+      for (const groupId of groupIds) {
+        // Get roles for this group
+        const roles = await this.knex('zcc_group_role_xref')
+          .where('group_id', groupId)
+          .select('role_id');
+
+        // Get all scopes for each role 
+        for (const role of roles) {
+          newRoles.push(role.role_id);
+          
+          const roleScopes = await this.knex('zcc_role_scope_xref')
+            .where('role_id', role.role_id)
+            .select('scope_id');
+          newScopes.push(...roleScopes);
+        }
+      }
+
+      // Remove duplicate roles and scopes cause some roles have the same scopes
+      const uniqueNewRoles = [...new Set(newRoles)];
+      const uniqueNewScopes = [...new Set(newScopes.map(scope => scope.scope_id))];
+
+      // Add new roles that user doesn't have
+      for (const roleId of uniqueNewRoles) {
+        await this.knex('zcc_user_role_xref')
+          .insert({
+            user_id: userId,
+            role_id: roleId,
+          })
+          // if the role is already in the db, ignore it
+          .onConflict(['user_id', 'role_id']).ignore();
+      }
+
+      // Add new scopes that user doesn't have
+      for (const scopeId of uniqueNewScopes) {
+        await this.knex('zcc_user_scope_xref')
+          .insert({
+            user_id: userId,
+            scope_id: scopeId,
+          })
+          // if the scope is already in the db, ignore it
+          .onConflict(['user_id', 'scope_id']).ignore();
+      }
+
+      // Only remove roles that were part of old groups and are not in new groups
+      for (const oldRoleId of uniqueOldGroupRoles) {
+        if (!uniqueNewRoles.includes(oldRoleId)) {
+          await this.knex('zcc_user_role_xref')
+            .where({
+              user_id: userId,
+              role_id: oldRoleId,
+            })
+            .delete();
+        }
+      }
+
+      // Only remove scopes that were part of old groups and are not in new groups
+      for (const oldScopeId of uniqueOldGroupScopes) {
+        if (!uniqueNewScopes.includes(oldScopeId)) {
+          await this.knex('zcc_user_scope_xref')
+            .where({
+              user_id: userId,
+              scope_id: oldScopeId,
+            })
+            .delete();
+        }
+      }
+
+      return { userId, groups, groupIds };
     } catch (error) {
       console.error('Error updating user groups:', error);
       throw error;
