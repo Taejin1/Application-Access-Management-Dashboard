@@ -145,9 +145,12 @@ export class UsersClient {
 
     // Get samples user has access to
     const userSamples = await this.knex
-      .select('study_id', 'biosample_id', 'is_readonly')
+      .select('study_id', 'biosample_id')
       .from('zcc_user_access_control')
-      .where('user_id', userId)
+      .where({
+        user_id: userId,
+        is_readonly: 0,
+      })
       .whereNotNull('biosample_id');
 
     const userSampleSet = new Set(userSamples.map((s) => s.biosample_id));
@@ -263,16 +266,25 @@ export class UsersClient {
 
     try {
       for (const { biosample_id, is_readonly } of samples) {
-        await trx('zcc_user_access_control')
-          .insert({
+        const existingRow = await trx('zcc_user_access_control')
+          .where({ user_id: userId, study_id: studyId, biosample_id })
+          .first();
+
+        if (existingRow) {
+          // Row exists, update it
+          await trx('zcc_user_access_control')
+            .where({ user_id: userId, study_id: studyId, biosample_id })
+            .update({ is_readonly: is_readonly ? 1 : 0 });
+        } else {
+          // Row does not exist, insert it
+          await trx('zcc_user_access_control').insert({
             id: randomUUID(),
             user_id: userId,
             study_id: studyId,
             biosample_id,
             is_readonly: is_readonly ? 1 : 0,
-          })
-          .onConflict(['user_id', 'study_id', 'biosample_id'])
-          .merge({ is_readonly: is_readonly ? 1 : 0 });
+          });
+        }
       }
 
       await trx.commit();
