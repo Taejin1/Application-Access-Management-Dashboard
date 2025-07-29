@@ -3,7 +3,6 @@ import { Injectable, Inject } from '@nestjs/common';
 import { USER_KNEX_CONNECTION } from 'src/Modules/Knex/constants';
 import { IUser } from 'src/Models/User/User.model';
 import { randomUUID } from 'crypto';
-import { group } from 'console';
 
 @Injectable()
 export class UsersClient {
