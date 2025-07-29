@@ -14,7 +14,6 @@ import {
   Radio,
   RadioGroup,
   FormControlLabel,
-  Chip,
   IconButton,
   Divider,
 } from '@mui/material';
@@ -39,6 +38,7 @@ import EditUserGroupsModal from './EditUserGroupsModal';
 import ChipCell from './ChipCell';
 import useUserFilters, { SortField, SortDirection } from './useUserFilters';
 import { IUser } from '../../../Types/User/User.types';
+import { ScrollableSection } from '../../Common/ScrollableSection';
 
 const DashboardPage: React.FC = (): JSX.Element => {
   const navigate = useNavigate();
@@ -129,10 +129,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
 
   const closeSortMenu = () => setSortAnchorEl(null);
 
-  const toggleFilter = (option: string) =>
-    setSelectedFilters((prev) =>
-      prev.includes(option) ? prev.filter((o) => o !== option) : [...prev, option],
-    );
+
 
   // Toggle filters inside the filter popup (doesn't apply until saved)
   const toggleTempFilter = (opt: string) =>
@@ -293,15 +290,8 @@ const DashboardPage: React.FC = (): JSX.Element => {
               </S.EmptyState>
             )}
 
-            {pagedUsers.map((raw) => {
-              const u = raw as any;
-              const fullName = u.fullName ?? '';
-              const [first, ...rest] = fullName.trim().split(/\s+/);
-              const givenName = first;
-              const familyName = rest.join(' ');
-
-              const initials = ((givenName[0] ?? '') + (familyName[0] ?? '')).toUpperCase();
-
+            {pagedUsers.map((u: any) => {
+              const [givenName = '', familyName = ''] = (u.fullName ?? '').split(' ');
               const avatarUser: IUser = {
                 id: u.id,
                 email: u.email,
@@ -314,25 +304,20 @@ const DashboardPage: React.FC = (): JSX.Element => {
               return (
                 <S.TableRow key={u.id} onClick={() => navigate(`users/${u.id}`)}>
                   <S.UserCell>
-                    <CustomAvatar
-                      user={avatarUser}
-                      size="medium"
-                      avatarContent={
-                        <CustomTypography fontWeight="bold" fontSize="14px">
-                          {initials}
-                        </CustomTypography>
-                      }
-                    />
+                    <CustomAvatar user={avatarUser} size="medium" />
                     <S.UserInfo>
                       <CustomTypography variant="bodyRegular" fontWeight="medium">
-                        {fullName}
+                        {u.fullName}
                       </CustomTypography>
                       <CustomTypography variant="bodySmall" color={corePalette.grey100}>
                         {u.email}
                       </CustomTypography>
                     </S.UserInfo>
                   </S.UserCell>
-                  <S.StatusCell>{getStatusChip(u.status)}</S.StatusCell>
+
+                  <S.StatusCell>
+                    {getStatusChip(u.status)}
+                  </S.StatusCell>
 
                   <S.GroupCell
                     ref={(el: HTMLElement | null) => {
@@ -341,7 +326,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
                   >
                     <ChipCell
                       items={u.groups ?? []}
-                      getChipProps={(group) => ({
+                      getChipProps={group => ({
                         colour: corePalette.grey200,
                         backgroundColour: corePalette.grey30,
                       })}
@@ -352,11 +337,9 @@ const DashboardPage: React.FC = (): JSX.Element => {
                   <S.ApplicationsCell>
                     <ChipCell
                       items={u.applications ?? []}
-                      getChipProps={(app) => {
-                        // normalise to the same key
+                      getChipProps={app => {
                         const key = app.trim().toUpperCase();
                         const iconEntry = applicationIcons[key];
-
                         return {
                           colour: corePalette.grey200,
                           backgroundColour: corePalette.grey30,
@@ -372,14 +355,13 @@ const DashboardPage: React.FC = (): JSX.Element => {
                   <S.StudiesCell>
                     <ChipCell
                       items={u.studies ?? []}
-                      getChipProps={(study) => ({
+                      getChipProps={study => ({
                         colour: chipColours.chipGreyText,
                         backgroundColour: chipColours.chipGreyBg,
                       })}
                       maxWidth={280}
                     />
-
-                    <IconButton size="small" onClick={(e) => handleMenuClick(e, u.id)}>
+                    <IconButton size="small" onClick={e => handleMenuClick(e, u.id)}>
                       <EllipsisVertical />
                     </IconButton>
                   </S.StudiesCell>
@@ -474,62 +456,47 @@ const DashboardPage: React.FC = (): JSX.Element => {
             </CustomTypography>
           ) : (
             tempFilters.map((f) => (
-              <Chip
+              <CustomChip
                 key={f}
                 label={f}
                 onDelete={() => toggleTempFilter(f)}
                 deleteIcon={<Box component="img" src={vectorSrc} sx={{ width: 12, height: 12 }} />}
-                sx={{
-                  bgcolor: '#ECF0F3',
-                  border: '1px solid #CED8E2',
-                  borderRadius: '4px',
-                  color: '#273957',
-                  fontFamily: 'Roboto',
-                  fontSize: 12,
-                  fontWeight: 700,
-                  lineHeight: '130%',
-                  letterSpacing: '0.24px',
-                  textTransform: 'uppercase',
-                  height: 24,
-                  '.MuiChip-deleteIcon': { marginLeft: -0.5 },
-                }}
+                pill
+                size="small"
+                colour={corePalette.offBlack100}
+                backgroundColour="#ECF0F3"
               />
             ))
           )}
         </S.HeaderChips>
 
-        <Box
-          display="flex"
-          flexDirection="column"
-          gap="16px"
-          p="16px 20px"
-          sx={{ maxHeight: 436, overflowY: 'auto' }}
-        >
-          {groups.map((group) => {
-            const opt = group.name;
-            const checked = tempFilters.includes(opt);
-            return (
-              <Box
-                key={opt}
-                display="flex"
-                alignItems="center"
-                gap="8px"
-                height={24}
-                px="8px"
-                sx={{ borderRadius: '4px', backgroundColor: checked ? '#E8F8EF' : 'transparent' }}
-              >
-                <Checkbox
-                  checked={checked}
-                  onChange={() => toggleTempFilter(opt)}
-                  sx={{ p: 0, '&.Mui-checked': { color: '#19A55F' } }}
-                />
-                <Box component="span" sx={{ fontFamily: 'Roboto', fontSize: 14, color: '#273957' }}>
-                  {opt}
+        <ScrollableSection style={{ maxHeight: 436, width: '100%' }}>
+          <Box display="flex" flexDirection="column" gap="16px" p="16px 20px">
+            {groups.map((group) => {
+              const checked = tempFilters.includes(group.name);
+              return (
+                <Box
+                  key={group.name}
+                  display="flex"
+                  alignItems="center"
+                  gap="8px"
+                  height={24}
+                  px="8px"
+                  sx={{ borderRadius: '4px', backgroundColor: checked ? '#E8F8EF' : 'transparent' }}
+                >
+                  <Checkbox
+                    checked={checked}
+                    onChange={() => toggleTempFilter(group.name)}
+                    sx={{ p: 0, '&.Mui-checked': { color: '#19A55F' } }}
+                  />
+                  <Box component="span" sx={{ fontFamily: 'Roboto', fontSize: 14, color: '#273957' }}>
+                    {group.name}
+                  </Box>
                 </Box>
-              </Box>
-            );
-          })}
-        </Box>
+              );
+            })}
+          </Box>
+        </ScrollableSection>
 
         <S.MenuFooter>
           <S.CancelBtn onClick={closeFilterMenu}>Cancel</S.CancelBtn>
@@ -554,48 +521,49 @@ const DashboardPage: React.FC = (): JSX.Element => {
         transformOrigin={{ vertical: 'top', horizontal: 'left' }}
         slotProps={{ paper: { sx: { width: 385, borderRadius: 8 } } }}
       >
-        <Box p="16px 20px" sx={{ maxHeight: 436, overflowY: 'auto' }}>
-          <RadioGroup
-            value={tempSort}
-            onChange={(e) => setTempSort(e.target.value as 'fullName' | 'status' | 'name')}
-          >
-            {[
-              ['fullName', 'Name'],
-              ['status', 'Status'],
-            ].map(([val, label]) => (
-              <FormControlLabel
-                key={val}
-                value={val}
-                control={<Radio sx={{ p: 0, mr: '4px', '&.Mui-checked': { color: '#19A55F' } }} />}
-                label={label}
-                sx={{ gap: 0 }}
-              />
-            ))}
-          </RadioGroup>
+        <ScrollableSection style={{ maxHeight: 436, width: '100%' }}>
+          <Box p="16px 20px">
+            <RadioGroup
+              value={tempSort}
+              onChange={e => setTempSort(e.target.value as 'fullName' | 'status' | 'name')}
+            >
+              {[
+                ['fullName', 'Name'],
+                ['status', 'Status'],
+              ].map(([val, label]) => (
+                <FormControlLabel
+                  key={val}
+                  value={val}
+                  control={<Radio sx={{ p: 0, mr: '4px', '&.Mui-checked': { color: '#19A55F' } }} />}
+                  label={label}
+                  sx={{ gap: 0 }}
+                />
+              ))}
+            </RadioGroup>
 
-          {/* direction selector */}
-          <Box mt={2} mb={1}>
-            <CustomTypography variant="label" color={corePalette.grey100}>
-              Order
-            </CustomTypography>
+            <Box mt={2} mb={1}>
+              <CustomTypography variant="label" color={corePalette.grey100}>
+                Order
+              </CustomTypography>
+            </Box>
+            <RadioGroup
+              row
+              value={tempSortDirection}
+              onChange={e => setTempSortDirection(e.target.value as 'asc' | 'desc')}
+            >
+              <FormControlLabel
+                value="asc"
+                control={<Radio sx={{ p: 0, mr: '4px', '&.Mui-checked': { color: '#19A55F' } }} />}
+                label="Ascending"
+              />
+              <FormControlLabel
+                value="desc"
+                control={<Radio sx={{ p: 0, mr: '4px', '&.Mui-checked': { color: '#19A55F' } }} />}
+                label="Descending"
+              />
+            </RadioGroup>
           </Box>
-          <RadioGroup
-            row
-            value={tempSortDirection}
-            onChange={(e) => setTempSortDirection(e.target.value as 'asc' | 'desc')}
-          >
-            <FormControlLabel
-              value="asc"
-              control={<Radio sx={{ p: 0, mr: '4px', '&.Mui-checked': { color: '#19A55F' } }} />}
-              label="Ascending"
-            />
-            <FormControlLabel
-              value="desc"
-              control={<Radio sx={{ p: 0, mr: '4px', '&.Mui-checked': { color: '#19A55F' } }} />}
-              label="Descending"
-            />
-          </RadioGroup>
-        </Box>
+        </ScrollableSection>
 
         <S.MenuFooter>
           <S.CancelBtn onClick={closeSortMenu}>Cancel</S.CancelBtn>

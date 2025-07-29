@@ -48,6 +48,8 @@ export const CancelBtn = styled(Button)({
   background: '#ECF0F3',
   color: '#000000',
   textTransform: 'none',
+  '&:hover': { backgroundColor: corePalette.grey50},
+  '&:active': { backgroundColor: '#ECF0F3'},
 });
 
 export const SaveBtn = styled(Button)({
