@@ -11,7 +11,7 @@ import {
   styled,
 } from '@mui/material';
 import { X } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import CustomButton from '../../../Common/Button';
 import CustomTypography from '../../../Common/Typography';
 import { corePalette } from '../../../../Themes/colours';
@@ -104,10 +104,30 @@ const SampleChangeText = styled(CustomTypography)({
 
 const NetChangeText = styled(CustomTypography)<{ isPositive?: boolean }>(({ isPositive }) => ({
   color: isPositive ? corePalette.green150 : corePalette.red200,
-  fontSize: '16px',
+  fontSize: '14px',
   fontWeight: 500,
   marginLeft: 'auto',
 }));
+
+const NetChangeContainer = styled(Box)({
+  marginLeft: 'auto',
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-end',
+  gap: '2px',
+});
+
+const AddedText = styled(CustomTypography)({
+  color: corePalette.green150,
+  fontSize: '14px',
+  fontWeight: 500,
+});
+
+const RemovedText = styled(CustomTypography)({
+  color: corePalette.red200,
+  fontSize: '14px',
+  fontWeight: 500,
+});
 
 const SampleSection = styled(Box)<{ columnPosition?: 'left' | 'right' }>(({ columnPosition }) => ({
   margin: '0px',
@@ -205,18 +225,43 @@ export default function ConfirmAccessModal({
 }: ConfirmAccessModalProps): JSX.Element {
   const [expandedStudy, setExpandedStudy] = useState<string | null>(null);
 
+  // makes sure modal returns to closed state when modal closes
+  useEffect(() => {
+    if (!open) {
+      setExpandedStudy(null);
+    }
+  }, [open]);
+
   // Handler to toggle study expansion
   const handleStudyToggle = (studyId: string) => {
     setExpandedStudy(expandedStudy === studyId ? null : studyId);
   };
 
   // Function to calculate net change in sample count
-  const getNetChange = (oldCount: number, newCount: number) => {
+  const getNetChange = (
+    oldCount: number,
+    newCount: number,
+    addedCount: number,
+    removedCount: number,
+  ) => {
     const diff = newCount - oldCount;
+
+    // if equal things are added and removed
+    if (addedCount > 0 && removedCount > 0) {
+      return {
+        value: diff,
+        isPositive: true,
+        hasMultipleLines: true,
+        addedText: `+${addedCount} Samples`,
+        removedText: `-${removedCount} Samples`,
+      };
+    }
+
     return {
       value: diff,
       text: diff > 0 ? `+${diff} Samples` : `${diff} Samples`,
       isPositive: diff > 0,
+      hasMultipleLines: false,
     };
   };
 
@@ -233,14 +278,20 @@ export default function ConfirmAccessModal({
     const maxRows = 6;
     const columns = Math.ceil(samples.length / maxRows) || 1;
     const totalCells = maxRows * columns;
-    const sampleCells = samples.map((sample, index) => (
-      <SampleCell key={index}>
-        <span style={{ color: corePalette.offBlack100, display: 'inline', marginLeft: 12 }}>
-          010-1089
-        </span>
-        <span style={{ color: corePalette.grey100, display: 'inline' }}>S1XXXX</span>
-      </SampleCell>
-    ));
+    const sampleCells = samples.map((sample, index) => {
+      const [first, ...restParts] = sample.split('_');
+      const rest = restParts.join('_');
+
+      return (
+        <SampleCell key={index}>
+          <span style={{ color: corePalette.offBlack100, display: 'inline', marginLeft: 12 }}>
+            {first}
+          </span>
+          <span style={{ color: corePalette.grey100, display: 'inline' }}>{rest}</span>
+        </SampleCell>
+      );
+    });
+
     // to fill up the empty cells otherwise it fills up weirdly
     const emptyCells = Array.from({ length: totalCells - sampleCells.length }).map((_, index) => (
       <SampleCell key={`emptycell-${index}`} />
@@ -280,7 +331,12 @@ export default function ConfirmAccessModal({
         </CustomTypography>
 
         {studyChanges.map((study) => {
-          const netChange = getNetChange(study.oldCount, study.newCount);
+          const netChange = getNetChange(
+            study.oldCount,
+            study.newCount,
+            study.addedSamples.length,
+            study.removedSamples.length,
+          );
           const isExpanded = expandedStudy === study.id;
           const hasAddedSamples = study.addedSamples.length > 0;
           const hasRemovedSamples = study.removedSamples.length > 0;
@@ -304,7 +360,16 @@ export default function ConfirmAccessModal({
                   <SampleChangeText>
                     {study.oldCount} → {study.newCount} Samples
                   </SampleChangeText>
-                  <NetChangeText isPositive={netChange.isPositive}>{netChange.text}</NetChangeText>
+                  {netChange.hasMultipleLines ? (
+                    <NetChangeContainer>
+                      <AddedText>{netChange.addedText}</AddedText>
+                      <RemovedText>{netChange.removedText}</RemovedText>
+                    </NetChangeContainer>
+                  ) : (
+                    <NetChangeText isPositive={netChange.isPositive}>
+                      {netChange.text}
+                    </NetChangeText>
+                  )}
                 </StudyInfo>
               </StudyAccordionSummary>
 
