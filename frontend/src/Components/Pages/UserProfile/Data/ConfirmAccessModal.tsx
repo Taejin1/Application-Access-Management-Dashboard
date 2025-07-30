@@ -282,7 +282,7 @@ export default function ConfirmAccessModal({
         <span style={{ color: corePalette.offBlack100, display: 'inline', marginLeft: 12}}>
           {first}
         </span>
-        <span style={{ color: '#596983', display: 'inline'}}>
+        <span style={{ color: corePalette.grey100, display: 'inline'}}>
           {rest}
         </span>
       </SampleCell>
