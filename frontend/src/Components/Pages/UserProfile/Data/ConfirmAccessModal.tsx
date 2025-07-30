@@ -238,9 +238,14 @@ export default function ConfirmAccessModal({
   };
 
   // Function to calculate net change in sample count
-  const getNetChange = (oldCount: number, newCount: number, addedCount: number, removedCount: number) => {
+  const getNetChange = (
+    oldCount: number,
+    newCount: number,
+    addedCount: number,
+    removedCount: number,
+  ) => {
     const diff = newCount - oldCount;
-    
+
     // if equal things are added and removed
     if (addedCount > 0 && removedCount > 0) {
       return {
@@ -251,7 +256,7 @@ export default function ConfirmAccessModal({
         removedText: `-${removedCount} Samples`,
       };
     }
-    
+
     return {
       value: diff,
       text: diff > 0 ? `+${diff} Samples` : `${diff} Samples`,
@@ -276,17 +281,16 @@ export default function ConfirmAccessModal({
     const sampleCells = samples.map((sample, index) => {
       const [first, ...restParts] = sample.split('_');
       const rest = restParts.join('_');
-    
+
       return (
-      <SampleCell key={index}>
-        <span style={{ color: corePalette.offBlack100, display: 'inline', marginLeft: 12}}>
-          {first}
-        </span>
-        <span style={{ color: corePalette.grey100, display: 'inline'}}>
-          {rest}
-        </span>
-      </SampleCell>
-    )});
+        <SampleCell key={index}>
+          <span style={{ color: corePalette.offBlack100, display: 'inline', marginLeft: 12 }}>
+            {first}
+          </span>
+          <span style={{ color: corePalette.grey100, display: 'inline' }}>{rest}</span>
+        </SampleCell>
+      );
+    });
 
     // to fill up the empty cells otherwise it fills up weirdly
     const emptyCells = Array.from({ length: totalCells - sampleCells.length }).map((_, index) => (
@@ -328,10 +332,10 @@ export default function ConfirmAccessModal({
 
         {studyChanges.map((study) => {
           const netChange = getNetChange(
-            study.oldCount, 
-            study.newCount, 
-            study.addedSamples.length, 
-            study.removedSamples.length
+            study.oldCount,
+            study.newCount,
+            study.addedSamples.length,
+            study.removedSamples.length,
           );
           const isExpanded = expandedStudy === study.id;
           const hasAddedSamples = study.addedSamples.length > 0;
@@ -362,7 +366,9 @@ export default function ConfirmAccessModal({
                       <RemovedText>{netChange.removedText}</RemovedText>
                     </NetChangeContainer>
                   ) : (
-                    <NetChangeText isPositive={netChange.isPositive}>{netChange.text}</NetChangeText>
+                    <NetChangeText isPositive={netChange.isPositive}>
+                      {netChange.text}
+                    </NetChangeText>
                   )}
                 </StudyInfo>
               </StudyAccordionSummary>
