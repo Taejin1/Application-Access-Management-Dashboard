@@ -221,6 +221,16 @@ const DataPermissionPage = (): JSX.Element => {
   const [toggledSamplesMap, setToggledSamplesMap] = useState<Map<string, Set<string>>>(new Map());
   const [originalSamplesMap, setOriginalSamplesMap] = useState<Map<string, Set<string>>>(new Map());
 
+  // Check if a study has samples that match the search term
+  const studyHasMatchingSamples = (study: Study, searchTerm: string): boolean => {
+    if (!searchTerm.trim()) return true;
+
+    const samples = study.sampleLists?.[0]?.samples || [];
+    return samples.some((sample: any) =>
+      sample.id.toLowerCase().includes(searchTerm.toLowerCase()),
+    );
+  };
+
   // Filter studies based on search input
   const getAccessDisplay = (
     studyId: string,
@@ -805,9 +815,16 @@ const DataPermissionPage = (): JSX.Element => {
         {studies.map((study) => {
           const hasChanges = modifiedStudies.has(study.id);
           const pendingLevel = pendingAccessLevels.get(study.id);
+          const hasMatches = studyHasMatchingSamples(study, searchValue);
 
           return (
-            <StudyAccordionContainer key={study.id}>
+            <StudyAccordionContainer
+              key={study.id}
+              sx={{
+                opacity: hasMatches ? 1 : 0.5,
+                transition: 'opacity 0.3s ease',
+              }}
+            >
               <StudyRow clickable={true} onClick={() => toggleDropdown(study.id)}>
                 <StudyIcon>
                   <IconContainer>
@@ -866,6 +883,7 @@ const DataPermissionPage = (): JSX.Element => {
                       return newMap;
                     });
                   }}
+                  searchValue={searchValue}
                 />
               )}
             </StudyAccordionContainer>

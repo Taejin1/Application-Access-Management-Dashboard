@@ -151,10 +151,29 @@ interface StudySampleDropdownProps {
   pendingToggle?: boolean;
   onSampleToggle?: (studyId: string, sampleId: string, selected: boolean) => void;
   clearPendingToggle?: () => void;
+  searchValue?: string;
 }
 
-// Format sample ID with grey second part
-const formatSampleId = (sampleId: string) => {
+// Function to highlight matching text with the correct color
+const highlightText = (text: string, searchTerm: string) => {
+  if (!searchTerm.trim()) return text;
+
+  const regex = new RegExp(`(${searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+  const parts = text.split(regex);
+
+  return parts.map((part, index) =>
+    regex.test(part) ? (
+      <span key={index} style={{ backgroundColor: '#d0fce6', fontWeight: 'bold' }}>
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+};
+
+// Format sample ID with grey second part and highlighting
+const formatSampleId = (sampleId: string, searchValue?: string) => {
   // Split by space or underscore, whichever comes first
   const spaceIndex = sampleId.indexOf(' ');
   const underscoreIndex = sampleId.indexOf('_');
@@ -173,13 +192,13 @@ const formatSampleId = (sampleId: string) => {
     const secondary = sampleId.substring(splitIndex);
     return (
       <SampleIdContainer>
-        <SampleIdPrimary>{primary}</SampleIdPrimary>
-        <SampleIdSecondary>{secondary}</SampleIdSecondary>
+        <SampleIdPrimary>{highlightText(primary, searchValue || '')}</SampleIdPrimary>
+        <SampleIdSecondary>{highlightText(secondary, searchValue || '')}</SampleIdSecondary>
       </SampleIdContainer>
     );
   }
 
-  return <SampleIdPrimary>{sampleId}</SampleIdPrimary>;
+  return <SampleIdPrimary>{highlightText(sampleId, searchValue || '')}</SampleIdPrimary>;
 };
 
 const StudySampleDropdown = ({
@@ -190,6 +209,7 @@ const StudySampleDropdown = ({
   onSampleToggle,
   pendingToggle,
   clearPendingToggle,
+  searchValue = '',
 }: StudySampleDropdownProps): JSX.Element => {
   const [sampleListExpanded, setSampleListExpanded] = useState(true);
 
@@ -341,7 +361,7 @@ const StudySampleDropdown = ({
                         }}
                       />
                     }
-                    label={formatSampleId(sample.id)}
+                    label={formatSampleId(sample.id, searchValue)}
                   />
                 </SampleCell>
               ))}
