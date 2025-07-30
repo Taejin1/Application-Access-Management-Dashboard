@@ -48,9 +48,12 @@ export default function ApplicationsAccessList({ apps }) {
   const { id } = useParams();
   const [userGroups, setUserGroups] = useState<string[]>([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
+  const [reloadTrigger, setReloadTrigger] = useState(0);
 
-  const handleSaveGroups = (newGroups: string[]) => {
+  const handleSaveGroups = async (newGroups: string[]) => {
     setUserGroups(newGroups);
+    // so that useEffect will run on save
+    setReloadTrigger((prev) => prev + 1);
   };
 
   // API request test useEffect
@@ -92,6 +95,7 @@ export default function ApplicationsAccessList({ apps }) {
               name={name}
               roles={roles}
               idx={idx}
+              reloadTrigger={reloadTrigger}
             />
           );
         })}

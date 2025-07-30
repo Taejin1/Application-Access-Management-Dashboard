@@ -82,14 +82,14 @@ const ALL_GROUPS = [
 
 // Converts backend group names to frontend display names
 function dbGroupsNamesToFrontend(dbGroups: string[]): string[] {
-  const frontendGroupNames = dbGroups.map((groupname) => {
-    const match = ALL_GROUPS.find(([dbName]) => {
-      return dbName === groupname;
+  const frontendGroupNames = dbGroups.map((dbGroupName) => {
+    const match = ALL_GROUPS.find(([frontendName, backendName]) => {
+      return backendName === dbGroupName;
     });
     if (match) {
       return match[0];
     } else {
-      return groupname;
+      return dbGroupName;
     }
   });
   return frontendGroupNames;
@@ -97,14 +97,14 @@ function dbGroupsNamesToFrontend(dbGroups: string[]): string[] {
 
 // Converts frontend group names to backend database names
 function FrontendtoDBName(frontendGroups: string[]): string[] {
-  const dbGroupNames = frontendGroups.map((groupname) => {
-    const match = ALL_GROUPS.find(([frontName]) => {
-      return frontName === groupname;
+  const dbGroupNames = frontendGroups.map((frontendGroupName) => {
+    const match = ALL_GROUPS.find(([frontendName, backendName]) => {
+      return frontendName === frontendGroupName;
     });
     if (match) {
       return match[1];
     } else {
-      return groupname;
+      return frontendGroupName;
     }
   });
   return dbGroupNames;

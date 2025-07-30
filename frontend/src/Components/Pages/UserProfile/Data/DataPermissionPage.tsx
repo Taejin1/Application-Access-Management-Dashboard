@@ -221,6 +221,16 @@ const DataPermissionPage = (): JSX.Element => {
   const [toggledSamplesMap, setToggledSamplesMap] = useState<Map<string, Set<string>>>(new Map());
   const [originalSamplesMap, setOriginalSamplesMap] = useState<Map<string, Set<string>>>(new Map());
 
+  // Check if a study has samples that match the search term
+  const studyHasMatchingSamples = (study: Study, searchTerm: string): boolean => {
+    if (!searchTerm.trim()) return true;
+
+    const samples = study.sampleLists?.[0]?.samples || [];
+    return samples.some((sample: any) =>
+      sample.id.toLowerCase().includes(searchTerm.toLowerCase()),
+    );
+  };
+
   // Filter studies based on search input
   const getAccessDisplay = (
     studyId: string,
@@ -391,14 +401,34 @@ const DataPermissionPage = (): JSX.Element => {
 
   // Reverts a single study's sample access to its original state
   const handleResetStudy = (studyId: string) => {
-    // Reset to original state
     const originalSet = originalSamplesMap.get(studyId) || new Set();
+
+    // Reset the toggled map for the UI labels
     setToggledSamplesMap((prev) => {
       const newMap = new Map(prev);
       newMap.set(studyId, new Set(originalSet));
       return newMap;
     });
 
+    // Force the dropdown to update by rebuilding the studies state
+    setStudies((prevStudies) =>
+      prevStudies.map((study) => {
+        if (study.id === studyId) {
+          // Create a new study object with a new sample list
+          const newSampleLists = study.sampleLists.map((list) => ({
+            ...list,
+            samples: list.samples.map((sample) => ({
+              ...sample,
+              selected: originalSet.has(sample.id),
+            })),
+          }));
+          return { ...study, sampleLists: newSampleLists };
+        }
+        return study;
+      }),
+    );
+
+    // Clear pending changes for this study
     setPendingToggle((prev) => {
       const newMap = new Map(prev);
       newMap.delete(studyId);
@@ -549,8 +579,25 @@ const DataPermissionPage = (): JSX.Element => {
 
   // Reverts all sample access changes across all studies
   const handleResetAllChanges = () => {
-    // Reset all studies to their original states
+    // Reset the main selection map
     setToggledSamplesMap(new Map(originalSamplesMap));
+
+    // Force all dropdowns to update by rebuilding the entire studies state
+    setStudies((prevStudies) =>
+      prevStudies.map((study) => {
+        const originalSet = originalSamplesMap.get(study.id) || new Set();
+        const newSampleLists = study.sampleLists.map((list) => ({
+          ...list,
+          samples: list.samples.map((sample) => ({
+            ...sample,
+            selected: originalSet.has(sample.id),
+          })),
+        }));
+        return { ...study, sampleLists: newSampleLists };
+      }),
+    );
+
+    // Clear all pending change states
     setModifiedStudies(new Set());
     setStudyChanges(new Map());
     setPendingToggle(new Map());
@@ -768,9 +815,16 @@ const DataPermissionPage = (): JSX.Element => {
         {studies.map((study) => {
           const hasChanges = modifiedStudies.has(study.id);
           const pendingLevel = pendingAccessLevels.get(study.id);
+          const hasMatches = studyHasMatchingSamples(study, searchValue);
 
           return (
-            <StudyAccordionContainer key={study.id}>
+            <StudyAccordionContainer
+              key={study.id}
+              sx={{
+                opacity: hasMatches ? 1 : 0.5,
+                transition: 'opacity 0.3s ease',
+              }}
+            >
               <StudyRow clickable={true} onClick={() => toggleDropdown(study.id)}>
                 <StudyIcon>
                   <IconContainer>
@@ -829,6 +883,7 @@ const DataPermissionPage = (): JSX.Element => {
                       return newMap;
                     });
                   }}
+                  searchValue={searchValue}
                 />
               )}
             </StudyAccordionContainer>

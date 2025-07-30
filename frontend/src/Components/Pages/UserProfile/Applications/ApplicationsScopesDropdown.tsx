@@ -16,6 +16,7 @@ interface ApplicationsScopesDropdownProps {
   name: string;
   roles: string[];
   idx: number;
+  reloadTrigger?: number;
 }
 
 const ApplicationWrapper = styled(Accordion)({
@@ -145,9 +146,11 @@ export default function ApplicationsScopesDropdown({
   name,
   roles,
   idx,
+  reloadTrigger = 0, // Add default value
 }: ApplicationsScopesDropdownProps) {
   const [expanded, setExpanded] = useState(false);
   const [scopes, setScopes] = useState<any[]>([]);
+  const [userRoles, setUserRoles] = useState<string[]>([]);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -164,6 +167,16 @@ export default function ApplicationsScopesDropdown({
         .getUserAppRoleScopes(userId)
         .then((data) => {
           setScopes(data || []);
+
+          // roles for this specific application
+          const app = data?.find((a: any) => a.appName === name);
+          if (app) {
+            const roleNames = app.roles.map((role: any) => role.roleName);
+            setUserRoles(roleNames);
+          } else {
+            setUserRoles([]);
+          }
+
           setLoading(false);
         })
         .catch((err) => {
@@ -171,7 +184,7 @@ export default function ApplicationsScopesDropdown({
           setLoading(false);
         });
     }
-  }, [expanded, userId]); //todo: understand expanded
+  }, [expanded, userId, name, reloadTrigger]);
 
   // gets all the scopes that the user HAS access to
   useEffect(() => {
@@ -249,7 +262,7 @@ export default function ApplicationsScopesDropdown({
           </Box>
 
           <ChipsRow>
-            {roles.map((role) => (
+            {userRoles.map((role) => (
               <CustomChip
                 key={role}
                 backgroundColour={
