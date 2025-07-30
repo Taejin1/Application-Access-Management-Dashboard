@@ -20,7 +20,7 @@ import {
 import {
   Search,
   SlidersHorizontal,
-  ArrowUpDown,
+  ArrowDownUp,
   ChevronDown,
   EllipsisVertical,
   UserCheck,
@@ -128,8 +128,6 @@ const DashboardPage: React.FC = (): JSX.Element => {
   };
 
   const closeSortMenu = () => setSortAnchorEl(null);
-
-
 
   // Toggle filters inside the filter popup (doesn't apply until saved)
   const toggleTempFilter = (opt: string) =>
@@ -250,7 +248,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
             label="Sort by"
             sx={{ border: 'none', color: '#000000' }}
             onClick={openSortMenu}
-            startIcon={<ArrowUpDown size={16} color="#000000" />}
+            startIcon={<ArrowDownUp size={16} color="#000000" />}
             endIcon={
               <Box component="span">
                 <ChevronDown size={16} color="#000000" />
@@ -315,9 +313,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
                     </S.UserInfo>
                   </S.UserCell>
 
-                  <S.StatusCell>
-                    {getStatusChip(u.status)}
-                  </S.StatusCell>
+                  <S.StatusCell>{getStatusChip(u.status)}</S.StatusCell>
 
                   <S.GroupCell
                     ref={(el: HTMLElement | null) => {
@@ -326,7 +322,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
                   >
                     <ChipCell
                       items={u.groups ?? []}
-                      getChipProps={group => ({
+                      getChipProps={(group) => ({
                         colour: corePalette.grey200,
                         backgroundColour: corePalette.grey30,
                       })}
@@ -337,7 +333,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
                   <S.ApplicationsCell>
                     <ChipCell
                       items={u.applications ?? []}
-                      getChipProps={app => {
+                      getChipProps={(app) => {
                         const key = app.trim().toUpperCase();
                         const iconEntry = applicationIcons[key];
                         return {
@@ -355,13 +351,13 @@ const DashboardPage: React.FC = (): JSX.Element => {
                   <S.StudiesCell>
                     <ChipCell
                       items={u.studies ?? []}
-                      getChipProps={study => ({
+                      getChipProps={(study) => ({
                         colour: chipColours.chipGreyText,
                         backgroundColour: chipColours.chipGreyBg,
                       })}
                       maxWidth={280}
                     />
-                    <IconButton size="small" onClick={e => handleMenuClick(e, u.id)}>
+                    <IconButton size="small" onClick={(e) => handleMenuClick(e, u.id)}>
                       <EllipsisVertical />
                     </IconButton>
                   </S.StudiesCell>
@@ -461,7 +457,6 @@ const DashboardPage: React.FC = (): JSX.Element => {
                 label={f}
                 onDelete={() => toggleTempFilter(f)}
                 deleteIcon={<Box component="img" src={vectorSrc} sx={{ width: 12, height: 12 }} />}
-                pill
                 size="small"
                 colour={corePalette.offBlack100}
                 backgroundColour="#ECF0F3"
@@ -471,7 +466,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
         </S.HeaderChips>
 
         <ScrollableSection style={{ maxHeight: 436, width: '100%' }}>
-          <Box display="flex" flexDirection="column" gap="16px" p="16px 20px">
+          <Box display="flex" flexDirection="column" gap="2px" p="16px 0px">
             {groups.map((group) => {
               const checked = tempFilters.includes(group.name);
               return (
@@ -480,7 +475,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
                   display="flex"
                   alignItems="center"
                   gap="8px"
-                  height={24}
+                  height={36}
                   px="8px"
                   sx={{ borderRadius: '4px', backgroundColor: checked ? '#E8F8EF' : 'transparent' }}
                 >
@@ -489,7 +484,10 @@ const DashboardPage: React.FC = (): JSX.Element => {
                     onChange={() => toggleTempFilter(group.name)}
                     sx={{ p: 0, '&.Mui-checked': { color: '#19A55F' } }}
                   />
-                  <Box component="span" sx={{ fontFamily: 'Roboto', fontSize: 14, color: '#273957' }}>
+                  <Box
+                    component="span"
+                    sx={{ fontFamily: 'Roboto', fontSize: 14, color: '#273957' }}
+                  >
                     {group.name}
                   </Box>
                 </Box>
@@ -499,16 +497,15 @@ const DashboardPage: React.FC = (): JSX.Element => {
         </ScrollableSection>
 
         <S.MenuFooter>
-          <S.CancelBtn onClick={closeFilterMenu}>Cancel</S.CancelBtn>
+          <S.CancelBtn variant="text" onClick={closeFilterMenu} label="Cancel" />
           <S.SaveBtn
             onClick={() => {
               setSelectedFilters(tempFilters);
               setCurrentPage(1);
               closeFilterMenu();
             }}
-          >
-            Save
-          </S.SaveBtn>
+            label="Save"
+          />
         </S.MenuFooter>
       </Menu>
 
@@ -525,7 +522,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
           <Box p="16px 20px">
             <RadioGroup
               value={tempSort}
-              onChange={e => setTempSort(e.target.value as 'fullName' | 'status' | 'name')}
+              onChange={(e) => setTempSort(e.target.value as 'fullName' | 'status' | 'name')}
             >
               {[
                 ['fullName', 'Name'],
@@ -534,7 +531,9 @@ const DashboardPage: React.FC = (): JSX.Element => {
                 <FormControlLabel
                   key={val}
                   value={val}
-                  control={<Radio sx={{ p: 0, mr: '4px', '&.Mui-checked': { color: '#19A55F' } }} />}
+                  control={
+                    <Radio sx={{ p: 0, mr: '4px', '&.Mui-checked': { color: '#19A55F' } }} />
+                  }
                   label={label}
                   sx={{ gap: 0 }}
                 />
@@ -549,16 +548,16 @@ const DashboardPage: React.FC = (): JSX.Element => {
             <RadioGroup
               row
               value={tempSortDirection}
-              onChange={e => setTempSortDirection(e.target.value as 'asc' | 'desc')}
+              onChange={(e) => setTempSortDirection(e.target.value as 'asc' | 'desc')}
             >
               <FormControlLabel
                 value="asc"
-                control={<Radio sx={{ p: 0, mr: '4px', '&.Mui-checked': { color: '#19A55F' } }} />}
+                control={<Radio sx={{ p: 0, mr: '-4px', '&.Mui-checked': { color: '#19A55F' } }} />}
                 label="Ascending"
               />
               <FormControlLabel
                 value="desc"
-                control={<Radio sx={{ p: 0, mr: '4px', '&.Mui-checked': { color: '#19A55F' } }} />}
+                control={<Radio sx={{ p: 0, mr: '-4px', '&.Mui-checked': { color: '#19A55F' } }} />}
                 label="Descending"
               />
             </RadioGroup>
@@ -566,7 +565,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
         </ScrollableSection>
 
         <S.MenuFooter>
-          <S.CancelBtn onClick={closeSortMenu}>Cancel</S.CancelBtn>
+          <S.CancelBtn variant="text" onClick={closeSortMenu} label="Cancel"></S.CancelBtn>
           <S.SaveBtn
             onClick={() => {
               setSelectedSort(tempSort);
@@ -574,9 +573,8 @@ const DashboardPage: React.FC = (): JSX.Element => {
               setSortDirection(tempSortDirection);
               closeSortMenu();
             }}
-          >
-            Save
-          </S.SaveBtn>
+            label="Save"
+          ></S.SaveBtn>
         </S.MenuFooter>
       </Menu>
 

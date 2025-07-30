@@ -1,6 +1,7 @@
-import { Box, Button, OutlinedInput, styled } from '@mui/material';
+import { Box, OutlinedInput, styled } from '@mui/material';
 import { corePalette } from '../../../Themes/colours';
 import { NAVBAR_HEIGHT } from '../../../Constants/Common/Dimensions.constants';
+import CustomButton from '../../Common/Button';
 
 // Main containers
 
@@ -27,44 +28,38 @@ export const HeaderChips = styled(Box)({
   flexWrap: 'wrap',
   padding: '4px',
   alignItems: 'center',
-  gap: '4px',
+  gap: '2px',
   borderRadius: '1px',
   border: '1px solid #CED8E2',
   background: '#FFFFFF',
   minHeight: 40,
+  maxWidth: 375,
+  marginLeft: 5,
 });
 
 // Buttons used inside menus
 
-export const CancelBtn = styled(Button)({
-  display: 'flex',
+export const CancelBtn = styled(CustomButton)({
   height: 32,
-  padding: '12px 16px',
-  justifyContent: 'center',
-  alignItems: 'center',
-  gap: '4px',
+  width: 77,
   borderRadius: 90,
-  minWidth: 77,
+  padding: '12px 16px',
   background: '#ECF0F3',
   color: '#000000',
   textTransform: 'none',
-  '&:hover': { backgroundColor: corePalette.grey50},
-  '&:active': { backgroundColor: '#ECF0F3'},
+  border: '1px solid transparent',
+  '&:hover': { backgroundColor: corePalette.grey50 },
 });
 
-export const SaveBtn = styled(Button)({
-  display: 'flex',
+export const SaveBtn = styled(CustomButton)({
   height: 32,
-  padding: '12px 16px',
-  justifyContent: 'center',
-  alignItems: 'center',
-  gap: '4px',
+  width: 64,
   borderRadius: 90,
-  minWidth: 64,
-  background: '#FFDD57',
+  padding: '12px 16px',
+  background: corePalette.yellow150,
   color: '#000000',
   textTransform: 'none',
-  '&:hover': { background: '#F5C940' },
+  '&:hover': { backgroundColor: corePalette.yellow200 },
 });
 
 export const MenuFooter = styled(Box)({
