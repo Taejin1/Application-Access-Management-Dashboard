@@ -1,5 +1,5 @@
 import { Box, IconButton, styled, InputAdornment, OutlinedInput } from '@mui/material';
-import { ChevronDown, Search } from 'lucide-react';
+import { Search, ChevronDown, RotateCcw } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import CustomButton from '../../../Common/Button';
 import CustomChip from '../../../Common/Chip';
@@ -10,6 +10,43 @@ import StudySampleDropdown from './StudySampleDropdown';
 import ConfirmAccessModal from './ConfirmAccessModal';
 import { usersClient } from '../../apiClients';
 import { useParams } from 'react-router-dom';
+import type { JSX } from 'react/jsx-runtime';
+
+interface Sample {
+  id: string;
+  selected: boolean;
+  [key: string]: unknown;
+}
+
+interface SampleList {
+  samples: Sample[];
+  [key: string]: unknown;
+}
+
+interface StudyChangeData {
+  oldCount: number;
+  newCount: number;
+  addedSamples: string[];
+  removedSamples: string[];
+}
+
+interface Study {
+  id: string;
+  name: string;
+  accessLevel: string;
+  sampleCount: string;
+  totalSamples: string;
+  firstSampleId: string;
+  sampleLists: SampleList[];
+}
+
+interface Role {
+  studies: Array<{
+    studyId: string;
+    studyName: string;
+    sampleLists?: SampleList[];
+  }>;
+}
 
 const PageContainer = styled(Box)({
   display: 'flex',
@@ -190,23 +227,6 @@ const StudyChipIcon = styled(Box)({
   justifyContent: 'center',
 });
 
-interface StudyChangeData {
-  oldCount: number;
-  newCount: number;
-  addedSamples: string[];
-  removedSamples: string[];
-}
-
-interface Study {
-  id: string;
-  name: any;
-  accessLevel: string;
-  sampleCount: any;
-  totalSamples: string;
-  firstSampleId: any;
-  sampleLists: any;
-}
-
 const DataPermissionPage = (): JSX.Element => {
   const [modifiedStudies, setModifiedStudies] = useState<Set<string>>(new Set());
   const [studyChanges, setStudyChanges] = useState<Map<string, StudyChangeData>>(new Map());
@@ -226,7 +246,7 @@ const DataPermissionPage = (): JSX.Element => {
     if (!searchTerm.trim()) return true;
 
     const samples = study.sampleLists?.[0]?.samples || [];
-    return samples.some((sample: any) =>
+    return samples.some((sample: Sample) =>
       sample.id.toLowerCase().includes(searchTerm.toLowerCase()),
     );
   };
@@ -303,12 +323,12 @@ const DataPermissionPage = (): JSX.Element => {
       const toggledMap = new Map();
       const originalMap = new Map();
 
-      data.forEach((role) => {
+      data.forEach((role: Role) => {
         role.studies.forEach((study) => {
           const rawSamples = study.sampleLists?.[0]?.samples ?? [];
-          const sampleIds = rawSamples.map((s: any) => s.id);
+          const sampleIds = rawSamples.map((s: Sample) => s.id);
           const selectedSet = new Set<string>();
-          rawSamples.forEach((s: any) => {
+          rawSamples.forEach((s: Sample) => {
             if (s.selected === true) {
               selectedSet.add(s.id);
             }
@@ -358,7 +378,7 @@ const DataPermissionPage = (): JSX.Element => {
     // Update toggled sample map
     setToggledSamplesMap((prev) => {
       const newMap = new Map(prev);
-      const sampleIds = study.sampleLists?.[0]?.samples?.map((s: any) => s.id) ?? [];
+      const sampleIds = study.sampleLists?.[0]?.samples?.map((s: Sample) => s.id) ?? [];
       const sampleSet = new Set<string>();
       if (giveFullAccess) {
         sampleIds.forEach((id) => sampleSet.add(id));
@@ -378,7 +398,7 @@ const DataPermissionPage = (): JSX.Element => {
 
     // Track changes for modal using original state for comparison
     const originalSelectedSet = originalSamplesMap.get(studyId) || new Set();
-    const sampleIds = study.sampleLists?.[0]?.samples?.map((s: any) => s.id) ?? [];
+    const sampleIds = study.sampleLists?.[0]?.samples?.map((s: Sample) => s.id) ?? [];
     const oldCount = originalSelectedSet.size;
     const newCount = giveFullAccess ? sampleIds.length : 0;
 
@@ -465,7 +485,8 @@ const DataPermissionPage = (): JSX.Element => {
     hasChanges: boolean,
   ) => {
     const allSampleIds =
-      studies.find((s) => s.id === studyId)?.sampleLists?.[0]?.samples?.map((s: any) => s.id) ?? [];
+      studies.find((s) => s.id === studyId)?.sampleLists?.[0]?.samples?.map((s: Sample) => s.id) ??
+      [];
     const selectedSampleIds = toggledSamplesMap.get(studyId) || new Set();
     const hasFullAccess =
       selectedSampleIds.size === allSampleIds.length &&
@@ -476,18 +497,29 @@ const DataPermissionPage = (): JSX.Element => {
     return (
       <ActionButtons onClick={(e) => e.stopPropagation()}>
         {hasChanges && (
-          <CustomButton
-            variant="text"
-            size="small"
-            label="Reset"
-            onClick={() => handleResetStudy(studyId)}
-            sx={{
-              color: corePalette.grey100,
-              '&:hover': {
-                backgroundColor: corePalette.grey30,
-              },
-            }}
-          />
+          <>
+            <CustomButton
+              variant="text"
+              size="small"
+              label="Reset"
+              onClick={() => handleResetStudy(studyId)}
+              startIcon={<RotateCcw size={16} />}
+              sx={{
+                color: corePalette.grey100,
+                '&:hover': {
+                  backgroundColor: corePalette.grey30,
+                },
+              }}
+            />
+            <Box
+              sx={{
+                width: '1px',
+                height: '24px',
+                backgroundColor: corePalette.grey50,
+                margin: '0 4px',
+              }}
+            />
+          </>
         )}
 
         <CustomButton
@@ -539,7 +571,7 @@ const DataPermissionPage = (): JSX.Element => {
         <IconButton size="small" onClick={() => toggleDropdown(studyId)}>
           <ChevronDown
             size={16}
-            color={corePalette.grey100} //todo: fix color
+            color={corePalette.grey100}
             style={{
               transform: expandedStudyId === studyId ? 'rotate(180deg)' : 'rotate(0deg)',
               transition: 'transform 0.2s ease',
@@ -641,7 +673,7 @@ const DataPermissionPage = (): JSX.Element => {
         const change = studyChanges.get(study.id);
         if (change) {
           const updatedSet = new Set<string>();
-          const sampleIds = study.sampleLists?.[0]?.samples?.map((s: any) => s.id) ?? [];
+          const sampleIds = study.sampleLists?.[0]?.samples?.map((s: Sample) => s.id) ?? [];
           if (change.newCount === 0) {
             newMap.set(study.id, new Set()); // No access
           } else if (change.newCount === sampleIds.length) {
@@ -664,7 +696,7 @@ const DataPermissionPage = (): JSX.Element => {
         const change = studyChanges.get(study.id);
         if (change) {
           const updatedSet = new Set<string>();
-          const sampleIds = study.sampleLists?.[0]?.samples?.map((s: any) => s.id) ?? [];
+          const sampleIds = study.sampleLists?.[0]?.samples?.map((s: Sample) => s.id) ?? [];
           if (change.newCount === 0) {
             newMap.set(study.id, new Set()); // No access
           } else if (change.newCount === sampleIds.length) {
@@ -841,6 +873,8 @@ const DataPermissionPage = (): JSX.Element => {
                   <CustomTypography
                     variant="bodyRegular"
                     fontWeight="medium"
+                    truncate
+                    tooltipText={study.name}
                     sx={{ color: corePalette.offBlack100 }}
                   >
                     {study.name}
@@ -917,6 +951,8 @@ const DataPermissionPage = (): JSX.Element => {
                     <CustomTypography
                       variant="bodySmall"
                       fontWeight="medium"
+                      truncate
+                      tooltipText={study.name}
                       sx={{ color: corePalette.offBlack100 }}
                     >
                       {study.name}
