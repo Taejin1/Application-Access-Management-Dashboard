@@ -9,6 +9,7 @@ const config = ({ mode }): UserConfigExport => {
 
   return defineConfig({
     plugins: [react(), viteTsconfigPaths()],
+
     server: {
       port: parseInt(process.env.PORT || '3333', 10),
       open: true,
@@ -26,6 +27,12 @@ const config = ({ mode }): UserConfigExport => {
     },
     build: {
       outDir: 'build',
+      commonjsOptions: {
+        include: [/node_modules/],
+      },
+    },
+    optimizeDeps: {
+      include: ['axios'],
     },
     ...(process.env.VITE_ENV === 'local'
       ? {
