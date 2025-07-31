@@ -6,7 +6,7 @@ import CustomTypography from '../../Common/Typography';
 import CustomChip from '../../Common/Chip';
 import { corePalette } from '../../../Themes/colours';
 import type { JSX } from 'react/jsx-runtime';
-import { usersClient } from '../apiClients';
+import { usersClient, groupsClient } from '../apiClients';
 
 const PopoverContent = styled(Box)({
   width: '400px',
@@ -63,53 +63,6 @@ interface EditUserGroupsModalProps {
   userId: string;
 }
 
-const ALL_GROUPS = [
-  ['Curator', 'Curators'],
-  ['Admin', 'Admins'],
-  ['Clinician', 'Clinicians'],
-  ['Superuser', 'Superusers'],
-  ['Viewer', 'Viewers'],
-  ['DAC', 'DACs'],
-  ['MTB Chair', 'MTBChairs'],
-  ['PDTC', 'PDTCUsers'],
-  ['Molecular Oncologist', 'MolecularOncologists'],
-  ['Cancer Geneticist', 'CancerGeneticists'],
-  ['Clinical Fellow', 'ClinicalFellows'],
-  ['Reviewer', 'Reviewers'],
-  ['MRD', 'MRD'],
-  ['App Viewer', 'AppViewer'],
-];
-
-// Converts backend group names to frontend display names
-function dbGroupsNamesToFrontend(dbGroups: string[]): string[] {
-  const frontendGroupNames = dbGroups.map((dbGroupName) => {
-    const match = ALL_GROUPS.find(([frontendName, backendName]) => {
-      return backendName === dbGroupName;
-    });
-    if (match) {
-      return match[0];
-    } else {
-      return dbGroupName;
-    }
-  });
-  return frontendGroupNames;
-}
-
-// Converts frontend group names to backend database names
-function FrontendtoDBName(frontendGroups: string[]): string[] {
-  const dbGroupNames = frontendGroups.map((frontendGroupName) => {
-    const match = ALL_GROUPS.find(([frontendName, backendName]) => {
-      return frontendName === frontendGroupName;
-    });
-    if (match) {
-      return match[1];
-    } else {
-      return frontendGroupName;
-    }
-  });
-  return dbGroupNames;
-}
-
 export default function EditUserGroupsModal({
   open,
   anchorEl,
@@ -118,11 +71,24 @@ export default function EditUserGroupsModal({
   currentGroups,
   userId,
 }: EditUserGroupsModalProps): JSX.Element {
-  // Stores the list of selected groups (frontend format)
   const [selectedGroups, setSelectedGroups] = useState<string[]>(currentGroups);
+  const [groups, setGroups] = useState<string[]>([]);
 
   useEffect(() => {
-    setSelectedGroups(dbGroupsNamesToFrontend(currentGroups));
+    async function fetchData() {
+      try {
+        const allGroups = await groupsClient.getAllGroups();
+        const groupNames = allGroups.map((group) => group.name);
+        setGroups(groupNames);
+      } catch (error) {
+        console.error('API call failed:', error);
+      }
+    }
+    fetchData();
+  }, []);
+
+  useEffect(() => {
+    setSelectedGroups(currentGroups);
   }, [currentGroups, open]);
 
   // Add/remove group from selection
@@ -139,8 +105,7 @@ export default function EditUserGroupsModal({
 
   // Save the selected groups to the backend and close the modal
   const handleSave = async () => {
-    const backendGroups = FrontendtoDBName(selectedGroups);
-    await usersClient.updateUserGroups(userId, backendGroups);
+    await usersClient.updateUserGroups(userId, selectedGroups);
     onSave(selectedGroups);
     onClose();
   };
@@ -202,15 +167,15 @@ export default function EditUserGroupsModal({
 
         {/* List of all groups with checkboxes */}
         <GroupsListContainer>
-          {ALL_GROUPS.map(([frontendName]) => {
-            const isSelected = selectedGroups.includes(frontendName);
+          {groups.map((group) => {
+            const isSelected = selectedGroups.includes(group);
             return (
-              <GroupItem key={frontendName} selected={isSelected} onClick={() => {}}>
+              <GroupItem key={group} selected={isSelected} onClick={() => {}}>
                 <Checkbox
                   checked={isSelected}
                   onChange={(e) => {
                     e.stopPropagation();
-                    handleToggleGroup(frontendName);
+                    handleToggleGroup(group);
                   }}
                   sx={{
                     padding: 0,
@@ -225,7 +190,7 @@ export default function EditUserGroupsModal({
                   fontWeight={isSelected ? 'medium' : 'regular'}
                   color={corePalette.offBlack100}
                 >
-                  {frontendName}
+                  {group}
                 </CustomTypography>
               </GroupItem>
             );
