@@ -1,9 +1,10 @@
 import { Popover, Box, Checkbox, styled } from '@mui/material';
-import { X } from 'lucide-react';
+import vectorSrcImp from '../../Icons/Vector.svg';
 import { useState, useEffect } from 'react';
 import CustomButton from '../../Common/Button';
 import CustomTypography from '../../Common/Typography';
 import CustomChip from '../../Common/Chip';
+import { ScrollableSection } from '../../Common/ScrollableSection';
 import { corePalette } from '../../../Themes/colours';
 import type { JSX } from 'react/jsx-runtime';
 import { usersClient } from '../apiClients';
@@ -26,12 +27,6 @@ const SelectedGroupsContainer = styled(Box)({
   borderBottom: `1px solid ${corePalette.grey30}`,
   minHeight: '60px',
   alignItems: 'center',
-});
-
-const GroupsListContainer = styled(Box)({
-  maxHeight: '280px',
-  overflowY: 'auto',
-  padding: '8px 0',
 });
 
 const GroupItem = styled(Box)<{ selected?: boolean }>(({ selected }) => ({
@@ -156,14 +151,8 @@ export default function EditUserGroupsModal({
       open={open}
       anchorEl={anchorEl}
       onClose={handleCancel}
-      anchorOrigin={{
-        vertical: 'top',
-        horizontal: 'center',
-      }}
-      transformOrigin={{
-        vertical: 'top',
-        horizontal: 'center',
-      }}
+      anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+      transformOrigin={{ vertical: 'top', horizontal: 'left' }}
       slotProps={{
         paper: {
           sx: {
@@ -194,45 +183,56 @@ export default function EditUserGroupsModal({
                 fontWeight="bold"
                 size="small"
                 onDelete={() => handleRemoveGroup(group)}
-                deleteIcon={<X size={12} />}
+                deleteIcon={
+                  <Box
+                    component="img"
+                    src={vectorSrcImp}
+                    alt="remove"
+                    sx={{ width: 12, height: 12 }}
+                  />
+                }
               />
             ))
           )}
         </SelectedGroupsContainer>
 
-        {/* List of all groups with checkboxes */}
-        <GroupsListContainer>
-          {ALL_GROUPS.map(([frontendName]) => {
-            const isSelected = selectedGroups.includes(frontendName);
-            return (
-              <GroupItem key={frontendName} selected={isSelected} onClick={() => {}}>
-                <Checkbox
-                  checked={isSelected}
-                  onChange={(e) => {
-                    e.stopPropagation();
-                    handleToggleGroup(frontendName);
-                  }}
-                  sx={{
-                    padding: 0,
-                    marginRight: '12px',
-                    '&.Mui-checked': {
-                      color: corePalette.green150,
-                    },
-                  }}
-                />
-                <CustomTypography
-                  variant="bodyRegular"
-                  fontWeight={isSelected ? 'medium' : 'regular'}
-                  color={corePalette.offBlack100}
+        {/* Scrollable list of groups */}
+        <ScrollableSection style={{ maxHeight: 280, width: '100%' }}>
+          <Box>
+            {ALL_GROUPS.map(([frontendName]) => {
+              const isSelected = selectedGroups.includes(frontendName);
+              return (
+                <GroupItem
+                  key={frontendName}
+                  selected={isSelected}
+                  onClick={() => handleToggleGroup(frontendName)}
                 >
-                  {frontendName}
-                </CustomTypography>
-              </GroupItem>
-            );
-          })}
-        </GroupsListContainer>
+                  <Checkbox
+                    checked={isSelected}
+                    onChange={(e) => {
+                      e.stopPropagation();
+                      handleToggleGroup(frontendName);
+                    }}
+                    sx={{
+                      padding: 0,
+                      marginRight: '12px',
+                      '&.Mui-checked': { color: corePalette.green150 },
+                    }}
+                  />
+                  <CustomTypography
+                    variant="bodyRegular"
+                    fontWeight={isSelected ? 'medium' : 'regular'}
+                    color={corePalette.offBlack100}
+                  >
+                    {frontendName}
+                  </CustomTypography>
+                </GroupItem>
+              );
+            })}
+          </Box>
+        </ScrollableSection>
 
-        {/* Save/Cancel buttons at the bottom */}
+        {/* Footer */}
         <PopoverFooter>
           <CustomButton variant="subtle" size="small" label="Cancel" onClick={handleCancel} />
           <CustomButton variant="bold" size="small" label="Save" onClick={handleSave} />

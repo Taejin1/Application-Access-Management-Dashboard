@@ -39,7 +39,7 @@ import ChipCell from './ChipCell';
 import useUserFilters, { SortField, SortDirection } from './useUserFilters';
 import { IUser } from '../../../Types/User/User.types';
 import { ScrollableSection } from '../../Common/ScrollableSection';
-
+import CustomTooltip from '../../Common/Tooltip';
 const DashboardPage: React.FC = (): JSX.Element => {
   const navigate = useNavigate();
 
@@ -320,16 +320,18 @@ const DashboardPage: React.FC = (): JSX.Element => {
                       groupColumnRefs.current.set(u.id, el);
                     }}
                   >
-                    <ChipCell
-                      items={u.groups ?? []}
-                      getChipProps={(group) => ({
-                        colour: corePalette.grey200,
-                        backgroundColour: corePalette.grey30,
-                      })}
-                      maxWidth={360}
-                    />
+                    <CustomTooltip title={(u.groups ?? []).join(', ')} arrow>
+                      <div style={{ display: 'block', width: '100%' }}>
+                        <ChipCell
+                          items={u.groups ?? []}
+                          getChipProps={() => ({
+                            colour: corePalette.grey200,
+                            backgroundColour: corePalette.grey30,
+                          })}
+                        />
+                      </div>
+                    </CustomTooltip>
                   </S.GroupCell>
-
                   <S.ApplicationsCell>
                     <ChipCell
                       items={u.applications ?? []}
@@ -344,7 +346,6 @@ const DashboardPage: React.FC = (): JSX.Element => {
                           ) : undefined,
                         };
                       }}
-                      maxWidth={300}
                     />
                   </S.ApplicationsCell>
 
@@ -355,7 +356,6 @@ const DashboardPage: React.FC = (): JSX.Element => {
                         colour: chipColours.chipGreyText,
                         backgroundColour: chipColours.chipGreyBg,
                       })}
-                      maxWidth={280}
                     />
                     <IconButton size="small" onClick={(e) => handleMenuClick(e, u.id)}>
                       <EllipsisVertical />
