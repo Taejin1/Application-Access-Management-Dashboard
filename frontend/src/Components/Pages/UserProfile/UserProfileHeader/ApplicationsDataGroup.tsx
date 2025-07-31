@@ -9,6 +9,8 @@ import GeneIcon from '../../../Icons/Gene.svg';
 import { CustomTabs } from '../../../Common/Tabs';
 import { usersClient, applicationsClient } from '../../apiClients';
 import { useParams } from 'react-router-dom';
+import { NAVBAR_HEIGHT } from '../../../../Constants/Common/Dimensions.constants';
+import { PROFILE_HEADER_HEIGHT } from '../../../../Constants/Common/Dimensions.constants';
 
 const RowWrapper = styled(Box)({
   display: 'flex',
@@ -39,7 +41,7 @@ const BottomBorder = styled(Box)({
 
 const ContentWrapper = styled(Box)({
   width: '100%',
-  minHeight: 'calc(100vh - 300px)', //TODO: check
+  //height: `calc(100vh - ${NAVBAR_HEIGHT}px - ${PROFILE_HEADER_HEIGHT}px)` //todo: check
 });
 
 type Role = {

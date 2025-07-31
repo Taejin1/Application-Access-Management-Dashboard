@@ -12,11 +12,13 @@ import ApplicationsScopesDropdown from './ApplicationsScopesDropdown';
 import { usersClient, groupsClient, applicationsClient } from '../../apiClients';
 import { useParams } from 'react-router-dom';
 import EditUserGroupsModal from '../../Dashboard/EditUserGroupsModal';
+import { NAVBAR_HEIGHT } from '../../../../Constants/Common/Dimensions.constants';
 
 export interface AppAccess {
   icon: string;
   name: string;
   roles: string[];
+  appId: string;
 }
 
 export interface ApplicationsAccessListProps {
@@ -30,11 +32,12 @@ const ProfileContentWrapper = styled(Box)({
   flexDirection: 'column',
   alignItems: 'flex-start',
   gap: '32px',
-  marginBottom: '27px',
 
   background: corePalette.grey10,
-  position: 'relative', //todo
-  minHeight: 'calc(100vh - 200px)',
+  //marginBottom: '27px',
+  //position: 'relative',
+  //height: `calc(100vh - ${NAVBAR_HEIGHT}px)`,
+  minHeight: 'calc(100vh - 200px)', //todo: check
 });
 
 const ListWrapper = styled(Box)({
@@ -59,7 +62,7 @@ export default function ApplicationsAccessList({ apps }) {
   // API request test useEffect
   useEffect(() => {
     async function fetchUserGroups() {
-      const userId = id ?? '159803e-ce66-46aa-ac6a-a5a543f7feef'; // fallback ID if needed
+      const userId = id ?? ''; // TODO
       try {
         const groups = await groupsClient.getGroupsByUserId(userId);
         // Assuming groups is an array of objects with a 'name' property:
@@ -87,12 +90,13 @@ export default function ApplicationsAccessList({ apps }) {
       />
 
       <ListWrapper>
-        {apps.map(({ icon, name, roles }, idx) => {
+        {apps.map(({ icon, name, roles, appId }, idx) => {
           return (
             <ApplicationsScopesDropdown
               key={name}
               icon={icon}
               name={name}
+              appId={appId}
               roles={roles}
               idx={idx}
               reloadTrigger={reloadTrigger}

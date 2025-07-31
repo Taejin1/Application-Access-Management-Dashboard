@@ -14,6 +14,7 @@ import { getInitials } from '../../../../Utils/Misc/strings';
 
 import { usersClient } from '../../apiClients';
 import { Bold } from 'lucide-react';
+import { NAVBAR_HEIGHT } from '../../../../Constants/Common/Dimensions.constants';
 
 const HeaderWrapper = styled(AppBar)({
   display: 'flex',
@@ -26,6 +27,7 @@ const HeaderWrapper = styled(AppBar)({
   position: 'relative',
   backgroundColor: corePalette.grey10,
   boxShadow: 'none',
+  zIndex: 0,
 });
 
 const UserInfoWrapper = styled(Box)({
@@ -79,7 +81,7 @@ export default function UserProfileHeader(): JSX.Element {
     async function fetchUser() {
       try {
         // Use userId from params if available, else fallback to a default/test id
-        const userId = id ?? '159803e-ce66-46aa-ac6a-a5a543f7feef'; //TODO: Fix
+        const userId = id ?? ''; //TODO: Fix
         const details = await usersClient.getUserDetails(userId);
         setUser(details);
       } catch (error) {

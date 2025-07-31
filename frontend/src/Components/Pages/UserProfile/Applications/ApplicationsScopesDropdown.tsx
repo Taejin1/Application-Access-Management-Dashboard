@@ -7,6 +7,7 @@ import CustomChip from '../../../Common/Chip';
 import { useEffect } from 'react';
 import { usersClient } from '../../apiClients';
 import { useParams } from 'react-router-dom';
+import { scopesClient } from '../../apiClients';
 
 import { Accordion, AccordionSummary, AccordionDetails, Typography, Divider } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -14,6 +15,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 interface ApplicationsScopesDropdownProps {
   icon: string;
   name: string;
+  appId: string; // new
   roles: string[];
   idx: number;
   reloadTrigger?: number;
@@ -144,6 +146,7 @@ const ScopeItem = styled(Box)({
 export default function ApplicationsScopesDropdown({
   icon,
   name,
+  appId,
   roles,
   idx,
   reloadTrigger = 0, // Add default value
@@ -155,12 +158,25 @@ export default function ApplicationsScopesDropdown({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [selectedScopes, setSelectedScopes] = useState<Record<string, boolean>>({});
+  const [allAppScopes, setAllAppScopes] = useState<any[]>([]);
+
+  // gets ALL scopes
+  useEffect(() => {
+    if (expanded) {
+      scopesClient.getAllScopes().then((data) => {
+        console.log('[AllAppScopes]', data);
+        const filteredByApp = data.filter((scope) => scope.applicationId === appId);
+
+        setAllAppScopes(filteredByApp);
+      });
+    }
+  }, [expanded, name]);
 
   const { id: userId } = useParams();
 
+  // get scopes that are ticked and disabled for user
   useEffect(() => {
-    // Gets all the scopes AVAILABLE for access for the user
-    if (expanded && userId) {
+    if (userId) {
       setLoading(true);
       setError(null);
       usersClient
@@ -186,7 +202,6 @@ export default function ApplicationsScopesDropdown({
     }
   }, [expanded, userId, name, reloadTrigger]);
 
-  // gets all the scopes that the user HAS access to
   useEffect(() => {
     if (userId) {
       usersClient.getUserScopeAccess(userId).then((data) => {
@@ -198,10 +213,11 @@ export default function ApplicationsScopesDropdown({
         setSelectedScopes(initialSelected);
       });
     }
-  }, [userId]);
+  }, [userId, reloadTrigger]);
 
   const CATEGORY_KEYS = ['curation', 'clinical', 'report', 'evidence', 'file', 'common'];
 
+  //group each scope by category
   function groupScopesByCategory(scopes: any[]) {
     const grouped: { [key: string]: any[] } = {
       curation: [],
@@ -225,14 +241,18 @@ export default function ApplicationsScopesDropdown({
   //get all scopes from current application
   const app = scopes.find((a: any) => a.appName === name);
 
-  //get all scopes
-  const allScopes = app?.roles.flatMap((r: any) => r.scopes) || [];
+  const roleScopes = app?.roles.flatMap((r: any) => r.scopes) || [];
 
-  //todo: check for duplicated scopes
-  const deduplicatedScopes = Array.from(new Map(allScopes.map((s) => [s.scopeId, s])).values());
+  // check for duplicated scopes
+  const deduplicatedUserRoleScopes = Array.from(
+    new Map(roleScopes.map((s) => [s.scopeId, s])).values(),
+  );
+  const allCombinedScopes = allAppScopes.map((s) => ({
+    scopeId: s.id,
+    scopeName: s.name,
+  }));
 
-  //group each scope by category
-  const groupedScopes = groupScopesByCategory(deduplicatedScopes);
+  const groupedScopes = groupScopesByCategory(allCombinedScopes);
 
   const handleToggleScope = async (scopeId: string, scopeName: string) => {
     if (!userId) return;
@@ -295,7 +315,6 @@ export default function ApplicationsScopesDropdown({
           <AllScopes>
             {CATEGORY_KEYS.map((category) => {
               const items = groupedScopes[category] || [];
-              if (items.length === 0) return null; //todo - check if none under category, remove
               return (
                 <ScopeDropdown key={category}>
                   <ScopeHeader
@@ -335,6 +354,10 @@ export default function ApplicationsScopesDropdown({
                       const isLastCol = (index + 1) % 4 === 0;
                       const isLastRow = index >= items.length - (items.length % 4 || 4);
 
+                      const isInRoleScope = (
+                        deduplicatedUserRoleScopes as { scopeId: string }[]
+                      ).some((r) => r.scopeId === scope.scopeId);
+
                       return (
                         <ScopeItem
                           key={scope.scopeId}
@@ -347,9 +370,13 @@ export default function ApplicationsScopesDropdown({
                             control={
                               <Checkbox
                                 checked={!!selectedScopes[scope.scopeId]}
+                                disabled={isInRoleScope}
                                 onChange={() => handleToggleScope(scope.scopeId, scope.scopeName)}
                                 sx={{
-                                  opacity: 0.5,
+                                  '&.Mui-disabled.Mui-checked': {
+                                    opacity: 0.5,
+                                    color: corePalette.green150,
+                                  },
                                 }}
                               />
                             }

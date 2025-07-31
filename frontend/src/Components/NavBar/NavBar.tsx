@@ -22,6 +22,9 @@ const NavBarWrapper = styled(AppBar)(({ theme }) => ({
   height: NAVBAR_HEIGHT,
   boxShadow: 'none',
   backgroundColor: theme.colours.core.offBlack200,
+
+  //top: 0
+  //position: 'fixed',
 }));
 
 export default function NavBar(): JSX.Element {

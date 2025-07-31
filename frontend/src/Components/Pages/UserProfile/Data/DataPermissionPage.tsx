@@ -1,4 +1,4 @@
-import { Box, IconButton, styled, InputAdornment, OutlinedInput } from '@mui/material';
+import { Box, IconButton, styled, InputAdornment, OutlinedInput, Accordion } from '@mui/material';
 import { Search, ChevronDown, RotateCcw } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import CustomButton from '../../../Common/Button';
