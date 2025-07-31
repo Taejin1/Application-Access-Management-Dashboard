@@ -1,12 +1,13 @@
 import { Popover, Box, Checkbox, styled } from '@mui/material';
-import { X } from 'lucide-react';
+import vectorSrcImp from '../../Icons/Vector.svg';
 import { useState, useEffect } from 'react';
 import CustomButton from '../../Common/Button';
 import CustomTypography from '../../Common/Typography';
 import CustomChip from '../../Common/Chip';
+import { ScrollableSection } from '../../Common/ScrollableSection';
 import { corePalette } from '../../../Themes/colours';
 import type { JSX } from 'react/jsx-runtime';
-import { usersClient } from '../apiClients';
+import { usersClient, groupsClient } from '../apiClients';
 
 const PopoverContent = styled(Box)({
   width: '400px',
@@ -26,12 +27,6 @@ const SelectedGroupsContainer = styled(Box)({
   borderBottom: `1px solid ${corePalette.grey30}`,
   minHeight: '60px',
   alignItems: 'center',
-});
-
-const GroupsListContainer = styled(Box)({
-  maxHeight: '280px',
-  overflowY: 'auto',
-  padding: '8px 0',
 });
 
 const GroupItem = styled(Box)<{ selected?: boolean }>(({ selected }) => ({
@@ -63,53 +58,6 @@ interface EditUserGroupsModalProps {
   userId: string;
 }
 
-const ALL_GROUPS = [
-  ['Curator', 'Curators'],
-  ['Admin', 'Admins'],
-  ['Clinician', 'Clinicians'],
-  ['Superuser', 'Superusers'],
-  ['Viewer', 'Viewers'],
-  ['DAC', 'DACs'],
-  ['MTB Chair', 'MTBChairs'],
-  ['PDTC', 'PDTCUsers'],
-  ['Molecular Oncologist', 'MolecularOncologists'],
-  ['Cancer Geneticist', 'CancerGeneticists'],
-  ['Clinical Fellow', 'ClinicalFellows'],
-  ['Reviewer', 'Reviewers'],
-  ['MRD', 'MRD'],
-  ['App Viewer', 'AppViewer'],
-];
-
-// Converts backend group names to frontend display names
-function dbGroupsNamesToFrontend(dbGroups: string[]): string[] {
-  const frontendGroupNames = dbGroups.map((dbGroupName) => {
-    const match = ALL_GROUPS.find(([frontendName, backendName]) => {
-      return backendName === dbGroupName;
-    });
-    if (match) {
-      return match[0];
-    } else {
-      return dbGroupName;
-    }
-  });
-  return frontendGroupNames;
-}
-
-// Converts frontend group names to backend database names
-function FrontendtoDBName(frontendGroups: string[]): string[] {
-  const dbGroupNames = frontendGroups.map((frontendGroupName) => {
-    const match = ALL_GROUPS.find(([frontendName, backendName]) => {
-      return frontendName === frontendGroupName;
-    });
-    if (match) {
-      return match[1];
-    } else {
-      return frontendGroupName;
-    }
-  });
-  return dbGroupNames;
-}
-
 export default function EditUserGroupsModal({
   open,
   anchorEl,
@@ -118,11 +66,24 @@ export default function EditUserGroupsModal({
   currentGroups,
   userId,
 }: EditUserGroupsModalProps): JSX.Element {
-  // Stores the list of selected groups (frontend format)
   const [selectedGroups, setSelectedGroups] = useState<string[]>(currentGroups);
+  const [groups, setGroups] = useState<string[]>([]);
 
   useEffect(() => {
-    setSelectedGroups(dbGroupsNamesToFrontend(currentGroups));
+    async function fetchData() {
+      try {
+        const allGroups = await groupsClient.getAllGroups();
+        const groupNames = allGroups.map((group) => group.name);
+        setGroups(groupNames);
+      } catch (error) {
+        console.error('API call failed:', error);
+      }
+    }
+    fetchData();
+  }, []);
+
+  useEffect(() => {
+    setSelectedGroups(currentGroups);
   }, [currentGroups, open]);
 
   // Add/remove group from selection
@@ -139,8 +100,7 @@ export default function EditUserGroupsModal({
 
   // Save the selected groups to the backend and close the modal
   const handleSave = async () => {
-    const backendGroups = FrontendtoDBName(selectedGroups);
-    await usersClient.updateUserGroups(userId, backendGroups);
+    await usersClient.updateUserGroups(userId, selectedGroups);
     onSave(selectedGroups);
     onClose();
   };
@@ -156,14 +116,8 @@ export default function EditUserGroupsModal({
       open={open}
       anchorEl={anchorEl}
       onClose={handleCancel}
-      anchorOrigin={{
-        vertical: 'top',
-        horizontal: 'center',
-      }}
-      transformOrigin={{
-        vertical: 'top',
-        horizontal: 'center',
-      }}
+      anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+      transformOrigin={{ vertical: 'top', horizontal: 'left' }}
       slotProps={{
         paper: {
           sx: {
@@ -194,45 +148,56 @@ export default function EditUserGroupsModal({
                 fontWeight="bold"
                 size="small"
                 onDelete={() => handleRemoveGroup(group)}
-                deleteIcon={<X size={12} />}
+                deleteIcon={
+                  <Box
+                    component="img"
+                    src={vectorSrcImp}
+                    alt="remove"
+                    sx={{ width: 12, height: 12 }}
+                  />
+                }
               />
             ))
           )}
         </SelectedGroupsContainer>
 
-        {/* List of all groups with checkboxes */}
-        <GroupsListContainer>
-          {ALL_GROUPS.map(([frontendName]) => {
-            const isSelected = selectedGroups.includes(frontendName);
-            return (
-              <GroupItem key={frontendName} selected={isSelected} onClick={() => {}}>
-                <Checkbox
-                  checked={isSelected}
-                  onChange={(e) => {
-                    e.stopPropagation();
-                    handleToggleGroup(frontendName);
-                  }}
-                  sx={{
-                    padding: 0,
-                    marginRight: '12px',
-                    '&.Mui-checked': {
-                      color: corePalette.green150,
-                    },
-                  }}
-                />
-                <CustomTypography
-                  variant="bodyRegular"
-                  fontWeight={isSelected ? 'medium' : 'regular'}
-                  color={corePalette.offBlack100}
+        {/* Scrollable list of groups */}
+        <ScrollableSection style={{ maxHeight: 280, width: '100%' }}>
+          <Box>
+            {groups.map((group) => {
+              const isSelected = selectedGroups.includes(group);
+              return (
+                <GroupItem
+                  key={group}
+                  selected={isSelected}
+                  onClick={() => handleToggleGroup(group)}
                 >
-                  {frontendName}
-                </CustomTypography>
-              </GroupItem>
-            );
-          })}
-        </GroupsListContainer>
+                  <Checkbox
+                    checked={isSelected}
+                    onChange={(e) => {
+                      e.stopPropagation();
+                      handleToggleGroup(group);
+                    }}
+                    sx={{
+                      padding: 0,
+                      marginRight: '12px',
+                      '&.Mui-checked': { color: corePalette.green150 },
+                    }}
+                  />
+                  <CustomTypography
+                    variant="bodyRegular"
+                    fontWeight={isSelected ? 'medium' : 'regular'}
+                    color={corePalette.offBlack100}
+                  >
+                    {group}
+                  </CustomTypography>
+                </GroupItem>
+              );
+            })}
+          </Box>
+        </ScrollableSection>
 
-        {/* Save/Cancel buttons at the bottom */}
+        {/* Footer */}
         <PopoverFooter>
           <CustomButton variant="subtle" size="small" label="Cancel" onClick={handleCancel} />
           <CustomButton variant="bold" size="small" label="Save" onClick={handleSave} />
