@@ -75,10 +75,6 @@ export default function NavBar(): JSX.Element {
               label: 'Users',
               value: 'users',
             },
-            {
-              label: 'Applications',
-              value: 'applications',
-            },
           ]}
         />
       )}

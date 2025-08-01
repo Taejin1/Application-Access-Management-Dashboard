@@ -322,39 +322,47 @@ const DataPermissionPage = (): JSX.Element => {
       const studiesList: Study[] = [];
       const toggledMap = new Map();
       const originalMap = new Map();
+      // Use a Set to track study IDs that have already been processed
+      const processedStudyIds = new Set<string>();
 
       data.forEach((role: Role) => {
         role.studies.forEach((study) => {
-          const rawSamples = study.sampleLists?.[0]?.samples ?? [];
-          const sampleIds = rawSamples.map((s: Sample) => s.id);
-          const selectedSet = new Set<string>();
-          rawSamples.forEach((s: Sample) => {
-            if (s.selected === true) {
-              selectedSet.add(s.id);
-            }
-          });
-          toggledMap.set(study.studyId, selectedSet);
-          originalMap.set(study.studyId, new Set(selectedSet));
+          // Only process the study if we haven't seen its ID before
+          if (!processedStudyIds.has(study.studyId)) {
+            // Add the ID to our set to mark it as processed
+            processedStudyIds.add(study.studyId);
 
-          studiesList.push({
-            id: study.studyId,
-            name: study.studyName,
-            accessLevel: 'NO ACCESS',
-            sampleCount: selectedSet.size.toString(),
-            totalSamples: sampleIds.length.toString(),
-            firstSampleId: sampleIds[0] ?? '',
-            sampleLists: study.sampleLists ?? [],
-          });
+            const rawSamples = study.sampleLists?.[0]?.samples ?? [];
+            const sampleIds = rawSamples.map((s: Sample) => s.id);
+            const selectedSet = new Set<string>();
+
+            rawSamples.forEach((s: Sample) => {
+              if (s.selected === true) {
+                selectedSet.add(s.id);
+              }
+            });
+
+            toggledMap.set(study.studyId, selectedSet);
+            originalMap.set(study.studyId, new Set(selectedSet));
+
+            studiesList.push({
+              id: study.studyId,
+              name: study.studyName,
+              accessLevel: 'NO ACCESS',
+              sampleCount: selectedSet.size.toString(),
+              totalSamples: sampleIds.length.toString(),
+              firstSampleId: sampleIds[0] ?? '',
+              sampleLists: study.sampleLists ?? [],
+            });
+          }
         });
       });
-
       setStudies(studiesList);
       setToggledSamplesMap(toggledMap);
       setOriginalSamplesMap(originalMap);
     }
-
     fetchStudies();
-  }, [id, refreshTrigger]); // Keep refreshTrigger as a dependency
+  }, [id, refreshTrigger]);
 
   // Updates the access level display when toggled samples change
   const handleUpdateSampleAccess = (studyId: string, giveFullAccess: boolean) => {
