@@ -39,7 +39,7 @@ import ChipCell from './ChipCell';
 import useUserFilters, { SortField, SortDirection } from './useUserFilters';
 import { IUser } from '../../../Types/User/User.types';
 import { ScrollableSection } from '../../Common/ScrollableSection';
-import CustomTooltip from '../../Common/Tooltip';
+import GroupChipsTooltip from './ChipsTooltip';
 const DashboardPage: React.FC = (): JSX.Element => {
   const navigate = useNavigate();
 
@@ -320,7 +320,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
                       groupColumnRefs.current.set(u.id, el);
                     }}
                   >
-                    <CustomTooltip title={(u.groups ?? []).join(', ')} arrow>
+                    <GroupChipsTooltip groups={u.groups ?? []}>
                       <div style={{ display: 'block', width: '100%' }}>
                         <ChipCell
                           items={u.groups ?? []}
@@ -330,11 +330,12 @@ const DashboardPage: React.FC = (): JSX.Element => {
                           })}
                         />
                       </div>
-                    </CustomTooltip>
+                    </GroupChipsTooltip>
                   </S.GroupCell>
                   <S.ApplicationsCell>
-                    <ChipCell
-                      items={u.applications ?? []}
+                    <GroupChipsTooltip
+                      groups={u.applications ?? []}
+                      titleText="APPLICATIONS"
                       getChipProps={(app) => {
                         const key = app.trim().toUpperCase();
                         const iconEntry = applicationIcons[key];
@@ -346,17 +347,44 @@ const DashboardPage: React.FC = (): JSX.Element => {
                           ) : undefined,
                         };
                       }}
-                    />
+                    >
+                      <div style={{ display: 'block', width: '100%' }}>
+                        <ChipCell
+                          items={u.applications ?? []}
+                          getChipProps={(app) => {
+                            const key = app.trim().toUpperCase();
+                            const iconEntry = applicationIcons[key];
+                            return {
+                              colour: corePalette.grey200,
+                              backgroundColour: corePalette.grey30,
+                              icon: iconEntry ? (
+                                <Box
+                                  component="img"
+                                  src={iconEntry.src}
+                                  alt={app}
+                                  sx={iconEntry.sx}
+                                />
+                              ) : undefined,
+                            };
+                          }}
+                        />
+                      </div>
+                    </GroupChipsTooltip>
                   </S.ApplicationsCell>
 
                   <S.StudiesCell>
-                    <ChipCell
-                      items={u.studies ?? []}
-                      getChipProps={(study) => ({
-                        colour: chipColours.chipGreyText,
-                        backgroundColour: chipColours.chipGreyBg,
-                      })}
-                    />
+                    <GroupChipsTooltip groups={u.studies ?? []} titleText="STUDIES">
+                      <div style={{ display: 'block', width: '100%' }}>
+                        <ChipCell
+                          items={u.studies ?? []}
+                          getChipProps={(study) => ({
+                            colour: chipColours.chipGreyText,
+                            backgroundColour: chipColours.chipGreyBg,
+                          })}
+                        />
+                      </div>
+                    </GroupChipsTooltip>
+
                     <IconButton size="small" onClick={(e) => handleMenuClick(e, u.id)}>
                       <EllipsisVertical />
                     </IconButton>
