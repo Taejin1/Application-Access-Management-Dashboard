@@ -493,7 +493,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
           )}
         </S.HeaderChips>
 
-        <ScrollableSection style={{ maxHeight: 436, width: '100%' }}>
+        <ScrollableSection style={{ maxHeight: 436, maxWidth: 380 }}>
           <Box display="flex" flexDirection="column" gap="2px" p="16px 0px">
             {groups.map((group) => {
               const checked = tempFilters.includes(group.name);

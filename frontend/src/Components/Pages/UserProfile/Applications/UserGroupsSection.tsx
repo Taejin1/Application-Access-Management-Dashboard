@@ -46,7 +46,7 @@ const EditButton = styled(Button)({
 
 export interface UserGroupsSectionProps {
   groups: string[];
-  onEdit?: () => void; // optional callback for edit button later maybe
+  onEdit?: (e: React.MouseEvent<HTMLButtonElement>) => void;
 }
 
 export default function UserGroupsSection({ groups, onEdit }: UserGroupsSectionProps) {
@@ -67,7 +67,7 @@ export default function UserGroupsSection({ groups, onEdit }: UserGroupsSectionP
         ))}
       </ChipsRow>
 
-      <EditButton variant="text" onClick={onEdit}>
+      <EditButton variant="text" type="button" onClick={(e) => onEdit?.(e)}>
         EDIT
       </EditButton>
     </RowWrapper>

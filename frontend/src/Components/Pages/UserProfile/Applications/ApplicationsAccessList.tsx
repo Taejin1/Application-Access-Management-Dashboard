@@ -52,6 +52,17 @@ export default function ApplicationsAccessList({ apps }) {
   const [userGroups, setUserGroups] = useState<string[]>([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [reloadTrigger, setReloadTrigger] = useState(0);
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+
+  const handleOpenEdit = (e: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(e.currentTarget);
+    setEditModalOpen(true);
+  };
+
+  const handleCloseEdit = () => {
+    setEditModalOpen(false);
+    setAnchorEl(null);
+  };
 
   const handleSaveGroups = async (newGroups: string[]) => {
     setUserGroups(newGroups);
@@ -79,11 +90,11 @@ export default function ApplicationsAccessList({ apps }) {
 
   return (
     <ProfileContentWrapper>
-      <UserGroupsSection groups={userGroups} onEdit={() => setEditModalOpen(true)} />
+      <UserGroupsSection groups={userGroups} onEdit={handleOpenEdit} />
       <EditUserGroupsModal
         open={editModalOpen}
-        anchorEl={null}
-        onClose={() => setEditModalOpen(false)}
+        anchorEl={anchorEl}
+        onClose={handleCloseEdit}
         onSave={handleSaveGroups}
         currentGroups={userGroups}
         userId={id ?? ''}
