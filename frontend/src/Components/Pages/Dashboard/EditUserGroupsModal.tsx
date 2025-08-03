@@ -147,13 +147,14 @@ export default function EditUserGroupsModal({
                 backgroundColour={corePalette.grey30}
                 fontWeight="bold"
                 size="small"
+                sx={{ gap: '4px' }}
                 onDelete={() => handleRemoveGroup(group)}
                 deleteIcon={
                   <Box
                     component="img"
                     src={vectorSrcImp}
                     alt="remove"
-                    sx={{ width: 12, height: 12 }}
+                    sx={{ width: 16, height: 16 }}
                   />
                 }
               />
