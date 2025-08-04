@@ -1,4 +1,4 @@
-import { Box, IconButton, styled, InputAdornment, OutlinedInput, Accordion } from '@mui/material';
+import { Box, IconButton, styled, InputAdornment, OutlinedInput } from '@mui/material';
 import { Search, ChevronDown, RotateCcw } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
 import CustomButton from '../../../Common/Button';
@@ -228,6 +228,15 @@ const StudyChipIcon = styled(Box)({
   justifyContent: 'center',
 });
 
+const EmptyStateContainer = styled(Box)({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  justifyContent: 'center',
+  padding: '48px 24px',
+  textAlign: 'center',
+});
+
 const DataPermissionPage = (): JSX.Element => {
   const [modifiedStudies, setModifiedStudies] = useState<Set<string>>(new Set());
   const [studyChanges, setStudyChanges] = useState<Map<string, StudyChangeData>>(new Map());
@@ -266,6 +275,12 @@ const DataPermissionPage = (): JSX.Element => {
   };
 
   // Filter studies based on search input
+  const filteredStudies = useMemo(() => {
+    if (!searchValue.trim()) return studies;
+    return studies.filter((study) => studyHasMatchingSamples(study, searchValue));
+  }, [studies, searchValue]);
+
+  // Get access display for a study
   const getAccessDisplay = (
     studyId: string,
     baseAccessLevel: string,
@@ -866,85 +881,93 @@ const DataPermissionPage = (): JSX.Element => {
           />
         </SearchContainer>
 
-        {studies.map((study) => {
-          const hasChanges = modifiedStudies.has(study.id);
-          const pendingLevel = pendingAccessLevels.get(study.id);
-          const hasMatches = studyHasMatchingSamples(study, searchValue);
-
-          return (
-            <StudyAccordionContainer
-              key={study.id}
-              sx={{
-                opacity: hasMatches ? 1 : 0.5,
-                transition: 'opacity 0.3s ease',
-              }}
+        {filteredStudies.length === 0 && searchValue.trim() ? (
+          <EmptyStateContainer>
+            <CustomTypography
+              variant="bodyRegular"
+              fontWeight="medium"
+              sx={{ color: corePalette.grey100, marginBottom: '8px' }}
             >
-              <StudyRow clickable={true} onClick={() => toggleDropdown(study.id)}>
-                <StudyIcon>
-                  <IconContainer>
-                    <Box
-                      component="img"
-                      src={logoMiniSrc}
-                      alt="Study icon"
-                      sx={{ width: 20, height: 20 }}
-                    />
-                  </IconContainer>
-                </StudyIcon>
+              No studies found
+            </CustomTypography>
+            <CustomTypography variant="bodySmall" sx={{ color: corePalette.grey100 }}>
+              No studies contain samples matching '{searchValue}'
+            </CustomTypography>
+          </EmptyStateContainer>
+        ) : (
+          filteredStudies.map((study) => {
+            const hasChanges = modifiedStudies.has(study.id);
+            const pendingLevel = pendingAccessLevels.get(study.id);
 
-                <StudyInfo>
-                  <CustomTypography
-                    variant="bodyRegular"
-                    fontWeight="medium"
-                    truncate
-                    tooltipText={study.name}
-                    sx={{ color: corePalette.offBlack100 }}
-                  >
-                    {study.name}
-                  </CustomTypography>
+            return (
+              <StudyAccordionContainer key={study.id}>
+                <StudyRow clickable={true} onClick={() => toggleDropdown(study.id)}>
+                  <StudyIcon>
+                    <IconContainer>
+                      <Box
+                        component="img"
+                        src={logoMiniSrc}
+                        alt="Study icon"
+                        sx={{ width: 20, height: 20 }}
+                      />
+                    </IconContainer>
+                  </StudyIcon>
 
-                  <StudyDetails>
-                    {getAccessDisplay(
-                      study.id,
-                      pendingLevel ?? study.accessLevel,
-                      study.sampleCount || '0',
-                      study.totalSamples || '0',
-                    )}
-                  </StudyDetails>
-                </StudyInfo>
+                  <StudyInfo>
+                    <CustomTypography
+                      variant="bodyRegular"
+                      fontWeight="medium"
+                      truncate
+                      tooltipText={study.name}
+                      sx={{ color: corePalette.offBlack100 }}
+                    >
+                      {study.name}
+                    </CustomTypography>
 
-                {getActionButtons(
-                  study.accessLevel,
-                  study.id,
-                  study.firstSampleId ?? '',
-                  hasChanges,
+                    <StudyDetails>
+                      {getAccessDisplay(
+                        study.id,
+                        pendingLevel ?? study.accessLevel,
+                        study.sampleCount || '0',
+                        study.totalSamples || '0',
+                      )}
+                    </StudyDetails>
+                  </StudyInfo>
+
+                  {getActionButtons(
+                    study.accessLevel,
+                    study.id,
+                    study.firstSampleId ?? '',
+                    hasChanges,
+                  )}
+                </StudyRow>
+
+                {expandedStudyId === study.id && (
+                  <StudySampleDropdown
+                    studyId={study.id}
+                    studyName={study.name}
+                    accessLevel={study.accessLevel}
+                    sampleCount={study.sampleCount || '0'}
+                    totalSamples={study.totalSamples || '0'}
+                    iconSrc={logoMiniSrc}
+                    onAccessChange={handleAccessChange}
+                    onSampleToggle={handleSampleToggle}
+                    samples={study.sampleLists?.[0]?.samples ?? []}
+                    pendingToggle={pendingToggle.get(study.id)}
+                    clearPendingToggle={() => {
+                      setPendingToggle((prev) => {
+                        const newMap = new Map(prev);
+                        newMap.delete(study.id);
+                        return newMap;
+                      });
+                    }}
+                    searchValue={searchValue}
+                  />
                 )}
-              </StudyRow>
-
-              {expandedStudyId === study.id && (
-                <StudySampleDropdown
-                  studyId={study.id}
-                  studyName={study.name}
-                  accessLevel={study.accessLevel}
-                  sampleCount={study.sampleCount || '0'}
-                  totalSamples={study.totalSamples || '0'}
-                  iconSrc={logoMiniSrc}
-                  onAccessChange={handleAccessChange}
-                  onSampleToggle={handleSampleToggle}
-                  samples={study.sampleLists?.[0]?.samples ?? []}
-                  pendingToggle={pendingToggle.get(study.id)}
-                  clearPendingToggle={() => {
-                    setPendingToggle((prev) => {
-                      const newMap = new Map(prev);
-                      newMap.delete(study.id);
-                      return newMap;
-                    });
-                  }}
-                  searchValue={searchValue}
-                />
-              )}
-            </StudyAccordionContainer>
-          );
-        })}
+              </StudyAccordionContainer>
+            );
+          })
+        )}
       </PageContainer>
 
       <StickyFooter visible={modifiedStudies.size > 0}>
@@ -982,7 +1005,7 @@ const DataPermissionPage = (): JSX.Element => {
               <GroupChipsTooltip
                 titleText="STUDIES"
                 groups={orderedStudies}
-                getChipProps={(n) => ({
+                getChipProps={() => ({
                   icon: (
                     <Box component="img" src={logoMiniSrc} alt="" sx={{ width: 12, height: 12 }} />
                   ),

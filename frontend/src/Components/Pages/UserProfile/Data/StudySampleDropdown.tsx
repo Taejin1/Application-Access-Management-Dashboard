@@ -219,6 +219,12 @@ const StudySampleDropdown = ({
 
   const [samples, setSamples] = useState<Sample[]>(initialSamples);
 
+  // Filter samples based on search value
+  const filteredSamples = samples.filter((sample) => {
+    if (!searchValue.trim()) return true;
+    return sample.id.toLowerCase().includes(searchValue.toLowerCase());
+  });
+
   const selectedCount = samples.filter((sample) => sample.selected).length;
   const initialSelectedCount = initialSamples.filter((sample) => sample.selected).length;
 
@@ -226,10 +232,12 @@ const StudySampleDropdown = ({
     (sample, index) => sample.selected !== initialSamples[index].selected,
   );
 
-  // Calculate checkbox state for the indeterminate checkbox
+  // Calculate checkbox state for the indeterminate checkbox based on filtered samples
   const getCheckboxState = () => {
-    if (selectedCount === 0) return { checked: false, indeterminate: false };
-    if (selectedCount === samples.length) return { checked: true, indeterminate: false };
+    const filteredSelectedCount = filteredSamples.filter((sample) => sample.selected).length;
+    if (filteredSelectedCount === 0) return { checked: false, indeterminate: false };
+    if (filteredSelectedCount === filteredSamples.length)
+      return { checked: true, indeterminate: false };
     return { checked: false, indeterminate: true };
   };
 
@@ -298,16 +306,26 @@ const StudySampleDropdown = ({
     setSampleListExpanded(!sampleListExpanded);
   };
 
-  // Handles the indeterminate checkbox click to select/deselect all
+  // Handles the indeterminate checkbox click to select/deselect all visible samples
   const handleSelectAll = (event: React.MouseEvent) => {
     // Prevent the click from propagating to the accordion
     event.stopPropagation();
 
     const newSelectedState = !checkboxState.checked && !checkboxState.indeterminate;
-    setSamples((prev) => prev.map((sample) => ({ ...sample, selected: newSelectedState })));
 
-    // Notify parent for each sample
-    samples.forEach((sample) => {
+    // Only update the filtered samples
+    setSamples((prev) =>
+      prev.map((sample) => {
+        // Only change selection for samples that match the current filter
+        if (!searchValue.trim() || sample.id.toLowerCase().includes(searchValue.toLowerCase())) {
+          return { ...sample, selected: newSelectedState };
+        }
+        return sample;
+      }),
+    );
+
+    // Notify parent for each filtered sample
+    filteredSamples.forEach((sample) => {
       if (onSampleToggle) {
         onSampleToggle(studyId, sample.id, newSelectedState);
       }
@@ -346,25 +364,30 @@ const StudySampleDropdown = ({
 
           <AccordionDetails sx={{ padding: 0 }}>
             <SampleGrid>
-              {samples.map((sample, index) => (
-                <SampleCell key={`${sample.id}-${index}`}>
-                  <SampleItem
-                    control={
-                      <Checkbox
-                        checked={sample.selected}
-                        onChange={() => handleSampleToggle(sample.id, index)}
-                        sx={{
-                          padding: 0,
-                          '&.Mui-checked': {
-                            color: corePalette.green150,
-                          },
-                        }}
-                      />
-                    }
-                    label={formatSampleId(sample.id, searchValue)}
-                  />
-                </SampleCell>
-              ))}
+              {filteredSamples.map((sample, index) => {
+                // Find the original index in the full samples array for toggle functionality
+                const originalIndex = samples.findIndex((s) => s.id === sample.id);
+
+                return (
+                  <SampleCell key={`${sample.id}-${index}`}>
+                    <SampleItem
+                      control={
+                        <Checkbox
+                          checked={sample.selected}
+                          onChange={() => handleSampleToggle(sample.id, originalIndex)}
+                          sx={{
+                            padding: 0,
+                            '&.Mui-checked': {
+                              color: corePalette.green150,
+                            },
+                          }}
+                        />
+                      }
+                      label={formatSampleId(sample.id, searchValue)}
+                    />
+                  </SampleCell>
+                );
+              })}
             </SampleGrid>
           </AccordionDetails>
         </StyledAccordion>
