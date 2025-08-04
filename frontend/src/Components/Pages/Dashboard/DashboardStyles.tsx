@@ -218,7 +218,6 @@ export const GroupCell = styled(Box)({
 export const ApplicationsCell = styled(Box)({
   display: 'flex',
   alignItems: 'center',
-  gap: '8px',
   overflow: 'hidden',
   width: '100%',
   '& .MuiChip-label .MuiTypography-root': {
@@ -230,7 +229,6 @@ export const StudiesCell = styled(Box)({
   display: 'flex',
   flexDirection: 'row',
   alignItems: 'center',
-  gap: '8px',
   overflow: 'hidden',
   width: '100%',
   '& .MuiChip-label .MuiTypography-root': {

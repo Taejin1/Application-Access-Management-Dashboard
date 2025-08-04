@@ -60,6 +60,7 @@ export default function GroupChipsTooltip({
                 colour={chip.colour ?? corePalette.offBlack100}
                 backgroundColour={chip.backgroundColour ?? corePalette.grey30}
                 size="small"
+                sx={{ pointerEvents: 'none' }}
               />
             );
           })
