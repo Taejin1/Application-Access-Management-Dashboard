@@ -5,7 +5,7 @@ import { corePalette } from '../../../Themes/colours';
 import type { ReactNode } from 'react';
 import type { JSX } from 'react/jsx-runtime';
 
-const GAP = 8;
+const GAP = 4;
 
 const CellContainer = styled(Box)<{ isHovered?: boolean }>(({ isHovered }) => ({
   display: 'flex',
@@ -183,6 +183,7 @@ export default function ChipCell({ items, getChipProps = () => ({}) }: ChipCellP
                 backgroundColour={props.backgroundColour || corePalette.grey30}
                 fontWeight="medium"
                 size="small"
+                sx={{ pointerEvents: 'none' }}
               />
             </div>
           );
@@ -214,6 +215,7 @@ export default function ChipCell({ items, getChipProps = () => ({}) }: ChipCellP
                   backgroundColour={props.backgroundColour || corePalette.grey30}
                   fontWeight="medium"
                   size="small"
+                  sx={{ pointerEvents: 'none' }}
                 />
               </div>
             );

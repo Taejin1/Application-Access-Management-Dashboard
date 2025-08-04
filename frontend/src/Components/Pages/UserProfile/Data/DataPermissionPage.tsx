@@ -1,6 +1,6 @@
 import { Box, IconButton, styled, InputAdornment, OutlinedInput, Accordion } from '@mui/material';
 import { Search, ChevronDown, RotateCcw } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import CustomButton from '../../../Common/Button';
 import CustomChip from '../../../Common/Chip';
 import CustomTypography from '../../../Common/Typography';
@@ -11,6 +11,7 @@ import ConfirmAccessModal from './ConfirmAccessModal';
 import { usersClient } from '../../apiClients';
 import { useParams } from 'react-router-dom';
 import type { JSX } from 'react/jsx-runtime';
+import GroupChipsTooltip from '../../Dashboard/ChipsTooltip';
 
 interface Sample {
   id: string;
@@ -240,6 +241,19 @@ const DataPermissionPage = (): JSX.Element => {
   const [refreshTrigger, setRefreshTrigger] = useState(0);
   const [toggledSamplesMap, setToggledSamplesMap] = useState<Map<string, Set<string>>>(new Map());
   const [originalSamplesMap, setOriginalSamplesMap] = useState<Map<string, Set<string>>>(new Map());
+
+  const MAX_UPDATES_CHIPS = 5;
+
+  const orderedStudies = useMemo(
+    () =>
+      Array.from(modifiedStudies)
+        .map((id) => studies.find((s) => s.id === id)?.name)
+        .filter((name): name is string => Boolean(name)),
+    [modifiedStudies, studies],
+  );
+
+  const visibleStudies = orderedStudies.slice(0, MAX_UPDATES_CHIPS);
+  const hiddenCount = Math.max(0, orderedStudies.length - visibleStudies.length);
 
   // Check if a study has samples that match the search term
   const studyHasMatchingSamples = (study: Study, searchTerm: string): boolean => {
@@ -942,34 +956,55 @@ const DataPermissionPage = (): JSX.Element => {
           >
             Updates made to:
           </CustomTypography>
+
           <ChipsContainer>
-            {Array.from(modifiedStudies).map((studyId) => {
-              const study = studies.find((s) => s.id === studyId);
-              if (study) {
-                return (
-                  <StudyChip key={studyId}>
-                    <StudyChipIcon>
-                      <Box
-                        component="img"
-                        src={logoMiniSrc}
-                        alt="Study icon"
-                        sx={{ width: 12, height: 12 }}
-                      />
-                    </StudyChipIcon>
-                    <CustomTypography
-                      variant="bodySmall"
-                      fontWeight="medium"
-                      truncate
-                      tooltipText={study.name}
-                      sx={{ color: corePalette.offBlack100 }}
-                    >
-                      {study.name}
-                    </CustomTypography>
-                  </StudyChip>
-                );
-              }
-              return null;
-            })}
+            {visibleStudies.map((name, idx) => (
+              <StudyChip key={`${name}-${idx}`}>
+                <StudyChipIcon>
+                  <Box
+                    component="img"
+                    src={logoMiniSrc}
+                    alt="Study icon"
+                    sx={{ width: 12, height: 12 }}
+                  />
+                </StudyChipIcon>
+                <CustomTypography
+                  variant="bodySmall"
+                  fontWeight="medium"
+                  sx={{ color: corePalette.offBlack100 }}
+                >
+                  {name}
+                </CustomTypography>
+              </StudyChip>
+            ))}
+
+            {hiddenCount > 0 && (
+              <GroupChipsTooltip
+                titleText="STUDIES"
+                groups={orderedStudies}
+                getChipProps={(n) => ({
+                  icon: (
+                    <Box component="img" src={logoMiniSrc} alt="" sx={{ width: 12, height: 12 }} />
+                  ),
+                  colour: corePalette.offBlack100,
+                  backgroundColour: corePalette.grey30,
+                })}
+              >
+                <Box
+                  component="span"
+                  sx={{
+                    color: corePalette.grey100,
+                    fontSize: '14px',
+                    fontWeight: 500,
+                    whiteSpace: 'nowrap',
+                    ml: '8px',
+                    cursor: 'default',
+                  }}
+                >
+                  +{hiddenCount}
+                </Box>
+              </GroupChipsTooltip>
+            )}
           </ChipsContainer>
         </UpdatesContainer>
 
