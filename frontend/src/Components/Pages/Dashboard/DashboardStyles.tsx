@@ -199,6 +199,9 @@ export const UserInfo = styled(Box)({
 export const StatusCell = styled(Box)({
   display: 'flex',
   alignItems: 'center',
+  '& .MuiChip-label .MuiTypography-root': {
+    textTransform: 'uppercase',
+  },
 });
 
 export const GroupCell = styled(Box)({
@@ -207,6 +210,9 @@ export const GroupCell = styled(Box)({
   gap: '8px',
   overflow: 'hidden',
   width: '100%',
+  '& .MuiChip-label .MuiTypography-root': {
+    textTransform: 'uppercase',
+  },
 });
 
 export const ApplicationsCell = styled(Box)({
@@ -215,6 +221,9 @@ export const ApplicationsCell = styled(Box)({
   gap: '8px',
   overflow: 'hidden',
   width: '100%',
+  '& .MuiChip-label .MuiTypography-root': {
+    textTransform: 'uppercase',
+  },
 });
 
 export const StudiesCell = styled(Box)({
@@ -224,6 +233,9 @@ export const StudiesCell = styled(Box)({
   gap: '8px',
   overflow: 'hidden',
   width: '100%',
+  '& .MuiChip-label .MuiTypography-root': {
+    textTransform: 'uppercase',
+  },
 });
 
 export const RowsPerPageContainer = styled(Box)({
