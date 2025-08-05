@@ -15,6 +15,7 @@ import { useState, useEffect } from 'react';
 import CustomButton from '../../../Common/Button';
 import CustomTypography from '../../../Common/Typography';
 import { corePalette } from '../../../../Themes/colours';
+import { ScrollableSection } from '../../../Common/ScrollableSection';
 
 const StyledDialog = styled(Dialog)({
   '& .MuiDialog-paper': {
@@ -112,9 +113,9 @@ const NetChangeText = styled(CustomTypography)<{ isPositive?: boolean }>(({ isPo
 const NetChangeContainer = styled(Box)({
   marginLeft: 'auto',
   display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'flex-end',
-  gap: '2px',
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: '8px',
 });
 
 const AddedText = styled(CustomTypography)({
@@ -251,7 +252,7 @@ export default function ConfirmAccessModal({
       return {
         value: diff,
         isPositive: true,
-        hasMultipleLines: true,
+        hasAddedAndRemoved: true,
         addedText: `+${addedCount} Samples`,
         removedText: `-${removedCount} Samples`,
       };
@@ -261,7 +262,7 @@ export default function ConfirmAccessModal({
       value: diff,
       text: diff > 0 ? `+${diff} Samples` : `${diff} Samples`,
       isPositive: diff > 0,
-      hasMultipleLines: false,
+      hasAddedAndRemoved: false,
     };
   };
 
@@ -329,92 +330,93 @@ export default function ConfirmAccessModal({
         >
           The following updates were made:
         </CustomTypography>
+        <ScrollableSection style={{ maxHeight: 400, width: '100%' }}>
+          {studyChanges.map((study) => {
+            const netChange = getNetChange(
+              study.oldCount,
+              study.newCount,
+              study.addedSamples.length,
+              study.removedSamples.length,
+            );
+            const isExpanded = expandedStudy === study.id;
+            const hasAddedSamples = study.addedSamples.length > 0;
+            const hasRemovedSamples = study.removedSamples.length > 0;
+            // const canExpand = study.id === 'zero2' // Only ZERO2 is expandable
 
-        {studyChanges.map((study) => {
-          const netChange = getNetChange(
-            study.oldCount,
-            study.newCount,
-            study.addedSamples.length,
-            study.removedSamples.length,
-          );
-          const isExpanded = expandedStudy === study.id;
-          const hasAddedSamples = study.addedSamples.length > 0;
-          const hasRemovedSamples = study.removedSamples.length > 0;
-          // const canExpand = study.id === 'zero2' // Only ZERO2 is expandable
+            return (
+              <StudyAccordion
+                key={study.id}
+                expanded={isExpanded}
+                onChange={() => handleStudyToggle(study.id)}
+                disableGutters
+              >
+                <StudyAccordionSummary sx={{ cursor: 'pointer' }}>
+                  <StudyIcon>
+                    <Box component="img" src={study.icon} alt="" sx={{ width: 20, height: 20 }} />
+                  </StudyIcon>
+                  <StudyInfo>
+                    <CustomTypography variant="bodyRegular" fontWeight="medium">
+                      {study.name}
+                    </CustomTypography>
+                    <SampleChangeText>
+                      {study.oldCount} → {study.newCount} Samples
+                    </SampleChangeText>
+                    {netChange.hasAddedAndRemoved ? (
+                      <NetChangeContainer>
+                        <AddedText>{netChange.addedText}</AddedText>
+                        <RemovedText>{netChange.removedText}</RemovedText>
+                      </NetChangeContainer>
+                    ) : (
+                      <NetChangeText isPositive={netChange.isPositive}>
+                        {netChange.text}
+                      </NetChangeText>
+                    )}
+                  </StudyInfo>
+                </StudyAccordionSummary>
 
-          return (
-            <StudyAccordion
-              key={study.id}
-              expanded={isExpanded}
-              onChange={() => handleStudyToggle(study.id)}
-              disableGutters
-            >
-              <StudyAccordionSummary sx={{ cursor: 'pointer' }}>
-                <StudyIcon>
-                  <Box component="img" src={study.icon} alt="" sx={{ width: 20, height: 20 }} />
-                </StudyIcon>
-                <StudyInfo>
-                  <CustomTypography variant="bodyRegular" fontWeight="medium">
-                    {study.name}
-                  </CustomTypography>
-                  <SampleChangeText>
-                    {study.oldCount} → {study.newCount} Samples
-                  </SampleChangeText>
-                  {netChange.hasMultipleLines ? (
-                    <NetChangeContainer>
-                      <AddedText>{netChange.addedText}</AddedText>
-                      <RemovedText>{netChange.removedText}</RemovedText>
-                    </NetChangeContainer>
+                <AccordionDetails sx={{ padding: '0px 0px 0px 0px' }}>
+                  {hasAddedSamples && hasRemovedSamples ? (
+                    <TwoColumnContainer>
+                      <Box width="100%">
+                        {renderSampleSection(
+                          'Sample added',
+                          study.addedSamples.length,
+                          study.addedSamples,
+                          true,
+                          'left',
+                        )}
+                      </Box>
+                      <Box width="100%">
+                        {renderSampleSection(
+                          'Sample removed',
+                          study.removedSamples.length,
+                          study.removedSamples,
+                          false,
+                          'right',
+                        )}
+                      </Box>
+                    </TwoColumnContainer>
                   ) : (
-                    <NetChangeText isPositive={netChange.isPositive}>
-                      {netChange.text}
-                    </NetChangeText>
-                  )}
-                </StudyInfo>
-              </StudyAccordionSummary>
-
-              <AccordionDetails sx={{ padding: '0px 0px 0px 0px' }}>
-                {hasAddedSamples && hasRemovedSamples ? (
-                  <TwoColumnContainer>
-                    <Box width="100%">
+                    <>
                       {renderSampleSection(
                         'Sample added',
                         study.addedSamples.length,
                         study.addedSamples,
                         true,
-                        'left',
                       )}
-                    </Box>
-                    <Box width="100%">
                       {renderSampleSection(
                         'Sample removed',
                         study.removedSamples.length,
                         study.removedSamples,
                         false,
-                        'right',
                       )}
-                    </Box>
-                  </TwoColumnContainer>
-                ) : (
-                  <>
-                    {renderSampleSection(
-                      'Sample added',
-                      study.addedSamples.length,
-                      study.addedSamples,
-                      true,
-                    )}
-                    {renderSampleSection(
-                      'Sample removed',
-                      study.removedSamples.length,
-                      study.removedSamples,
-                      false,
-                    )}
-                  </>
-                )}
-              </AccordionDetails>
-            </StudyAccordion>
-          );
-        })}
+                    </>
+                  )}
+                </AccordionDetails>
+              </StudyAccordion>
+            );
+          })}
+        </ScrollableSection>
       </StyledDialogContent>
 
       <StyledDialogActions>
