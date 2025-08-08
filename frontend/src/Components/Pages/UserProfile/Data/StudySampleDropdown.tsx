@@ -15,26 +15,87 @@ import { corePalette } from '../../../../Themes/colours';
 import type { JSX } from 'react/jsx-runtime';
 
 const DropdownContainer = styled(Box)({
-  borderTop: `1px solid ${corePalette.grey50}`,
-});
-
-const ExpandedContent = styled(Box)({
-  padding: '24px',
-  borderLeft: `1px solid ${corePalette.grey50}`,
-  borderRight: `1px solid ${corePalette.grey50}`,
-  borderBottom: `1px solid ${corePalette.grey50}`,
-  borderBottomLeftRadius: '8px',
-  borderBottomRightRadius: '8px',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '24px',
+  alignSelf: 'stretch',
+  borderRadius: '0px 0px 8px 8px ',
+  //padding: '16px',
+  //alignItems: 'flex-end',
 });
 
 const SampleSectionHeader = styled(Box)({
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
-  marginBottom: '16px',
+  alignSelf: 'stretch',
+  //marginBottom: '16px',
 });
 
 const StyledAccordion = styled(Accordion)({
+  //display: 'flex',
+  display: 'block',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  alignSelf: 'stretch',
+  borderRadius: '8px',
+  border: '1px solid #CED8E2',
+  background: corePalette.white,
+  backdropFilter: 'blur(50px)',
+
+  //?
+  boxShadow: 'none',
+  '&:before': {
+    display: 'none',
+  },
+  '&.Mui-expanded': {
+    margin: 0,
+  },
+});
+
+const StyledAccordionSummary = styled(AccordionSummary)({
+  display: 'flex',
+  padding: '12px 16px',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  alignSelf: 'stretch',
+  //borderBottom: '1px solid #CED8E2',
+
+  '& .MuiAccordionSummary-expandIconWrapper': {
+    order: 0,
+    marginLeft: 'auto',
+    marginRight: 0,
+  },
+
+  //?
+  '& .MuiAccordionSummary-content': {
+    alignItems: 'center',
+    margin: 0,
+    justifyContent: 'space-between',
+    '&.Mui-expanded': {
+      margin: 0,
+    },
+  },
+});
+
+const StyledAccordionDetails = styled(AccordionDetails)({
+  display: 'grid',
+  alignSelf: 'stretch',
+  gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
+  background: '#FAFBFC', //todo
+  //gridTemplateRows: 'repeat(9, minmax(0, 1fr))',
+
+  //borderBottom: '1px solid #CED8E2',
+  borderRadius: '0px 0px 8px 8px',
+  borderTop: `1px solid ${corePalette.grey50}`,
+  padding: 0,
+
+  alignItems: 'flex-start',
+  alignContent: 'flex-start',
+  flexWrap: 'wrap',
+});
+
+/*const StyledAccordion = styled(Accordion)({
   backgroundColor: corePalette.white,
   border: `1px solid ${corePalette.grey50}`,
   borderRadius: '4px',
@@ -64,7 +125,7 @@ const StyledAccordionSummary = styled(AccordionSummary)({
     color: corePalette.grey100,
     order: 2,
   },
-});
+});*/
 
 const SampleListHeader = styled(Box)({
   display: 'flex',
@@ -76,21 +137,21 @@ const SampleListHeader = styled(Box)({
 const IndeterminateCheckbox = styled(Checkbox)({
   padding: 0,
   '&.MuiCheckbox-indeterminate': {
-    color: corePalette.grey200,
+    color: corePalette.grey100,
   },
   '& .MuiSvgIcon-root': {
     fontSize: '20px',
   },
 });
 
-const SampleGrid = styled(Box)({
+/*const SampleGrid = styled(Box)({
   display: 'grid',
   gridTemplateColumns: 'repeat(5, 1fr)',
   backgroundColor: corePalette.grey10,
-});
+});*/
 
 const SampleCell = styled(Box)({
-  display: 'flex',
+  /*display: 'flex',
   alignItems: 'center',
   gap: '8px',
   padding: '12px 16px',
@@ -99,16 +160,27 @@ const SampleCell = styled(Box)({
   backgroundColor: corePalette.grey10,
   '&:nth-child(5n)': {
     borderRight: 'none',
-  },
+  },*/
+
+  display: 'flex',
+  padding: '16px',
+  alignItems: 'center',
+  gap: '8px',
+  flex: '1 0 0',
+  alignSelf: 'stretch',
+  //gridRow: '1 / span 1',
+  //gridColumn: '1 / span 1',
+  borderRight: '1px solid #CED8E2',
+  borderBottom: '1px solid #CED8E2',
 });
 
 const SampleItem = styled(FormControlLabel)({
-  margin: 0,
+  /*margin: 0,
   width: '100%',
   '& .MuiFormControlLabel-label': {
     fontSize: '14px',
     flex: 1,
-  },
+  },*/
 });
 
 const SampleIdContainer = styled(Box)({
@@ -117,7 +189,7 @@ const SampleIdContainer = styled(Box)({
   gap: '4px',
 });
 
-const SampleIdPrimary = styled('span')({
+/*const SampleIdPrimary = styled('span')({
   color: corePalette.offBlack100,
   fontWeight: 'normal',
 });
@@ -125,7 +197,7 @@ const SampleIdPrimary = styled('span')({
 const SampleIdSecondary = styled('span')({
   color: corePalette.grey100,
   fontWeight: 'normal',
-});
+});*/
 
 interface StudyChangeData {
   oldCount: number;
@@ -192,13 +264,28 @@ const formatSampleId = (sampleId: string, searchValue?: string) => {
     const secondary = sampleId.substring(splitIndex);
     return (
       <SampleIdContainer>
-        <SampleIdPrimary>{highlightText(primary, searchValue || '')}</SampleIdPrimary>
-        <SampleIdSecondary>{highlightText(secondary, searchValue || '')}</SampleIdSecondary>
+        <CustomTypography variant="bodySmall" fontWeight="medium" letterSpacing="0.14px" truncate>
+          {highlightText(primary, searchValue || '')}
+        </CustomTypography>
+
+        <CustomTypography
+          variant="bodySmall"
+          fontWeight="medium"
+          letterSpacing="0.14px"
+          color={corePalette.grey100}
+          truncate
+        >
+          {highlightText(secondary, searchValue || '')}
+        </CustomTypography>
       </SampleIdContainer>
     );
   }
 
-  return <SampleIdPrimary>{highlightText(sampleId, searchValue || '')}</SampleIdPrimary>;
+  return (
+    <CustomTypography variant="bodySmall" fontWeight="medium" letterSpacing="0.14px">
+      {highlightText(sampleId, searchValue || '')}
+    </CustomTypography>
+  );
 };
 
 const StudySampleDropdown = ({
@@ -334,64 +421,71 @@ const StudySampleDropdown = ({
 
   return (
     <DropdownContainer>
-      <ExpandedContent>
-        <SampleSectionHeader>
-          <CustomTypography variant="bodySmall" color={corePalette.grey100}>
-            To provide access to specific sample select from the list below.
-          </CustomTypography>
-          <CustomTypography
-            variant="bodySmall"
-            fontWeight="medium"
-            sx={{ color: corePalette.green150 }}
-          >
-            {selectedCount}/{totalSamples} Samples selected
-          </CustomTypography>
-        </SampleSectionHeader>
+      <SampleSectionHeader>
+        <CustomTypography variant="bodySmall" color={corePalette.grey100}>
+          To provide access to specific sample select from the list below.
+        </CustomTypography>
 
-        <StyledAccordion expanded={sampleListExpanded} onChange={handleToggleSampleList}>
-          <StyledAccordionSummary expandIcon={<ChevronDown size={20} />}>
-            <SampleListHeader>
-              <IndeterminateCheckbox
-                checked={checkboxState.checked}
-                indeterminate={checkboxState.indeterminate}
-                onClick={handleSelectAll}
-              />
-              <CustomTypography variant="bodyRegular" fontWeight="medium">
-                Sample list
-              </CustomTypography>
-            </SampleListHeader>
-          </StyledAccordionSummary>
+        <CustomTypography
+          variant="bodySmall"
+          fontWeight="medium"
+          sx={{ color: corePalette.green200 }}
+        >
+          {selectedCount}/{totalSamples} Samples selected
+        </CustomTypography>
+      </SampleSectionHeader>
 
-          <AccordionDetails sx={{ padding: 0 }}>
-            <SampleGrid>
-              {filteredSamples.map((sample, index) => {
-                // Find the original index in the full samples array for toggle functionality
-                const originalIndex = samples.findIndex((s) => s.id === sample.id);
+      <StyledAccordion expanded={sampleListExpanded} onChange={handleToggleSampleList}>
+        <StyledAccordionSummary expandIcon={<ChevronDown size={20} />}>
+          <SampleListHeader>
+            <IndeterminateCheckbox
+              checked={checkboxState.checked}
+              indeterminate={checkboxState.indeterminate}
+              onClick={handleSelectAll}
+            />
+            <CustomTypography variant="bodyRegular" fontWeight="medium">
+              Sample list
+            </CustomTypography>
+          </SampleListHeader>
+        </StyledAccordionSummary>
 
-                return (
-                  <SampleCell key={`${sample.id}-${index}`}>
-                    <SampleItem
-                      control={
-                        <Checkbox
-                          checked={sample.selected}
-                          onChange={() => handleSampleToggle(sample.id, originalIndex)}
-                          sx={{
-                            padding: 0,
+        <StyledAccordionDetails>
+          {filteredSamples.map((sample, index) => {
+            // Find the original index in the full samples array for toggle functionality
+            const originalIndex = samples.findIndex((s) => s.id === sample.id);
+            const isLastCol = (index + 1) % 5 === 0;
+            const isLastRow = index >= filteredSamples.length - (filteredSamples.length % 5 || 5);
+
+            return (
+              <SampleCell
+                key={`${sample.id}-${index}`}
+                sx={{
+                  borderRight: isLastCol ? 'none' : '1px solid #CED8E2',
+                  borderBottom: isLastRow ? 'none' : '1px solid #CED8E2',
+                }}
+              >
+                <SampleItem
+                  control={
+                    <Checkbox
+                      checked={sample.selected}
+                      onChange={() => handleSampleToggle(sample.id, originalIndex)}
+                      sx={
+                        {
+                          /*padding: 0,
                             '&.Mui-checked': {
                               color: corePalette.green150,
-                            },
-                          }}
-                        />
+                            },*/
+                        }
                       }
-                      label={formatSampleId(sample.id, searchValue)}
                     />
-                  </SampleCell>
-                );
-              })}
-            </SampleGrid>
-          </AccordionDetails>
-        </StyledAccordion>
-      </ExpandedContent>
+                  }
+                  label={formatSampleId(sample.id, searchValue)}
+                />
+              </SampleCell>
+            );
+          })}
+        </StyledAccordionDetails>
+      </StyledAccordion>
     </DropdownContainer>
   );
 };

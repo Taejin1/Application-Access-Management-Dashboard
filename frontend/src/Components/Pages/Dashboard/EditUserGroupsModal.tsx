@@ -174,6 +174,7 @@ export default function EditUserGroupsModal({
                   onClick={() => handleToggleGroup(group)}
                 >
                   <Checkbox
+                    onClick={(e) => e.stopPropagation()}
                     checked={isSelected}
                     onChange={(e) => {
                       e.stopPropagation();

@@ -12,6 +12,8 @@ import { usersClient } from '../../apiClients';
 import { useParams } from 'react-router-dom';
 import type { JSX } from 'react/jsx-runtime';
 import GroupChipsTooltip from '../../Dashboard/ChipsTooltip';
+import { Accordion, AccordionSummary, AccordionDetails } from '@mui/material';
+import Connecter from '../../../Icons/connector.svg';
 
 interface Sample {
   id: string;
@@ -61,15 +63,19 @@ const PageContainer = styled(Box)({
 });
 
 const SearchContainer = styled(Box)({
-  width: '100%',
+  //width: '100%',
   display: 'flex',
   justifyContent: 'center',
   marginBottom: '8px',
+
+  boxShadow: '0 0 0 0 rgba(0, 0, 0, 0.05)',
 });
 
 const SearchInput = styled(OutlinedInput)({
-  width: '33.333%',
-  height: '50px',
+  //width: '33.333%',
+  width: '500px',
+
+  height: '54px',
   backgroundColor: corePalette.white,
   '& .MuiOutlinedInput-input': {
     padding: '8px 12px',
@@ -88,15 +94,55 @@ const SearchInput = styled(OutlinedInput)({
   },
 });
 
-const StudyAccordionContainer = styled(Box)({
+//TODO
+const StudyAccordionContainer = styled(Accordion)({
+  display: 'block',
+  //display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  alignSelf: 'stretch',
+  borderRadius: '8px',
+  border: '1px solid #CED8E2',
+  background: corePalette.white,
+  backdropFilter: 'blur(50px)',
+});
+
+const StudyRow = styled(AccordionSummary)({
+  display: 'flex',
+  padding: '16px',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  alignSelf: 'stretch',
+  borderRadius: '8px 8px 0px 0px',
+
+  '& .MuiAccordionSummary-expandIconWrapper': {
+    order: 0,
+    marginLeft: '16px',
+    marginRight: 0,
+  },
+});
+
+const ExpandedContent = styled(AccordionDetails)({
+  display: 'flex',
+  padding: '16px',
+  flexDirection: 'column',
+  alignItems: 'flex-end',
+  gap: '38px',
+  alignSelf: 'stretch',
+  borderRadius: '0px 0px 8px 8px',
+
+  borderTop: `1px solid ${corePalette.grey50}`, //todo: fix
+});
+
+/*const StudyAccordionContainer = styled(Box)({
   backgroundColor: corePalette.white,
   border: `1px solid ${corePalette.grey30}`,
   borderRadius: 8,
   marginBottom: '16px',
   overflow: 'hidden',
-});
+});*/
 
-const StudyRow = styled(Box)<{ clickable?: boolean }>(({ clickable }) => ({
+/*const StudyRow = styled(Box)<{ clickable?: boolean }>(({ clickable }) => ({
   display: 'flex',
   alignItems: 'center',
   width: '100%',
@@ -108,7 +154,7 @@ const StudyRow = styled(Box)<{ clickable?: boolean }>(({ clickable }) => ({
   '&:hover': {
     backgroundColor: clickable ? corePalette.grey10 : 'transparent',
   },
-}));
+}));*/
 
 const StudyIcon = styled(Box)({
   width: '32px',
@@ -136,7 +182,6 @@ const StudyDetails = styled(Box)({
 const PartialAccessContainer = styled(Box)({
   display: 'flex',
   alignItems: 'center',
-  gap: '8px',
 });
 
 const PartialAccessBox = styled(Box)({
@@ -172,15 +217,19 @@ const StickyFooter = styled(Box)<{ visible: boolean }>(({ visible }) => ({
   bottom: 0,
   left: 0,
   right: 0,
-  backgroundColor: corePalette.white,
+  //backgroundColor: corePalette.white,
   borderTop: `1px solid ${corePalette.grey50}`,
   padding: '20px 32px',
   display: visible ? 'flex' : 'none',
   alignItems: 'center',
   justifyContent: 'space-between',
   zIndex: 1000,
-  boxShadow: '0px -4px 16px rgba(0, 0, 0, 0.1)',
+  //boxShadow: '0px -4px 16px rgba(0, 0, 0, 0.1)',
   minHeight: '80px',
+
+  backgroundColor: 'rgba(255, 255, 255, 0.85)',
+  boxShadow: '0 1px 24px 0 rgba(39, 57, 87, 0.08), 0 0 28px 0 rgba(39, 57, 87, 0.15)',
+  backdropFilter: 'blur(0px)',
 }));
 
 const UpdatesContainer = styled(Box)({
@@ -205,6 +254,9 @@ const FooterActions = styled(Box)({
   display: 'flex',
   alignItems: 'center',
   gap: '12px',
+
+  //justify-content: flex-end;
+  //flex-shrink: 0;
 });
 
 const StudyChip = styled(Box)({
@@ -300,7 +352,7 @@ const DataPermissionPage = (): JSX.Element => {
     if (displayAccessLevel === 'PARTIAL ACCESS') {
       return (
         <PartialAccessContainer>
-          <PartialAccessBox>
+          <PartialAccessBox sx={{ marginRight: '-3px' }}>
             <CustomTypography
               variant="bodySmall"
               fontWeight="bold"
@@ -309,7 +361,10 @@ const DataPermissionPage = (): JSX.Element => {
               {displayAccessLevel}
             </CustomTypography>
           </PartialAccessBox>
-          <PartialAccessBox>
+
+          <Box component="img" src={Connecter} alt="Access Sample Connector" />
+
+          <PartialAccessBox sx={{ marginLeft: '-3px' }}>
             <CustomTypography
               variant="bodySmall"
               fontWeight="bold"
@@ -509,9 +564,9 @@ const DataPermissionPage = (): JSX.Element => {
   };
 
   // Toggles the dropdown for a study
-  const toggleDropdown = (studyId: string) => {
+  /*const toggleDropdown = (studyId: string) => {
     setExpandedStudyId((prev) => (prev === studyId ? null : studyId));
-  };
+  };*/
 
   // Renders 'Give Full Access', 'Revoke Access', and 'Reset' buttons for each study
   // Buttons are disabled based on current access state
@@ -565,8 +620,8 @@ const DataPermissionPage = (): JSX.Element => {
           label="Give full access"
           disabled={hasFullAccess}
           sx={{
-            color: hasFullAccess ? corePalette.grey100 : corePalette.green150,
-            borderColor: hasFullAccess ? corePalette.grey50 : corePalette.green150,
+            color: hasFullAccess ? corePalette.grey100 : corePalette.green200,
+            borderColor: hasFullAccess ? corePalette.grey50 : corePalette.green200,
             backgroundColor: corePalette.white,
             '&:hover': {
               backgroundColor: hasFullAccess ? corePalette.white : corePalette.green10,
@@ -588,7 +643,7 @@ const DataPermissionPage = (): JSX.Element => {
           label="Revoke access"
           disabled={hasNoAccess}
           sx={{
-            color: hasNoAccess ? corePalette.grey100 : corePalette.red200,
+            color: hasNoAccess ? corePalette.grey50 : corePalette.red200,
             borderColor: hasNoAccess ? corePalette.grey50 : corePalette.red200,
             backgroundColor: corePalette.white,
             '&:hover': {
@@ -599,22 +654,11 @@ const DataPermissionPage = (): JSX.Element => {
             '&:disabled': {
               backgroundColor: corePalette.white,
               borderColor: corePalette.grey50,
-              color: corePalette.grey100,
+              color: corePalette.grey50,
             },
           }}
           onClick={() => handleUpdateSampleAccess(studyId, false)}
         />
-
-        <IconButton size="small" onClick={() => toggleDropdown(studyId)}>
-          <ChevronDown
-            size={16}
-            color={corePalette.grey100}
-            style={{
-              transform: expandedStudyId === studyId ? 'rotate(180deg)' : 'rotate(0deg)',
-              transition: 'transform 0.2s ease',
-            }}
-          />
-        </IconButton>
       </ActionButtons>
     );
   };
@@ -875,7 +919,7 @@ const DataPermissionPage = (): JSX.Element => {
             onChange={(e) => setSearchValue(e.target.value)}
             startAdornment={
               <InputAdornment position="start">
-                <Search size={20} color={corePalette.grey100} />
+                <Search size={20} color="#000000" />
               </InputAdornment>
             }
           />
@@ -900,15 +944,19 @@ const DataPermissionPage = (): JSX.Element => {
             const pendingLevel = pendingAccessLevels.get(study.id);
 
             return (
-              <StudyAccordionContainer key={study.id}>
-                <StudyRow clickable={true} onClick={() => toggleDropdown(study.id)}>
+              <StudyAccordionContainer
+                key={study.id}
+                expanded={expandedStudyId === study.id}
+                onChange={() => setExpandedStudyId((prev) => (prev === study.id ? null : study.id))}
+              >
+                <StudyRow expandIcon={<ChevronDown color={corePalette.offBlack200} size={20} />}>
                   <StudyIcon>
                     <IconContainer>
                       <Box
                         component="img"
                         src={logoMiniSrc}
                         alt="Study icon"
-                        sx={{ width: 20, height: 20 }}
+                        sx={{ width: 20, height: 20 }} //todo: check remove
                       />
                     </IconContainer>
                   </StudyIcon>
@@ -942,7 +990,7 @@ const DataPermissionPage = (): JSX.Element => {
                   )}
                 </StudyRow>
 
-                {expandedStudyId === study.id && (
+                <ExpandedContent>
                   <StudySampleDropdown
                     studyId={study.id}
                     studyName={study.name}
@@ -963,7 +1011,7 @@ const DataPermissionPage = (): JSX.Element => {
                     }}
                     searchValue={searchValue}
                   />
-                )}
+                </ExpandedContent>
               </StudyAccordionContainer>
             );
           })
@@ -1035,7 +1083,7 @@ const DataPermissionPage = (): JSX.Element => {
           {modifiedStudies.size > 0 && (
             <CustomButton
               variant="subtle"
-              size="small"
+              size="medium"
               label="Reset all changes"
               onClick={handleResetAllChanges}
               sx={{
@@ -1049,7 +1097,7 @@ const DataPermissionPage = (): JSX.Element => {
           )}
           <CustomButton
             variant="bold"
-            size="small"
+            size="medium"
             label="Update access"
             onClick={handleUpdateAccess}
           />

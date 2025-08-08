@@ -122,7 +122,7 @@ const ScopeHeader = styled(AccordionSummary)({
 
 const ScopeGrid = styled(AccordionDetails)({
   display: 'grid',
-  gridTemplateColumns: 'repeat(4, 1fr)',
+  gridTemplateColumns: 'repeat(4, 1fr)', //todo fix to be responsive
 
   alignItems: 'flex-start',
   alignContent: 'flex-start',
@@ -215,17 +215,17 @@ export default function ApplicationsScopesDropdown({
     }
   }, [userId, reloadTrigger]);
 
-  const CATEGORY_KEYS = ['curation', 'clinical', 'report', 'evidence', 'file', 'common'];
+  const CATEGORY_KEYS = ['common', 'curation', 'clinical', 'report', 'evidence', 'file'];
 
   //group each scope by category
   function groupScopesByCategory(scopes: any[]) {
     const grouped: { [key: string]: any[] } = {
+      common: [],
       curation: [],
       clinical: [],
       report: [],
       evidence: [],
       file: [],
-      common: [],
     };
 
     scopes.forEach((scope) => {
