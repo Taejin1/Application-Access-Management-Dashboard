@@ -1,4 +1,4 @@
-import type React from 'react';
+import React from 'react';
 import {
   Box,
   Checkbox,
@@ -9,7 +9,14 @@ import {
   AccordionDetails,
 } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import {
+  useState,
+  useEffect,
+  useMemo,
+  useCallback,
+  useDeferredValue,
+  startTransition,
+} from 'react';
 import CustomTypography from '../../../Common/Typography';
 import { corePalette } from '../../../../Themes/colours';
 import type { JSX } from 'react/jsx-runtime';
@@ -20,8 +27,6 @@ const DropdownContainer = styled(Box)({
   gap: '24px',
   alignSelf: 'stretch',
   borderRadius: '0px 0px 8px 8px ',
-  //padding: '16px',
-  //alignItems: 'flex-end',
 });
 
 const SampleSectionHeader = styled(Box)({
@@ -29,11 +34,9 @@ const SampleSectionHeader = styled(Box)({
   justifyContent: 'space-between',
   alignItems: 'center',
   alignSelf: 'stretch',
-  //marginBottom: '16px',
 });
 
 const StyledAccordion = styled(Accordion)({
-  //display: 'flex',
   display: 'block',
   flexDirection: 'column',
   alignItems: 'flex-start',
@@ -42,15 +45,9 @@ const StyledAccordion = styled(Accordion)({
   border: '1px solid #CED8E2',
   background: corePalette.white,
   backdropFilter: 'blur(50px)',
-
-  //?
   boxShadow: 'none',
-  '&:before': {
-    display: 'none',
-  },
-  '&.Mui-expanded': {
-    margin: 0,
-  },
+  '&:before': { display: 'none' },
+  '&.Mui-expanded': { margin: 0 },
 });
 
 const StyledAccordionSummary = styled(AccordionSummary)({
@@ -59,22 +56,16 @@ const StyledAccordionSummary = styled(AccordionSummary)({
   justifyContent: 'space-between',
   alignItems: 'center',
   alignSelf: 'stretch',
-  //borderBottom: '1px solid #CED8E2',
-
   '& .MuiAccordionSummary-expandIconWrapper': {
     order: 0,
     marginLeft: 'auto',
     marginRight: 0,
   },
-
-  //?
   '& .MuiAccordionSummary-content': {
     alignItems: 'center',
     margin: 0,
     justifyContent: 'space-between',
-    '&.Mui-expanded': {
-      margin: 0,
-    },
+    '&.Mui-expanded': { margin: 0 },
   },
 });
 
@@ -82,50 +73,14 @@ const StyledAccordionDetails = styled(AccordionDetails)({
   display: 'grid',
   alignSelf: 'stretch',
   gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
-  background: '#FAFBFC', //todo
-  //gridTemplateRows: 'repeat(9, minmax(0, 1fr))',
-
-  //borderBottom: '1px solid #CED8E2',
+  background: '#FAFBFC',
   borderRadius: '0px 0px 8px 8px',
   borderTop: `1px solid ${corePalette.grey50}`,
   padding: 0,
-
   alignItems: 'flex-start',
   alignContent: 'flex-start',
   flexWrap: 'wrap',
 });
-
-/*const StyledAccordion = styled(Accordion)({
-  backgroundColor: corePalette.white,
-  border: `1px solid ${corePalette.grey50}`,
-  borderRadius: '4px',
-  boxShadow: 'none',
-  '&:before': {
-    display: 'none',
-  },
-  '&.Mui-expanded': {
-    margin: 0,
-  },
-});
-
-const StyledAccordionSummary = styled(AccordionSummary)({
-  backgroundColor: corePalette.white,
-  borderRadius: '4px 4px 0 0',
-  minHeight: '48px',
-  borderBottom: `1px solid ${corePalette.grey50}`,
-  '& .MuiAccordionSummary-content': {
-    alignItems: 'center',
-    margin: 0,
-    justifyContent: 'space-between',
-    '&.Mui-expanded': {
-      margin: 0,
-    },
-  },
-  '& .MuiAccordionSummary-expandIconWrapper': {
-    color: corePalette.grey100,
-    order: 2,
-  },
-});*/
 
 const SampleListHeader = styled(Box)({
   display: 'flex',
@@ -136,68 +91,28 @@ const SampleListHeader = styled(Box)({
 
 const IndeterminateCheckbox = styled(Checkbox)({
   padding: 0,
-  '&.MuiCheckbox-indeterminate': {
-    color: corePalette.grey100,
-  },
-  '& .MuiSvgIcon-root': {
-    fontSize: '20px',
-  },
+  '&.MuiCheckbox-indeterminate': { color: corePalette.grey100 },
+  '& .MuiSvgIcon-root': { fontSize: '20px' },
 });
 
-/*const SampleGrid = styled(Box)({
-  display: 'grid',
-  gridTemplateColumns: 'repeat(5, 1fr)',
-  backgroundColor: corePalette.grey10,
-});*/
-
 const SampleCell = styled(Box)({
-  /*display: 'flex',
-  alignItems: 'center',
-  gap: '8px',
-  padding: '12px 16px',
-  borderRight: `1px solid ${corePalette.grey50}`,
-  borderBottom: `1px solid ${corePalette.grey50}`,
-  backgroundColor: corePalette.grey10,
-  '&:nth-child(5n)': {
-    borderRight: 'none',
-  },*/
-
   display: 'flex',
   padding: '16px',
   alignItems: 'center',
   gap: '8px',
   flex: '1 0 0',
   alignSelf: 'stretch',
-  //gridRow: '1 / span 1',
-  //gridColumn: '1 / span 1',
   borderRight: '1px solid #CED8E2',
   borderBottom: '1px solid #CED8E2',
 });
 
-const SampleItem = styled(FormControlLabel)({
-  /*margin: 0,
-  width: '100%',
-  '& .MuiFormControlLabel-label': {
-    fontSize: '14px',
-    flex: 1,
-  },*/
-});
+const SampleItem = styled(FormControlLabel)({});
 
 const SampleIdContainer = styled(Box)({
   display: 'flex',
   alignItems: 'center',
   gap: '4px',
 });
-
-/*const SampleIdPrimary = styled('span')({
-  color: corePalette.offBlack100,
-  fontWeight: 'normal',
-});
-
-const SampleIdSecondary = styled('span')({
-  color: corePalette.grey100,
-  fontWeight: 'normal',
-});*/
 
 interface StudyChangeData {
   oldCount: number;
@@ -226,16 +141,20 @@ interface StudySampleDropdownProps {
   searchValue?: string;
 }
 
-// Function to highlight matching text with the correct color
-const highlightText = (text: string, searchTerm: string) => {
-  if (!searchTerm.trim()) return text;
+// pre-escape once per query
+const useHighlightRegex = (term: string) =>
+  useMemo(() => {
+    const t = (term || '').trim();
+    if (!t) return null;
+    return new RegExp(`(${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+  }, [term]);
 
-  const regex = new RegExp(`(${searchTerm.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+const highlightText = (text: string, regex: RegExp | null) => {
+  if (!regex) return text;
   const parts = text.split(regex);
-
-  return parts.map((part, index) =>
+  return parts.map((part, i) =>
     regex.test(part) ? (
-      <span key={index} style={{ backgroundColor: '#d0fce6', fontWeight: 'bold' }}>
+      <span key={i} style={{ backgroundColor: '#d0fce6', fontWeight: 'bold' }}>
         {part}
       </span>
     ) : (
@@ -244,20 +163,14 @@ const highlightText = (text: string, searchTerm: string) => {
   );
 };
 
-// Format sample ID with grey second part and highlighting
-const formatSampleId = (sampleId: string, searchValue?: string) => {
-  // Split by space or underscore, whichever comes first
+const formatSampleId = (sampleId: string, regex: RegExp | null) => {
   const spaceIndex = sampleId.indexOf(' ');
   const underscoreIndex = sampleId.indexOf('_');
-
   let splitIndex = -1;
-  if (spaceIndex !== -1 && underscoreIndex !== -1) {
+  if (spaceIndex !== -1 && underscoreIndex !== -1)
     splitIndex = Math.min(spaceIndex, underscoreIndex);
-  } else if (spaceIndex !== -1) {
-    splitIndex = spaceIndex;
-  } else if (underscoreIndex !== -1) {
-    splitIndex = underscoreIndex;
-  }
+  else if (spaceIndex !== -1) splitIndex = spaceIndex;
+  else if (underscoreIndex !== -1) splitIndex = underscoreIndex;
 
   if (splitIndex !== -1) {
     const primary = sampleId.substring(0, splitIndex);
@@ -265,9 +178,8 @@ const formatSampleId = (sampleId: string, searchValue?: string) => {
     return (
       <SampleIdContainer>
         <CustomTypography variant="bodySmall" fontWeight="medium" letterSpacing="0.14px" truncate>
-          {highlightText(primary, searchValue || '')}
+          {highlightText(primary, regex)}
         </CustomTypography>
-
         <CustomTypography
           variant="bodySmall"
           fontWeight="medium"
@@ -275,15 +187,14 @@ const formatSampleId = (sampleId: string, searchValue?: string) => {
           color={corePalette.grey100}
           truncate
         >
-          {highlightText(secondary, searchValue || '')}
+          {highlightText(secondary, regex)}
         </CustomTypography>
       </SampleIdContainer>
     );
   }
-
   return (
     <CustomTypography variant="bodySmall" fontWeight="medium" letterSpacing="0.14px">
-      {highlightText(sampleId, searchValue || '')}
+      {highlightText(sampleId, regex)}
     </CustomTypography>
   );
 };
@@ -298,126 +209,129 @@ const StudySampleDropdown = ({
   clearPendingToggle,
   searchValue = '',
 }: StudySampleDropdownProps): JSX.Element => {
-  const [sampleListExpanded, setSampleListExpanded] = useState(true);
-
+  const [samples, setSamples] = useState<Sample[]>(() =>
+    samplesProp.map((s) => ({ id: s.id, selected: s.selected })),
+  );
+  // initial snapshot for diffs
   const [initialSamples, setInitialSamples] = useState<Sample[]>(() =>
     samplesProp.map((s) => ({ id: s.id, selected: s.selected })),
   );
 
-  const [samples, setSamples] = useState<Sample[]>(initialSamples);
+  // sync to prop changes
+  useEffect(() => {
+    const next = samplesProp.map((s) => ({ id: s.id, selected: s.selected }));
+    setSamples(next);
+    setInitialSamples(next);
+  }, [samplesProp]);
 
-  // Filter samples based on search value
-  const filteredSamples = samples.filter((sample) => {
-    if (!searchValue.trim()) return true;
-    return sample.id.toLowerCase().includes(searchValue.toLowerCase());
-  });
-
-  const selectedCount = samples.filter((sample) => sample.selected).length;
-  const initialSelectedCount = initialSamples.filter((sample) => sample.selected).length;
-
-  const hasChanges = samples.some(
-    (sample, index) => sample.selected !== initialSamples[index].selected,
-  );
-
-  // Calculate checkbox state for the indeterminate checkbox based on filtered samples
-  const getCheckboxState = () => {
-    const filteredSelectedCount = filteredSamples.filter((sample) => sample.selected).length;
-    if (filteredSelectedCount === 0) return { checked: false, indeterminate: false };
-    if (filteredSelectedCount === filteredSamples.length)
-      return { checked: true, indeterminate: false };
-    return { checked: false, indeterminate: true };
-  };
-
-  const checkboxState = getCheckboxState();
-
-  // Get the change data between initial and current sample selections
-  const getChangeData = (): StudyChangeData => {
-    const addedSamples: string[] = [];
-    const removedSamples: string[] = [];
-
-    samples.forEach((sample, index) => {
-      const wasSelected = initialSamples[index].selected;
-      const isSelected = sample.selected;
-
-      if (!wasSelected && isSelected) {
-        addedSamples.push(sample.id);
-      } else if (wasSelected && !isSelected) {
-        removedSamples.push(sample.id);
-      }
-    });
-
-    return {
-      oldCount: initialSelectedCount,
-      newCount: selectedCount,
-      addedSamples,
-      removedSamples,
-    };
-  };
-
-  // Handles pending toggle to select/deselect all samples
+  // apply full/revoke from parent once, but keep visuals the same
   useEffect(() => {
     if (typeof pendingToggle === 'boolean') {
-      setSamples((prev) => prev.map((sample) => ({ ...sample, selected: pendingToggle })));
+      startTransition(() => {
+        setSamples((prev) => prev.map((s) => ({ ...s, selected: pendingToggle })));
+      });
       clearPendingToggle?.();
     }
   }, [pendingToggle, clearPendingToggle]);
 
-  // Updates initial and current samples when samplesProp changes
-  useEffect(() => {
-    const newSamples = samplesProp.map((s) => ({ id: s.id, selected: s.selected }));
-    setInitialSamples(newSamples);
-    setSamples(newSamples);
-  }, [samplesProp]);
+  const idIndexMap = useMemo(() => {
+    const m = new Map<string, number>();
+    samples.forEach((s, i) => m.set(s.id, i));
+    return m;
+  }, [samples]);
 
-  // Notifies parent if there are changes in sample selection
-  useEffect(() => {
-    if (hasChanges) {
-      const changeData = getChangeData();
-      onAccessChange?.(studyId, true, changeData);
-    } else {
-      onAccessChange?.(studyId, false);
+  const deferredQuery = useDeferredValue(searchValue);
+  const highlightRegex = useHighlightRegex(deferredQuery);
+
+  const filteredSamples = useMemo(() => {
+    const q = (deferredQuery || '').trim().toLowerCase();
+    if (!q) return samples;
+    return samples.filter((s) => s.id.toLowerCase().includes(q));
+  }, [samples, deferredQuery]);
+
+  const selectedCount = useMemo(
+    () => samples.reduce((acc, s) => acc + (s.selected ? 1 : 0), 0),
+    [samples],
+  );
+  const initialSelectedCount = useMemo(
+    () => initialSamples.reduce((acc, s) => acc + (s.selected ? 1 : 0), 0),
+    [initialSamples],
+  );
+
+  const hasChanges = useMemo(() => {
+    for (let i = 0; i < samples.length; i++) {
+      if (samples[i].selected !== initialSamples[i]?.selected) return true;
     }
-  }, [samples, hasChanges, studyId, onAccessChange]);
+    return false;
+  }, [samples, initialSamples]);
 
-  // Handles toggling of individual sample selection
-  const handleSampleToggle = (sampleId: string, index: number) => {
-    const newSelected = !samples[index].selected;
-    setSamples((prev) =>
-      prev.map((sample, i) => (i === index ? { ...sample, selected: newSelected } : sample)),
-    );
-    onSampleToggle?.(studyId, sampleId, newSelected);
-  };
+  const checkboxState = useMemo(() => {
+    const len = filteredSamples.length;
+    if (len === 0) return { checked: false, indeterminate: false };
+    const checked = filteredSamples.reduce((acc, s) => acc + (s.selected ? 1 : 0), 0);
+    if (checked === 0) return { checked: false, indeterminate: false };
+    if (checked === len) return { checked: true, indeterminate: false };
+    return { checked: false, indeterminate: true };
+  }, [filteredSamples]);
 
-  // Handles expanding/collapsing the sample list accordion
-  const handleToggleSampleList = () => {
-    setSampleListExpanded(!sampleListExpanded);
-  };
+  const changeData: StudyChangeData | undefined = useMemo(() => {
+    if (!hasChanges) return undefined;
+    const added: string[] = [];
+    const removed: string[] = [];
+    for (let i = 0; i < samples.length; i++) {
+      const was = initialSamples[i]?.selected;
+      const now = samples[i].selected;
+      if (!was && now) added.push(samples[i].id);
+      if (was && !now) removed.push(samples[i].id);
+    }
+    return {
+      oldCount: initialSelectedCount,
+      newCount: selectedCount,
+      addedSamples: added,
+      removedSamples: removed,
+    };
+  }, [hasChanges, samples, initialSamples, initialSelectedCount, selectedCount]);
 
-  // Handles the indeterminate checkbox click to select/deselect all visible samples
-  const handleSelectAll = (event: React.MouseEvent) => {
-    // Prevent the click from propagating to the accordion
-    event.stopPropagation();
+  // notify parent only when the summary actually changes
+  useEffect(() => {
+    if (changeData) onAccessChange?.(studyId, true, changeData);
+    else onAccessChange?.(studyId, false);
+  }, [studyId, changeData]);
 
-    const newSelectedState = !checkboxState.checked && !checkboxState.indeterminate;
+  const handleSampleToggle = useCallback(
+    (sampleId: string, indexInFull: number) => {
+      const nextChecked = !samples[indexInFull].selected;
+      setSamples((prev) =>
+        prev.map((s, i) => (i === indexInFull ? { ...s, selected: nextChecked } : s)),
+      );
+      onSampleToggle?.(studyId, sampleId, nextChecked);
+    },
+    [samples, onSampleToggle, studyId],
+  );
 
-    // Only update the filtered samples
-    setSamples((prev) =>
-      prev.map((sample) => {
-        // Only change selection for samples that match the current filter
-        if (!searchValue.trim() || sample.id.toLowerCase().includes(searchValue.toLowerCase())) {
-          return { ...sample, selected: newSelectedState };
-        }
-        return sample;
-      }),
-    );
+  const handleSelectAll = useCallback(
+    (event: React.MouseEvent) => {
+      event.stopPropagation();
+      const newSelected = !checkboxState.checked && !checkboxState.indeterminate;
+      const visibleIds = new Set(filteredSamples.map((s) => s.id));
 
-    // Notify parent for each filtered sample
-    filteredSamples.forEach((sample) => {
+      startTransition(() => {
+        setSamples((prev) =>
+          prev.map((s) => (visibleIds.has(s.id) ? { ...s, selected: newSelected } : s)),
+        );
+      });
+
       if (onSampleToggle) {
-        onSampleToggle(studyId, sample.id, newSelectedState);
+        filteredSamples.forEach((s) => onSampleToggle(studyId, s.id, newSelected));
       }
-    });
-  };
+    },
+    [checkboxState, filteredSamples, onSampleToggle, studyId],
+  );
+
+  const [sampleListExpanded, setSampleListExpanded] = useState(true);
+  const handleToggleSampleList = useCallback(() => {
+    setSampleListExpanded((p) => !p);
+  }, []);
 
   return (
     <DropdownContainer>
@@ -451,14 +365,13 @@ const StudySampleDropdown = ({
 
         <StyledAccordionDetails>
           {filteredSamples.map((sample, index) => {
-            // Find the original index in the full samples array for toggle functionality
-            const originalIndex = samples.findIndex((s) => s.id === sample.id);
+            const originalIndex = idIndexMap.get(sample.id)!;
             const isLastCol = (index + 1) % 5 === 0;
             const isLastRow = index >= filteredSamples.length - (filteredSamples.length % 5 || 5);
 
             return (
               <SampleCell
-                key={`${sample.id}-${index}`}
+                key={sample.id}
                 sx={{
                   borderRight: isLastCol ? 'none' : '1px solid #CED8E2',
                   borderBottom: isLastRow ? 'none' : '1px solid #CED8E2',
@@ -469,17 +382,9 @@ const StudySampleDropdown = ({
                     <Checkbox
                       checked={sample.selected}
                       onChange={() => handleSampleToggle(sample.id, originalIndex)}
-                      sx={
-                        {
-                          /*padding: 0,
-                            '&.Mui-checked': {
-                              color: corePalette.green150,
-                            },*/
-                        }
-                      }
                     />
                   }
-                  label={formatSampleId(sample.id, searchValue)}
+                  label={formatSampleId(sample.id, highlightRegex)}
                 />
               </SampleCell>
             );
@@ -490,4 +395,4 @@ const StudySampleDropdown = ({
   );
 };
 
-export default StudySampleDropdown;
+export default React.memo(StudySampleDropdown);
