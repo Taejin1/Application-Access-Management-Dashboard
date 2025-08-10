@@ -20,7 +20,6 @@ export class UsersService {
     const baseurl = `${normalizeString(process.env.AUTH_BASE_API)}/users/me`;
     const resp = await this.httpService.axiosRef.get<IUserWithMetadata>(baseurl, {
       headers: {
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         Authorization: `Bearer ${token}`,
       },
     });

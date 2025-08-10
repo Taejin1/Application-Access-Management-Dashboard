@@ -6,7 +6,7 @@ import { KNEX_CONNECTION } from 'src/Modules/Knex/constants';
 export class RolesClient {
   constructor(@Inject(KNEX_CONNECTION) private readonly knex: Knex) {}
 
-  async getAllRoles(query?: any): Promise<any[]> {
+  async getAllRoles(): Promise<any[]> {
     return this.knex('zcc_role').select('id', 'name', 'application_id');
   }
   async getUsersByRoleId(roleId: string): Promise<any[]> {

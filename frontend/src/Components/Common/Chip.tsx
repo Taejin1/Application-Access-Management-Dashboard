@@ -14,13 +14,11 @@ interface IProps extends ChipProps {
   pill?: boolean;
 }
 
-// eslint-disable-next-line @typescript-eslint/naming-convention
 const Chip = styled(MuiChip)<IProps>(({ theme, colour, backgroundColour, maxWidth, pill }) => ({
   borderRadius: pill ? '16px' : '4px',
   color: colour || theme.colours.chips.chipBlueText,
   backgroundColor: backgroundColour || theme.colours.chips.chipBlueBg,
   maxWidth,
-  // eslint-disable-next-line @typescript-eslint/naming-convention
   '& .MuiChip-label': {
     padding: pill ? '2px 10px !important' : 'inherit',
   },

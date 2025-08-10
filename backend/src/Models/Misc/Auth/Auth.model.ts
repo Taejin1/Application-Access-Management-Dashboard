@@ -1,4 +1,3 @@
-/* eslint-disable camelcase */
 
 export interface IAccessToken {
   aud: string;

@@ -1,6 +1,5 @@
 import { normalizeString } from 'src/Utils/string.util';
 
-/* eslint-disable @typescript-eslint/explicit-module-boundary-types */
 export interface IDatabaseConnectionConfig {
   host: string;
   port: string;
