@@ -10,8 +10,9 @@ export class SitesClient {
     // No site table provided, returning empty array
     return [];
   }
-  async getUsersBySiteId(): Promise<any[]> {
+  async getUsersBySiteId(siteId: string): Promise<any[]> {
     // No site table provided, returning empty array
+    console.log(siteId)
     return [];
   }
 }

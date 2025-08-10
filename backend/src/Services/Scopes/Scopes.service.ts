@@ -5,8 +5,8 @@ import { ScopesClient } from 'src/Clients/Scopes/Scopes.client';
 export class ScopesService {
   constructor(private readonly scopesClient: ScopesClient) {}
 
-  async getAllScopes(query?: any): Promise<any[]> {
-    return this.scopesClient.getAllScopes(query);
+  async getAllScopes(): Promise<any[]> {
+    return this.scopesClient.getAllScopes();
   }
   async getScopesByRoleId(roleId: string): Promise<any[]> {
     return this.scopesClient.getScopesByRoleId(roleId);

@@ -5,8 +5,8 @@ import { GroupsClient } from 'src/Clients/Groups/Groups.client';
 export class GroupsService {
   constructor(private readonly groupsClient: GroupsClient) {}
 
-  async getAllGroups(query?: any): Promise<any[]> {
-    return this.groupsClient.getAllGroups(query);
+  async getAllGroups(): Promise<any[]> {
+    return this.groupsClient.getAllGroups();
   }
 
   async getUsersByGroupId(groupId: string): Promise<any[]> {

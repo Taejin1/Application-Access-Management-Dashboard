@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Controller, Get, Param } from '@nestjs/common';
 import { GroupsService } from 'src/Services/Groups/Groups.service';
 
 @Controller('/auth/groups')
@@ -6,8 +6,8 @@ export class GroupsController {
   constructor(private readonly groupsService: GroupsService) {}
 
   @Get()
-  async getAllGroups(@Query() query: any): Promise<any[]> {
-    return this.groupsService.getAllGroups(query);
+  async getAllGroups(): Promise<any[]> {
+    return this.groupsService.getAllGroups();
   }
 
   @Get(':groupId/users')

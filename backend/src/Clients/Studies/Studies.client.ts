@@ -9,8 +9,9 @@ export class StudiesClient {
   async getAllStudies(): Promise<any[]> {
     return this.knex('zcc_study').select('id', 'name');
   }
-  async getUsersByStudyId(): Promise<any[]> {
+  async getUsersByStudyId(studyId: string): Promise<any[]> {
     // No user-study relationship provided, returning empty array
+    console.log(studyId);
     return [];
   }
 }

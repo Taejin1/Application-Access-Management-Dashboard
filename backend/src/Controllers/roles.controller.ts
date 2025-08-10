@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Controller, Get, Param } from '@nestjs/common';
 import { RolesService } from 'src/Services/Roles/Roles.service';
 
 @Controller('auth/roles')
@@ -6,8 +6,8 @@ export class RolesController {
   constructor(private readonly rolesService: RolesService) {}
 
   @Get()
-  async getAllRoles(@Query() query: any): Promise<any[]> {
-    return this.rolesService.getAllRoles(query);
+  async getAllRoles(): Promise<any[]> {
+    return this.rolesService.getAllRoles();
   }
 
   @Get(':roleId/users')
