@@ -23,7 +23,7 @@ export class UsersClient {
       .first();
   }
 
-  async getAllUsers(query?: any): Promise<any[]> {
+  async getAllUsers():Promise<any> {
     return this.knex('zcc_user').select('*');
   }
   // async getCurrentUser(): Promise<any> {
@@ -31,7 +31,7 @@ export class UsersClient {
   //   return {};
   // }
 
-  async getAllUsersInfo(query?: any): Promise<any[]> {
+  async getAllUsersInfo(): Promise<any[]> {
     const results = await this.knex('zcc_user as u')
       .select({
         id: 'u.id',

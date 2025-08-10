@@ -29,14 +29,14 @@ import {
 
 import * as S from './DashboardStyles';
 import { applicationIcons, vectorSrc, corePalette, chipColours } from './dashboardConstants';
-import { usersClient, applicationsClient, groupsClient } from '../apiClients';
+import { usersClient, groupsClient } from '../apiClients';
 import { CustomAvatar } from '../../Common/Avatar';
 import CustomTypography from '../../Common/Typography';
 import CustomChip from '../../Common/Chip';
 import CustomButton from '../../Common/Button';
 import EditUserGroupsModal from './EditUserGroupsModal';
 import ChipCell from './ChipCell';
-import useUserFilters, { SortField, SortDirection } from './useUserFilters';
+import useUserFilters, { SortField } from './useUserFilters';
 import { IUser } from '../../../Types/User/User.types';
 import { ScrollableSection } from '../../Common/ScrollableSection';
 import GroupChipsTooltip from './ChipsTooltip';
@@ -58,7 +58,6 @@ const DashboardPage: React.FC = (): JSX.Element => {
   const [tempSortDirection, setTempSortDirection] = useState<'asc' | 'desc'>(sortDirection);
 
   const [users, setUsers] = useState<any[]>([]);
-  const [applications, setApplications] = useState<any[]>([]);
   const [groups, setGroups] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -73,12 +72,10 @@ const DashboardPage: React.FC = (): JSX.Element => {
     async function fetchData() {
       setLoading(true);
       try {
-        const [allUsersInfos, allApplications] = await Promise.all([
+        const [allUsersInfos] = await Promise.all([
           usersClient.getAllUsersInfo(),
-          applicationsClient.getAllApplications(),
         ]);
         setUsers(allUsersInfos);
-        setApplications(allApplications);
         const allGroups = await groupsClient.getAllGroups();
         setGroups(allGroups);
       } catch (error) {

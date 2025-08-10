@@ -5,8 +5,8 @@ import { SitesClient } from 'src/Clients/Sites/Sites.client';
 export class SitesService {
   constructor(private readonly sitesClient: SitesClient) {}
 
-  async getAllSites(query?: any): Promise<any[]> {
-    return this.sitesClient.getAllSites(query);
+  async getAllSites(): Promise<any[]> {
+    return this.sitesClient.getAllSites();
   }
   async getUsersBySiteId(siteId: string): Promise<any[]> {
     return this.sitesClient.getUsersBySiteId(siteId);

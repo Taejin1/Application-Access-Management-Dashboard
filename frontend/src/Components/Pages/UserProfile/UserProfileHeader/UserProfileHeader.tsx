@@ -1,8 +1,6 @@
-import { AppBar, Box, Button, styled } from '@mui/material';
+import { AppBar, Box, styled } from '@mui/material';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import axios from 'axios';
-import { useUser } from '../../../../Contexts/UserContext';
 import { CustomAvatar } from '../../../Common/Avatar';
 import { corePalette } from '../../../../Themes/colours';
 import BackButton from '../../../Icons/AllUsersBackButton.svg';
@@ -13,8 +11,6 @@ import CustomButton from '../../../Common/Button';
 import { getInitials } from '../../../../Utils/Misc/strings';
 
 import { usersClient } from '../../apiClients';
-import { Bold } from 'lucide-react';
-import { NAVBAR_HEIGHT } from '../../../../Constants/Common/Dimensions.constants';
 
 const HeaderWrapper = styled(AppBar)({
   display: 'flex',
@@ -84,7 +80,7 @@ export default function UserProfileHeader(): JSX.Element {
         const userId = id ?? ''; //TODO: Fix
         const details = await usersClient.getUserDetails(userId);
         setUser(details);
-      } catch (error) {
+      } catch {
         setUser(null);
       }
       setLoading(false);

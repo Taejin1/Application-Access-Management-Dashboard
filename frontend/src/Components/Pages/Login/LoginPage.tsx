@@ -1,10 +1,6 @@
 import { Box } from '@mui/material';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useLocation } from 'react-router-dom';
-import { useMsal } from '@azure/msal-react';
-import { useSnackbar } from 'notistack';
-import { loginRequest } from '../../../Auth/Config/authConfig';
 import CustomTypography from '../../Common/Typography';
 import CustomButton from '../../Common/Button';
 

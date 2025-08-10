@@ -40,7 +40,7 @@ export default function useFetch<DataType>(
             setEmpty(true);
           }
           setLoading(false);
-        } catch (err) {
+        } catch {
           setLoading(false);
           setError(true);
         }

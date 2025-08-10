@@ -1,11 +1,5 @@
 import UserProfileHeader from './UserProfileHeader/UserProfileHeader';
 import ApplicationsDataGroup from './UserProfileHeader/ApplicationsDataGroup';
-import UserGroupsSection from './Applications/UserGroupsSection';
-import ApplicationsAccessList from './Applications/ApplicationsAccessList';
-import LogoMini from '../../Icons/logo_mini.svg';
-import GeneIcon from '../../Icons/Gene.svg';
-import { useParams } from 'react-router-dom';
-import { useEffect, useState } from 'react';
 
 export default function UserProfilePage(): JSX.Element {
   // // Test for getUserDetails API call

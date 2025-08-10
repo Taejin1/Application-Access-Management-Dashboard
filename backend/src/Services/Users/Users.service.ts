@@ -20,7 +20,6 @@ export class UsersService {
     const baseurl = `${normalizeString(process.env.AUTH_BASE_API)}/users/me`;
     const resp = await this.httpService.axiosRef.get<IUserWithMetadata>(baseurl, {
       headers: {
-        // eslint-disable-next-line @typescript-eslint/naming-convention
         Authorization: `Bearer ${token}`,
       },
     });
@@ -28,12 +27,12 @@ export class UsersService {
     return resp.data || null;
   }
 
-  async getAllUsers(query?: any): Promise<any[]> {
-    return this.usersClient.getAllUsers(query);
+  async getAllUsers(): Promise<any[]> {
+    return this.usersClient.getAllUsers();
   }
 
-  async getAllUsersInfo(query?: any): Promise<any[]> {
-    return this.usersClient.getAllUsersInfo(query);
+  async getAllUsersInfo(): Promise<any[]> {
+    return this.usersClient.getAllUsersInfo();
   }
 
   // async getCurrentUser(): Promise<any> {

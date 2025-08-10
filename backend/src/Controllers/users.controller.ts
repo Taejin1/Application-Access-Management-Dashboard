@@ -1,4 +1,4 @@
-import { Controller, Get, Put, Param, Query, Body } from '@nestjs/common';
+import { Controller, Get, Put, Param, Body } from '@nestjs/common';
 import { UsersService } from 'src/Services/Users/Users.service';
 
 @Controller('/auth/users')
@@ -6,8 +6,8 @@ export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
-  async getAllUsers(@Query() query: any): Promise<any[]> {
-    return this.usersService.getAllUsers(query);
+  async getAllUsers(): Promise<any[]> {
+    return this.usersService.getAllUsers();
   }
 
   // @Get('me')
@@ -16,8 +16,8 @@ export class UsersController {
   // }
 
   @Get('allUsersInfo')
-  async getAllUsersInfo(@Query() query: any): Promise<any[]> {
-    return this.usersService.getAllUsersInfo(query);
+  async getAllUsersInfo(): Promise<any[]> {
+    return this.usersService.getAllUsersInfo();
   }
 
   @Get(':userId')
