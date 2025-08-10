@@ -6,4 +6,3 @@ tsConfigPaths.register({
   baseUrl,
   paths: tsConfig.compilerOptions.paths,
 });
-

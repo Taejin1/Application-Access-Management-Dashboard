@@ -7,8 +7,6 @@ import LogoMini from '../../../Icons/logo_mini.svg';
 import { CustomTabs } from '../../../Common/Tabs';
 import { usersClient, applicationsClient } from '../../apiClients';
 import { useParams } from 'react-router-dom';
-import { NAVBAR_HEIGHT } from '../../../../Constants/Common/Dimensions.constants';
-import { PROFILE_HEADER_HEIGHT } from '../../../../Constants/Common/Dimensions.constants';
 
 const RowWrapper = styled(Box)({
   display: 'flex',

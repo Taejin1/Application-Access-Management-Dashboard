@@ -7,7 +7,6 @@ import ApplicationsScopesDropdown from './ApplicationsScopesDropdown';
 import { groupsClient } from '../../apiClients';
 import { useParams } from 'react-router-dom';
 import EditUserGroupsModal from '../../Dashboard/EditUserGroupsModal';
-import { NAVBAR_HEIGHT } from '../../../../Constants/Common/Dimensions.constants';
 
 export interface AppAccess {
   icon: string;

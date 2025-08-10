@@ -9,7 +9,7 @@ import { usersClient } from '../../apiClients';
 import { useParams } from 'react-router-dom';
 import { scopesClient } from '../../apiClients';
 
-import { Accordion, AccordionSummary, AccordionDetails} from '@mui/material';
+import { Accordion, AccordionSummary, AccordionDetails } from '@mui/material';
 
 interface ApplicationsScopesDropdownProps {
   icon: string;
@@ -173,20 +173,18 @@ export default function ApplicationsScopesDropdown({
   useEffect(() => {
     // Gets all the scopes AVAILABLE for access for the user
     if (expanded && userId) {
-      usersClient
-        .getUserAppRoleScopes(userId)
-        .then((data) => {
-          setScopes(data || []);
+      usersClient.getUserAppRoleScopes(userId).then((data) => {
+        setScopes(data || []);
 
-          // roles for this specific application
-          const app = data?.find((a: any) => a.appName === name);
-          if (app) {
-            const roleNames = app.roles.map((role: any) => role.roleName);
-            setUserRoles(roleNames);
-          } else {
-            setUserRoles([]);
-          }
-        })
+        // roles for this specific application
+        const app = data?.find((a: any) => a.appName === name);
+        if (app) {
+          const roleNames = app.roles.map((role: any) => role.roleName);
+          setUserRoles(roleNames);
+        } else {
+          setUserRoles([]);
+        }
+      });
     }
   }, [expanded, userId, name, reloadTrigger]);
 

@@ -1,4 +1,3 @@
-
 export interface IAccessToken {
   aud: string;
   iss: string;

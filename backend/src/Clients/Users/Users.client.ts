@@ -23,7 +23,7 @@ export class UsersClient {
       .first();
   }
 
-  async getAllUsers():Promise<any> {
+  async getAllUsers(): Promise<any> {
     return this.knex('zcc_user').select('*');
   }
   // async getCurrentUser(): Promise<any> {

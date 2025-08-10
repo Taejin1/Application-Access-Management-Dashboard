@@ -1,7 +1,6 @@
 import type React from 'react';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-
 import {
   Box,
   InputAdornment,
@@ -72,9 +71,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
     async function fetchData() {
       setLoading(true);
       try {
-        const [allUsersInfos] = await Promise.all([
-          usersClient.getAllUsersInfo(),
-        ]);
+        const [allUsersInfos] = await Promise.all([usersClient.getAllUsersInfo()]);
         setUsers(allUsersInfos);
         const allGroups = await groupsClient.getAllGroups();
         setGroups(allGroups);
@@ -374,7 +371,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
                       <div style={{ display: 'block', width: '100%' }}>
                         <ChipCell
                           items={u.studies ?? []}
-                          getChipProps={(study) => ({
+                          getChipProps={() => ({
                             colour: chipColours.chipGreyText,
                             backgroundColour: chipColours.chipGreyBg,
                           })}

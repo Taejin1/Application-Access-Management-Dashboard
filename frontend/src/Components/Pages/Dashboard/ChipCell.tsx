@@ -134,9 +134,7 @@ export default function ChipCell({ items, getChipProps = () => ({}) }: ChipCellP
     window.addEventListener('resize', measure);
 
     // Recalculate when fonts load (affects chip widths)
-    // @ts-ignore
     if (document.fonts?.ready) {
-      // @ts-ignore
       document.fonts.ready.then(() => measure()).catch(() => {});
     }
 

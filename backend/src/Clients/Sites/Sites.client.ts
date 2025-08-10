@@ -12,7 +12,7 @@ export class SitesClient {
   }
   async getUsersBySiteId(siteId: string): Promise<any[]> {
     // No site table provided, returning empty array
-    console.log(siteId)
+    console.log(siteId);
     return [];
   }
 }
