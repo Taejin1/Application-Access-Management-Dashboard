@@ -48,9 +48,14 @@ interface ChipCellProps {
     backgroundColour?: string;
     icon?: ReactNode;
   };
+    reserveRightPx?: number;
 }
 
-export default function ChipCell({ items, getChipProps = () => ({}) }: ChipCellProps): JSX.Element {
+export default function ChipCell({
+  items,
+  getChipProps = () => ({}),
+  reserveRightPx = 0,
+}: ChipCellProps): JSX.Element {
   const [isHovered, setIsHovered] = useState(false);
   const [visibleCount, setVisibleCount] = useState(0);
   const [ready, setReady] = useState(false);
@@ -145,7 +150,7 @@ export default function ChipCell({ items, getChipProps = () => ({}) }: ChipCellP
       ro.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, [items]);
+  }, [items, reserveRightPx]);
 
   const visibleItems = items.slice(0, visibleCount);
   const hiddenCount = Math.max(0, items.length - visibleCount);

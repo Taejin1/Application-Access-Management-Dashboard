@@ -377,6 +377,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
                       <div style={{ display: 'block', width: '100%' }}>
                         <ChipCell
                           items={u.studies ?? []}
+                          reserveRightPx={15} // hides earlier to avoid overlap with the ellipsis on rare zoom sizes
                           getChipProps={(study) => ({
                             colour: chipColours.chipGreyText,
                             backgroundColour: chipColours.chipGreyBg,
@@ -484,8 +485,9 @@ const DashboardPage: React.FC = (): JSX.Element => {
                 key={f}
                 label={f}
                 onDelete={() => toggleTempFilter(f)}
-                deleteIcon={<Box component="img" src={vectorSrc} sx={{ width: 12, height: 12 }} />}
+                deleteIcon={<Box component="img" src={vectorSrc} sx={{ width: 14, height: 14 }} />}
                 size="small"
+                sx={{ gap: '4px' }}
                 colour={corePalette.offBlack100}
                 backgroundColour="#ECF0F3"
               />
@@ -496,31 +498,48 @@ const DashboardPage: React.FC = (): JSX.Element => {
         <ScrollableSection style={{ maxHeight: 436, maxWidth: 380 }}>
           <Box display="flex" flexDirection="column" gap="2px" p="16px 0px">
             {groups.map((group) => {
-              const checked = tempFilters.includes(group.name);
-              return (
-                <Box
-                  key={group.name}
-                  display="flex"
-                  alignItems="center"
-                  gap="8px"
-                  height={36}
-                  px="8px"
-                  sx={{ borderRadius: '4px', backgroundColor: checked ? '#E8F8EF' : 'transparent' }}
-                >
-                  <Checkbox
-                    checked={checked}
-                    onChange={() => toggleTempFilter(group.name)}
-                    sx={{ p: 0, '&.Mui-checked': { color: '#19A55F' } }}
-                  />
-                  <Box
-                    component="span"
-                    sx={{ fontFamily: 'Roboto', fontSize: 14, color: '#273957' }}
-                  >
-                    {group.name}
-                  </Box>
+            const checked = tempFilters.includes(group.name);
+            return (
+              <Box
+                key={group.name}
+                display="flex"
+                alignItems="center"
+                gap="8px"
+                height={36}
+                px="8px"
+                onClick={() => toggleTempFilter(group.name)}
+                onKeyDown={(e) => {
+                  if (e.key === ' ' || e.key === 'Enter') {
+                    e.preventDefault();
+                    toggleTempFilter(group.name);
+                  }
+                }}
+                role="checkbox"
+                aria-checked={checked}
+                tabIndex={0}
+                sx={{
+                  mr: '4px',
+                  width: '100%',
+                  borderRadius: '4px',
+                  cursor: 'pointer',
+                  userSelect: 'none',
+                  backgroundColor: checked ? '#E8F8EF' : 'transparent',
+                  '&:hover': { backgroundColor: checked ? '#E3F3EA' : corePalette.grey10 },
+                }}
+              >
+                <Checkbox
+                  checked={checked}
+                  onClick={(e) => e.stopPropagation()}
+                  onChange={() => toggleTempFilter(group.name)}
+                  sx={{ p: 0, '&.Mui-checked': { color: '#19A55F' } }}
+                  inputProps={{ 'aria-label': group.name }}
+                />
+                <Box component="span" sx={{ fontFamily: 'Roboto', fontSize: 14, color: '#273957' }}>
+                  {group.name}
                 </Box>
-              );
-            })}
+              </Box>
+            );
+          })}
           </Box>
         </ScrollableSection>
 
@@ -544,7 +563,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
         onClose={closeSortMenu}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
         transformOrigin={{ vertical: 'top', horizontal: 'left' }}
-        slotProps={{ paper: { sx: { width: 385, borderRadius: 8 } } }}
+        slotProps={{ paper: { sx: { width: 385, borderRadius: 2 } } }}
       >
         <ScrollableSection style={{ maxHeight: 436, width: '100%' }}>
           <Box p="16px 20px">

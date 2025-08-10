@@ -20,7 +20,6 @@ export default function GroupChipsTooltip({
   titleText = 'GROUPS',
   getChipProps,
   children,
-  ...rest
 }: Props) {
   const content = (
     <Box sx={{ backgroundColor: '#FFFFFF' }}>
@@ -73,16 +72,34 @@ export default function GroupChipsTooltip({
     <MuiTooltip
       placement="bottom-start"
       title={content}
-      {...rest}
       slotProps={{
-        tooltip: {
+        tooltip: { 
           sx: {
+            maxWidth: 'none',
             backgroundColor: '#FFFFFF',
             color: corePalette.offBlack100,
             boxShadow: '0px 8px 32px rgba(0,0,0,0.12)',
             border: `1px solid ${corePalette.grey30}`,
             p: 0,
-          },
+          } },
+        popper: {
+          modifiers: [
+            {
+              name: 'sameWidth',
+              enabled: true,
+              phase: 'beforeWrite',
+              requires: ['computeStyles'],
+              fn: ({ state }) => {
+                state.styles.popper.width = `${state.rects.reference.width}px`;
+              },
+              effect: ({ state }) => {
+                const ref = state.elements.reference as HTMLElement;
+                const pop = state.elements.popper as HTMLElement;
+                pop.style.width = `${ref.offsetWidth}px`;
+                return () => {};
+              },
+            },
+          ],
         },
       }}
     >
