@@ -8,6 +8,7 @@ import { randomUUID } from 'crypto';
 export class UsersClient {
   constructor(@Inject(USER_KNEX_CONNECTION) private readonly knex: Knex) {}
 
+  // get a user record from the database by azure id
   public async getUserByAzureId(azureId: string): Promise<IUser | null> {
     return this.knex('zcc_user')
       .select({
@@ -15,7 +16,6 @@ export class UsersClient {
         azureId: 'azure_id',
         givenName: 'given_name',
         familyName: 'family_name',
-        // uniqueName: 'unique_name',
         email: 'email',
         avatar: 'avatar_source',
       })
@@ -23,14 +23,12 @@ export class UsersClient {
       .first();
   }
 
+  // get all user records from the database
   async getAllUsers(): Promise<any> {
     return this.knex('zcc_user').select('*');
   }
-  // async getCurrentUser(): Promise<any> {
-  //   // Placeholder: implement auth context to get current user
-  //   return {};
-  // }
 
+  // get detailed user info including groups, applications, and studies
   async getAllUsersInfo(): Promise<any[]> {
     const results = await this.knex('zcc_user as u')
       .select({
@@ -43,6 +41,7 @@ export class UsersClient {
         studies: this.knex.raw("GROUP_CONCAT(DISTINCT study.name SEPARATOR ',')"),
         avatar: 'u.avatar_source',
       })
+      // join user to groups, roles, applications, studies
       .leftJoin('zcc_user_group_xref as ug', 'u.id', 'ug.user_id')
       .leftJoin('zcc_group as g', 'ug.group_id', 'g.id')
       .leftJoin('zcc_user_role_xref as ur', 'u.id', 'ur.user_id')
@@ -53,7 +52,7 @@ export class UsersClient {
       .groupBy('u.id', 'u.given_name', 'u.family_name', 'u.email', 'u.is_active')
       .orderBy('u.family_name', 'u.given_name', 'asc');
 
-    // Convert comma-separated fields to arrays
+    // convert comma-separated strings to arrays
     return results.map((user) => ({
       ...user,
       groups: user.groups ? user.groups.split(',') : [],
@@ -62,15 +61,12 @@ export class UsersClient {
     }));
   }
 
-  // async getCurrentUser(): Promise<any> {
-  //   // Placeholder: implement auth context to get current user
-  //   return {};
-  // }
-
+  // get a user record by internal user id
   async getUserById(userId: string): Promise<any> {
     return this.knex('zcc_user').where('id', userId).first();
   }
 
+  // get basic user details by user id
   async getUserDetails(userId: string): Promise<any> {
     return this.knex('zcc_user')
       .select({
@@ -84,6 +80,7 @@ export class UsersClient {
       .first();
   }
 
+  // get all applications, roles, and scopes for a user
   async getUserAppRoleScopes(userId: string): Promise<any[]> {
     const rows = await this.knex
       .select(
@@ -103,6 +100,7 @@ export class UsersClient {
 
     const map = new Map();
 
+    // group roles and scopes under each application
     for (const row of rows) {
       if (!map.has(row.appId)) {
         map.set(row.appId, {
@@ -119,6 +117,7 @@ export class UsersClient {
         app.roles.push(role);
       }
 
+      // add scope if not already present
       if (row.scopeId && !role.scopes.find((s) => s.scopeId === row.scopeId)) {
         role.scopes.push({ scopeId: row.scopeId, scopeName: row.scopeName });
       }
@@ -126,24 +125,25 @@ export class UsersClient {
     return Array.from(map.values());
   }
 
+  // get user roles, studies, and sample access status
   async getRolesStudiesSamples(userId: string): Promise<any[]> {
-    // Get user roles
+    // get user roles
     const roles = await this.knex
       .select('urx.role_id as roleId', 'role.name as roleName')
       .from('zcc_user_role_xref as urx')
       .join('zcc_role as role', 'urx.role_id', 'role.id')
       .where('urx.user_id', userId);
 
-    // Get all studies
+    // get all studies
     const studies = await this.knex.select('id', 'name').from('zcc_study');
 
-    // Get all biosamples, grouped by study
+    // get all biosamples
     const allSamples = await this.knex
       .select('study_id', 'biosample_id')
       .from('zcc_user_access_control')
       .whereNotNull('biosample_id');
 
-    // Get samples user has access to
+    // get samples the user has access to
     const userSamples = await this.knex
       .select('study_id', 'biosample_id')
       .from('zcc_user_access_control')
@@ -155,7 +155,7 @@ export class UsersClient {
 
     const userSampleSet = new Set(userSamples.map((s) => s.biosample_id));
 
-    // Group all samples by study
+    // group all samples by study
     const studySampleMap = new Map<string, { id: string; selected: boolean }[]>();
     for (const s of allSamples) {
       if (!studySampleMap.has(s.study_id)) {
@@ -170,11 +170,10 @@ export class UsersClient {
       }
     }
 
-    // Determine access level and changes
+    // compile study data with access flags
     const studyData = studies.map((study) => {
       const studyId = study.id;
       const sampleList = studySampleMap.get(studyId) || [];
-
       const userStudySamples = userSamples.filter((s) => s.study_id === studyId);
       const is_readonly =
         userStudySamples.length === 0
@@ -191,7 +190,7 @@ export class UsersClient {
       };
     });
 
-    // Attach to each role
+    // attach studies to each role
     return roles.map((role) => ({
       roleId: role.roleId,
       roleName: role.roleName,
@@ -199,6 +198,7 @@ export class UsersClient {
     }));
   }
 
+  // toggle a user's active/inactive status
   async updateUserStatus(userId: string): Promise<any> {
     return this.knex('zcc_user')
       .where('id', userId)
@@ -207,15 +207,16 @@ export class UsersClient {
       });
   }
 
+  // update a user's group memberships and adjust related roles/scopes
   async updateUserGroups(userId: string, groups: string[]): Promise<any> {
     try {
-      // Get list of old group IDs
+      // get existing group ids for user
       const oldGroupsResult = await this.knex('zcc_user_group_xref')
         .where('user_id', userId)
         .select('group_id');
       const oldGroupIds = oldGroupsResult.map((row) => row.group_id);
 
-      // Get group ids from group names
+      // get group ids from names
       const groupIds = await Promise.all(
         groups.map(async (groupName) => {
           const group = await this.knex('zcc_group').where('name', groupName).first();
@@ -226,20 +227,17 @@ export class UsersClient {
         }),
       );
 
-      // Get roles and scopes that were granted through the old groups
+      // fetch roles and scopes tied to old groups
       const oldGroupRoles = [];
       const oldGroupScopes = [];
 
       for (const oldGroupId of oldGroupIds) {
-        // Get roles for this old group
         const roles = await this.knex('zcc_group_role_xref')
           .where('group_id', oldGroupId)
           .select('role_id');
 
-        // Get all scopes for each role
         for (const role of roles) {
           oldGroupRoles.push(role.role_id);
-
           const roleScopes = await this.knex('zcc_role_scope_xref')
             .where('role_id', role.role_id)
             .select('scope_id');
@@ -247,14 +245,13 @@ export class UsersClient {
         }
       }
 
-      // Remove duplicates from old groups
       const uniqueOldGroupRoles = [...new Set(oldGroupRoles)];
       const uniqueOldGroupScopes = [...new Set(oldGroupScopes.map((scope) => scope.scope_id))];
 
-      // delete all old groups for the user
+      // remove all old groups
       await this.knex('zcc_user_group_xref').where('user_id', userId).delete();
 
-      // put the new groups in the db
+      // add new groups
       if (groupIds.length > 0) {
         const newGroups = groupIds.map((groupId) => ({
           user_id: userId,
@@ -263,20 +260,17 @@ export class UsersClient {
         await this.knex('zcc_user_group_xref').insert(newGroups);
       }
 
-      // Get all roles and scopes for the new groups
+      // fetch roles and scopes tied to new groups
       const newRoles = [];
       const newScopes = [];
 
       for (const groupId of groupIds) {
-        // Get roles for this group
         const roles = await this.knex('zcc_group_role_xref')
           .where('group_id', groupId)
           .select('role_id');
 
-        // Get all scopes for each role
         for (const role of roles) {
           newRoles.push(role.role_id);
-
           const roleScopes = await this.knex('zcc_role_scope_xref')
             .where('role_id', role.role_id)
             .select('scope_id');
@@ -284,35 +278,32 @@ export class UsersClient {
         }
       }
 
-      // Remove duplicate roles and scopes cause some roles have the same scopes
       const uniqueNewRoles = [...new Set(newRoles)];
       const uniqueNewScopes = [...new Set(newScopes.map((scope) => scope.scope_id))];
 
-      // Add new roles that user doesn't have
+      // add missing roles
       for (const roleId of uniqueNewRoles) {
         await this.knex('zcc_user_role_xref')
           .insert({
             user_id: userId,
             role_id: roleId,
           })
-          // if the role is already in the db, ignore it
           .onConflict(['user_id', 'role_id'])
           .ignore();
       }
 
-      // Add new scopes that user doesn't have
+      // add missing scopes
       for (const scopeId of uniqueNewScopes) {
         await this.knex('zcc_user_scope_xref')
           .insert({
             user_id: userId,
             scope_id: scopeId,
           })
-          // if the scope is already in the db, ignore it
           .onConflict(['user_id', 'scope_id'])
           .ignore();
       }
 
-      // Only remove roles that were part of old groups and are not in new groups
+      // remove roles no longer needed
       for (const oldRoleId of uniqueOldGroupRoles) {
         if (!uniqueNewRoles.includes(oldRoleId)) {
           await this.knex('zcc_user_role_xref')
@@ -324,7 +315,7 @@ export class UsersClient {
         }
       }
 
-      // Only remove scopes that were part of old groups and are not in new groups
+      // remove scopes no longer needed
       for (const oldScopeId of uniqueOldGroupScopes) {
         if (!uniqueNewScopes.includes(oldScopeId)) {
           await this.knex('zcc_user_scope_xref')
@@ -343,6 +334,7 @@ export class UsersClient {
     }
   }
 
+  // update a user's access to a scope
   async updateUserScopes(userId: string, scopeName: string, access: boolean): Promise<any> {
     const scope = await this.knex('zcc_scope').where('name', scopeName).first();
     if (!scope) throw new Error('Scope not found');
@@ -352,7 +344,6 @@ export class UsersClient {
           user_id: userId,
           scope_id: scope.id,
         })
-        // if its already in the db, ignore so it doenst dupe
         .onConflict(['user_id', 'scope_id'])
         .ignore();
     } else {
@@ -362,6 +353,7 @@ export class UsersClient {
     }
   }
 
+  // update a user's biosample access for a study
   async updateUserSampleAccess(
     userId: string,
     studyId: string,
@@ -376,12 +368,12 @@ export class UsersClient {
           .first();
 
         if (existingRow) {
-          // Row exists, update it
+          // update existing row
           await trx('zcc_user_access_control')
             .where({ user_id: userId, study_id: studyId, biosample_id })
             .update({ is_readonly: is_readonly ? 1 : 0 });
         } else {
-          // Row does not exist, insert it
+          // insert new row
           await trx('zcc_user_access_control').insert({
             id: randomUUID(),
             user_id: userId,
@@ -400,6 +392,7 @@ export class UsersClient {
     }
   }
 
+  // get all scope access for a user
   async getUserScopeAccess(userId: string): Promise<any> {
     return this.knex('zcc_user_scope_xref')
       .select({
