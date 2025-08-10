@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/naming-convention */
 import { createTheme, darken, lighten } from '@mui/material';
 import SwitchCheckedIcon from '../Components/Icons/SwitchCheckedIcon';
 import SwitchUncheckedIcon from '../Components/Icons/SwitchUnckeckedIcon';

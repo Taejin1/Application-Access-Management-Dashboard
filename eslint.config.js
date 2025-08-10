@@ -5,6 +5,9 @@ import tsParser from '@typescript-eslint/parser';
 /** @type {import("eslint").Linter.FlatConfig[]} */
 export default [
   {
+    ignores: ['dist'],
+  },
+  {
     files: ['**/*.ts', '**/*.tsx'],
     languageOptions: {
       parser: tsParser,
