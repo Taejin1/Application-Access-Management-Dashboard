@@ -28,8 +28,8 @@ export const HeaderChips = styled(Box)({
   flexWrap: 'wrap',
   padding: '4px',
   alignItems: 'center',
-  gap: '2px',
-  borderRadius: '1px',
+  gap: '4px',
+  borderRadius: '4px',
   border: '1px solid #CED8E2',
   background: '#FFFFFF',
   minHeight: 40,
@@ -200,7 +200,7 @@ export const StatusCell = styled(Box)({
   display: 'flex',
   alignItems: 'center',
   '& .MuiChip-label .MuiTypography-root': {
-    textTransform: 'uppercase',
+    textTransform: 'none',
   },
 });
 
@@ -211,7 +211,7 @@ export const GroupCell = styled(Box)({
   overflow: 'hidden',
   width: '100%',
   '& .MuiChip-label .MuiTypography-root': {
-    textTransform: 'uppercase',
+    textTransform: 'none',
   },
 });
 
@@ -221,7 +221,7 @@ export const ApplicationsCell = styled(Box)({
   overflow: 'hidden',
   width: '100%',
   '& .MuiChip-label .MuiTypography-root': {
-    textTransform: 'uppercase',
+    textTransform: 'none',
   },
 });
 
@@ -232,7 +232,7 @@ export const StudiesCell = styled(Box)({
   overflow: 'hidden',
   width: '100%',
   '& .MuiChip-label .MuiTypography-root': {
-    textTransform: 'uppercase',
+    textTransform: 'none',
   },
 });
 
