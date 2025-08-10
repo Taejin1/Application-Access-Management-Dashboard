@@ -80,34 +80,53 @@ const ALL_GROUPS = [
   ['App Viewer', 'AppViewer'],
 ];
 
+// // Converts backend group names to frontend display names
+// function dbGroupsNamesToFrontend(dbGroups: string[]): string[] {
+//   const frontendGroupNames = dbGroups.map((dbGroupName) => {
+//     const match = ALL_GROUPS.find(([frontendName, backendName]) => {
+//       return backendName === dbGroupName;
+//     });
+//     if (match) {
+//       return match[0];
+//     } else {
+//       return dbGroupName;
+//     }
+//   });
+//   return frontendGroupNames;
+// }
+
+// // Converts frontend group names to backend database names
+// function FrontendtoDBName(frontendGroups: string[]): string[] {
+//   const dbGroupNames = frontendGroups.map((frontendGroupName) => {
+//     const match = ALL_GROUPS.find(([frontendName, backendName]) => {
+//       return frontendName === frontendGroupName;
+//     });
+//     if (match) {
+//       return match[1];
+//     } else {
+//       return frontendGroupName;
+//     }
+//   });
+//   return dbGroupNames;
+// }
+
+// build maps (no unused vars)
+const dbToFrontendMap = new Map<string, string>(
+  ALL_GROUPS.map(([frontendName, backendName]) => [backendName, frontendName]),
+);
+
+const frontendToDbMap = new Map<string, string>(
+  ALL_GROUPS.map(([frontendName, backendName]) => [frontendName, backendName]),
+);
+
 // Converts backend group names to frontend display names
 function dbGroupsNamesToFrontend(dbGroups: string[]): string[] {
-  const frontendGroupNames = dbGroups.map((dbGroupName) => {
-    const match = ALL_GROUPS.find(([frontendName, backendName]) => {
-      return backendName === dbGroupName;
-    });
-    if (match) {
-      return match[0];
-    } else {
-      return dbGroupName;
-    }
-  });
-  return frontendGroupNames;
+  return dbGroups.map((dbGroupName) => dbToFrontendMap.get(dbGroupName) ?? dbGroupName);
 }
 
 // Converts frontend group names to backend database names
 function FrontendtoDBName(frontendGroups: string[]): string[] {
-  const dbGroupNames = frontendGroups.map((frontendGroupName) => {
-    const match = ALL_GROUPS.find(([frontendName, backendName]) => {
-      return frontendName === frontendGroupName;
-    });
-    if (match) {
-      return match[1];
-    } else {
-      return frontendGroupName;
-    }
-  });
-  return dbGroupNames;
+  return frontendGroups.map((frontendGroupName) => frontendToDbMap.get(frontendGroupName) ?? frontendGroupName);
 }
 
 export default function EditUserGroupsModal({

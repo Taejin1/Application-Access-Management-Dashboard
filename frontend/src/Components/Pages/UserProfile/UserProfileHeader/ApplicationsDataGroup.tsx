@@ -1,11 +1,9 @@
-import { Box, styled, Tabs, Tab } from '@mui/material';
+import { Box, styled } from '@mui/material';
 import { useState, useEffect } from 'react';
 import { corePalette } from '../../../../Themes/colours';
 import DataPermissionPage from '../Data/DataPermissionPage';
 import ApplicationsAccessList from '../Applications/ApplicationsAccessList';
-import UserGroupsSection from '../Applications/UserGroupsSection';
 import LogoMini from '../../../Icons/logo_mini.svg';
-import GeneIcon from '../../../Icons/Gene.svg';
 import { CustomTabs } from '../../../Common/Tabs';
 import { usersClient, applicationsClient } from '../../apiClients';
 import { useParams } from 'react-router-dom';
