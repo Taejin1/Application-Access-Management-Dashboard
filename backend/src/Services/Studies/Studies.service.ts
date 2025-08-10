@@ -6,8 +6,8 @@ export class StudiesService {
   constructor(private readonly studiesClient: StudiesClient) {}
 
   // STUDIES
-  async getAllStudies(query?: any): Promise<any[]> {
-    return this.studiesClient.getAllStudies(query);
+  async getAllStudies(): Promise<any[]> {
+    return this.studiesClient.getAllStudies();
   }
   async getUsersByStudyId(studyId: string): Promise<any[]> {
     return this.studiesClient.getUsersByStudyId(studyId);

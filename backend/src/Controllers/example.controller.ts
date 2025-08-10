@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Controller } from '@nestjs/common';
 import { ExampleService } from 'src/Services/example.service';
 
 @Controller('/auth')

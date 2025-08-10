@@ -29,7 +29,6 @@ interface IUserContext {
   getGroupById: (groupId: string) => Group | null;
 }
 
-// eslint-disable-next-line @typescript-eslint/naming-convention
 export const UserContext = createContext<IUserContext>({
   loading: true,
   users: [],
@@ -77,9 +76,9 @@ export function UserProvider({ children }: IProps): JSX.Element {
       setRoles(rolesResp);
 
       // Fetch scopes for pseudo roles
-      // const pseudoRoleId = rolesResp.find((r) => r.name === 'Application Pseudo Role'); // currently returns null from sql dump file
-      // const scopes = await baseSDK.auth.scopes.getScopesByRoleId(pseudoRoleId?.id || '');
-      // setPseudoRoleScopes(scopes);
+      const pseudoRoleId = rolesResp.find((r) => r.name === 'Application Pseudo Role'); // currently returns null from sql dump file
+      const scopes = await baseSDK.auth.scopes.getScopesByRoleId(pseudoRoleId?.id || '');
+      setPseudoRoleScopes(scopes);
     }
 
     setLoading(true);
@@ -88,7 +87,7 @@ export function UserProvider({ children }: IProps): JSX.Element {
       getAllUsers();
       getAllGroups();
       getAllRoles();
-    } catch (err) {
+    } catch {
       setError('An error occurred while getting current user');
     } finally {
       setLoading(false);

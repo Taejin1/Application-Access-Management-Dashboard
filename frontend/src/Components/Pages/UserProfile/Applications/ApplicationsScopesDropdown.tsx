@@ -1,5 +1,5 @@
-import { Box, styled, IconButton, Collapse, FormControlLabel, Checkbox } from '@mui/material';
-import { ChevronDown, ChevronUp, Check } from 'lucide-react';
+import { Box, styled, FormControlLabel, Checkbox } from '@mui/material';
+import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { chipColours, corePalette, significanceColours } from '../../../../Themes/colours';
 import CustomTypography from '../../../Common/Typography';
@@ -9,8 +9,7 @@ import { usersClient } from '../../apiClients';
 import { useParams } from 'react-router-dom';
 import { scopesClient } from '../../apiClients';
 
-import { Accordion, AccordionSummary, AccordionDetails, Typography, Divider } from '@mui/material';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { Accordion, AccordionSummary, AccordionDetails } from '@mui/material';
 
 interface ApplicationsScopesDropdownProps {
   icon: string;
@@ -147,16 +146,12 @@ export default function ApplicationsScopesDropdown({
   icon,
   name,
   appId,
-  roles,
-  idx,
   reloadTrigger = 0, // Add default value
 }: ApplicationsScopesDropdownProps) {
   const [expanded, setExpanded] = useState(false);
   const [scopes, setScopes] = useState<any[]>([]);
   const [userRoles, setUserRoles] = useState<string[]>([]);
 
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [selectedScopes, setSelectedScopes] = useState<Record<string, boolean>>({});
   const [allAppScopes, setAllAppScopes] = useState<any[]>([]);
 
@@ -176,29 +171,20 @@ export default function ApplicationsScopesDropdown({
 
   // get scopes that are ticked and disabled for user
   useEffect(() => {
-    if (userId) {
-      setLoading(true);
-      setError(null);
-      usersClient
-        .getUserAppRoleScopes(userId)
-        .then((data) => {
-          setScopes(data || []);
+    // Gets all the scopes AVAILABLE for access for the user
+    if (expanded && userId) {
+      usersClient.getUserAppRoleScopes(userId).then((data) => {
+        setScopes(data || []);
 
-          // roles for this specific application
-          const app = data?.find((a: any) => a.appName === name);
-          if (app) {
-            const roleNames = app.roles.map((role: any) => role.roleName);
-            setUserRoles(roleNames);
-          } else {
-            setUserRoles([]);
-          }
-
-          setLoading(false);
-        })
-        .catch((err) => {
-          setError('Failed to load scopes');
-          setLoading(false);
-        });
+        // roles for this specific application
+        const app = data?.find((a: any) => a.appName === name);
+        if (app) {
+          const roleNames = app.roles.map((role: any) => role.roleName);
+          setUserRoles(roleNames);
+        } else {
+          setUserRoles([]);
+        }
+      });
     }
   }, [expanded, userId, name, reloadTrigger]);
 

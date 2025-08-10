@@ -1,18 +1,12 @@
 import { Box, styled } from '@mui/material';
 import { corePalette } from '../../../../Themes/colours';
-import CustomTypography from '../../../Common/Typography';
-import CustomChip from '../../../Common/Chip';
-import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
 import UserGroupsSection from './UserGroupsSection';
-import LogoMini from '../../../Icons/logo_mini.svg';
-import GeneIcon from '../../../Icons/Gene.svg';
 import ApplicationsScopesDropdown from './ApplicationsScopesDropdown';
-import { usersClient, groupsClient, applicationsClient } from '../../apiClients';
+import { groupsClient } from '../../apiClients';
 import { useParams } from 'react-router-dom';
 import EditUserGroupsModal from '../../Dashboard/EditUserGroupsModal';
-import { NAVBAR_HEIGHT } from '../../../../Constants/Common/Dimensions.constants';
 
 export interface AppAccess {
   icon: string;

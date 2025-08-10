@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
+import { Controller, Get, Param } from '@nestjs/common';
 import { SitesService } from 'src/Services/Sites/Sites.service';
 
 @Controller('/auth/sites')
@@ -6,8 +6,8 @@ export class SitesController {
   constructor(private readonly sitesService: SitesService) {}
 
   @Get()
-  async getAllSites(@Query() query: any): Promise<any[]> {
-    return this.sitesService.getAllSites(query);
+  async getAllSites(): Promise<any[]> {
+    return this.sitesService.getAllSites();
   }
 
   @Get(':siteId/users')

@@ -12,7 +12,6 @@ interface IProps {
   children: ReactNode;
 }
 
-// eslint-disable-next-line @typescript-eslint/naming-convention
 export const BaseSDKContext = createContext<IBaseSDK>({} as IBaseSDK);
 export const useBaseSDK = (): IBaseSDK => useContext(BaseSDKContext);
 

@@ -1,6 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
 
-// eslint-disable-next-line no-shadow
 export enum DomainErrorKey {
   BAD_REQUEST = HttpStatus.BAD_REQUEST,
   NOT_FOUND = HttpStatus.NOT_FOUND,

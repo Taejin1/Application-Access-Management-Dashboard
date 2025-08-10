@@ -1,7 +1,6 @@
 import type React from 'react';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-
 import {
   Box,
   InputAdornment,
@@ -29,14 +28,14 @@ import {
 
 import * as S from './DashboardStyles';
 import { applicationIcons, vectorSrc, corePalette, chipColours } from './dashboardConstants';
-import { usersClient, applicationsClient, groupsClient } from '../apiClients';
+import { usersClient, groupsClient } from '../apiClients';
 import { CustomAvatar } from '../../Common/Avatar';
 import CustomTypography from '../../Common/Typography';
 import CustomChip from '../../Common/Chip';
 import CustomButton from '../../Common/Button';
 import EditUserGroupsModal from './EditUserGroupsModal';
 import ChipCell from './ChipCell';
-import useUserFilters, { SortField, SortDirection } from './useUserFilters';
+import useUserFilters, { SortField } from './useUserFilters';
 import { IUser } from '../../../Types/User/User.types';
 import { ScrollableSection } from '../../Common/ScrollableSection';
 import GroupChipsTooltip from './ChipsTooltip';
@@ -58,7 +57,6 @@ const DashboardPage: React.FC = (): JSX.Element => {
   const [tempSortDirection, setTempSortDirection] = useState<'asc' | 'desc'>(sortDirection);
 
   const [users, setUsers] = useState<any[]>([]);
-  const [applications, setApplications] = useState<any[]>([]);
   const [groups, setGroups] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -73,12 +71,8 @@ const DashboardPage: React.FC = (): JSX.Element => {
     async function fetchData() {
       setLoading(true);
       try {
-        const [allUsersInfos, allApplications] = await Promise.all([
-          usersClient.getAllUsersInfo(),
-          applicationsClient.getAllApplications(),
-        ]);
+        const [allUsersInfos] = await Promise.all([usersClient.getAllUsersInfo()]);
         setUsers(allUsersInfos);
-        setApplications(allApplications);
         const allGroups = await groupsClient.getAllGroups();
         setGroups(allGroups);
       } catch (error) {
@@ -378,7 +372,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
                         <ChipCell
                           items={u.studies ?? []}
                           reserveRightPx={15} // hides earlier to avoid overlap with the ellipsis on rare zoom sizes
-                          getChipProps={(study) => ({
+                          getChipProps={() => ({
                             colour: chipColours.chipGreyText,
                             backgroundColour: chipColours.chipGreyBg,
                           })}
@@ -498,48 +492,51 @@ const DashboardPage: React.FC = (): JSX.Element => {
         <ScrollableSection style={{ maxHeight: 436, maxWidth: 380 }}>
           <Box display="flex" flexDirection="column" gap="2px" p="16px 0px">
             {groups.map((group) => {
-            const checked = tempFilters.includes(group.name);
-            return (
-              <Box
-                key={group.name}
-                display="flex"
-                alignItems="center"
-                gap="8px"
-                height={36}
-                px="8px"
-                onClick={() => toggleTempFilter(group.name)}
-                onKeyDown={(e) => {
-                  if (e.key === ' ' || e.key === 'Enter') {
-                    e.preventDefault();
-                    toggleTempFilter(group.name);
-                  }
-                }}
-                role="checkbox"
-                aria-checked={checked}
-                tabIndex={0}
-                sx={{
-                  mr: '4px',
-                  width: '100%',
-                  borderRadius: '4px',
-                  cursor: 'pointer',
-                  userSelect: 'none',
-                  backgroundColor: checked ? '#E8F8EF' : 'transparent',
-                  '&:hover': { backgroundColor: checked ? '#E3F3EA' : corePalette.grey10 },
-                }}
-              >
-                <Checkbox
-                  checked={checked}
-                  onClick={(e) => e.stopPropagation()}
-                  onChange={() => toggleTempFilter(group.name)}
-                  sx={{ p: 0, '&.Mui-checked': { color: '#19A55F' } }}
-                  inputProps={{ 'aria-label': group.name }}
-                />
-                <Box component="span" sx={{ fontFamily: 'Roboto', fontSize: 14, color: '#273957' }}>
-                  {group.name}
+              const checked = tempFilters.includes(group.name);
+              return (
+                <Box
+                  key={group.name}
+                  display="flex"
+                  alignItems="center"
+                  gap="8px"
+                  height={36}
+                  px="8px"
+                  onClick={() => toggleTempFilter(group.name)}
+                  onKeyDown={(e) => {
+                    if (e.key === ' ' || e.key === 'Enter') {
+                      e.preventDefault();
+                      toggleTempFilter(group.name);
+                    }
+                  }}
+                  role="checkbox"
+                  aria-checked={checked}
+                  tabIndex={0}
+                  sx={{
+                    mr: '4px',
+                    width: '100%',
+                    borderRadius: '4px',
+                    cursor: 'pointer',
+                    userSelect: 'none',
+                    backgroundColor: checked ? '#E8F8EF' : 'transparent',
+                    '&:hover': { backgroundColor: checked ? '#E3F3EA' : corePalette.grey10 },
+                  }}
+                >
+                  <Checkbox
+                    checked={checked}
+                    onClick={(e) => e.stopPropagation()}
+                    onChange={() => toggleTempFilter(group.name)}
+                    sx={{ p: 0, '&.Mui-checked': { color: '#19A55F' } }}
+                    inputProps={{ 'aria-label': group.name }}
+                  />
+                  <Box
+                    component="span"
+                    sx={{ fontFamily: 'Roboto', fontSize: 14, color: '#273957' }}
+                  >
+                    {group.name}
+                  </Box>
                 </Box>
-              </Box>
-            );
-          })}
+              );
+            })}
           </Box>
         </ScrollableSection>
 

@@ -6,7 +6,7 @@ import { KNEX_CONNECTION } from 'src/Modules/Knex/constants';
 export class ScopesClient {
   constructor(@Inject(KNEX_CONNECTION) private readonly knex: Knex) {}
 
-  async getAllScopes(query?: any): Promise<any[]> {
+  async getAllScopes(): Promise<any[]> {
     return this.knex('zcc_scope').select('id', 'application_id', 'name');
   }
   async getScopesByRoleId(roleId: string): Promise<any[]> {

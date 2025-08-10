@@ -48,7 +48,7 @@ interface ChipCellProps {
     backgroundColour?: string;
     icon?: ReactNode;
   };
-    reserveRightPx?: number;
+  reserveRightPx?: number;
 }
 
 export default function ChipCell({
@@ -139,9 +139,7 @@ export default function ChipCell({
     window.addEventListener('resize', measure);
 
     // Recalculate when fonts load (affects chip widths)
-    // @ts-ignore
     if (document.fonts?.ready) {
-      // @ts-ignore
       document.fonts.ready.then(() => measure()).catch(() => {});
     }
 

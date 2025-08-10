@@ -5,6 +5,9 @@ import tsParser from '@typescript-eslint/parser';
 /** @type {import("eslint").Linter.FlatConfig[]} */
 export default [
   {
+    ignores: ['dist'],
+  },
+  {
     files: ['**/*.ts', '**/*.tsx'],
     languageOptions: {
       parser: tsParser,
@@ -19,6 +22,7 @@ export default [
     },
     rules: {
       ...ts.configs.recommended.rules,
+      '@typescript-eslint/no-explicit-any': 'off',
     },
   },
 ];

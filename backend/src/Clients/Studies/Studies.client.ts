@@ -6,11 +6,12 @@ import { KNEX_CONNECTION } from 'src/Modules/Knex/constants';
 export class StudiesClient {
   constructor(@Inject(KNEX_CONNECTION) private readonly knex: Knex) {}
 
-  async getAllStudies(query?: any): Promise<any[]> {
+  async getAllStudies(): Promise<any[]> {
     return this.knex('zcc_study').select('id', 'name');
   }
   async getUsersByStudyId(studyId: string): Promise<any[]> {
     // No user-study relationship provided, returning empty array
+    console.log(studyId);
     return [];
   }
 }

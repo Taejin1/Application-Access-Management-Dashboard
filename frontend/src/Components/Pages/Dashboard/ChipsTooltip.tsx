@@ -50,10 +50,10 @@ export default function GroupChipsTooltip({
                   chip.icon ? (
                     <Box display="flex" alignItems="center" gap="4px">
                       {chip.icon}
-                      {item.toUpperCase()}
+                      {item}
                     </Box>
                   ) : (
-                    item.toUpperCase()
+                    item
                   )
                 }
                 colour={chip.colour ?? corePalette.offBlack100}
@@ -73,7 +73,7 @@ export default function GroupChipsTooltip({
       placement="bottom-start"
       title={content}
       slotProps={{
-        tooltip: { 
+        tooltip: {
           sx: {
             maxWidth: 'none',
             backgroundColor: '#FFFFFF',
@@ -81,7 +81,8 @@ export default function GroupChipsTooltip({
             boxShadow: '0px 8px 32px rgba(0,0,0,0.12)',
             border: `1px solid ${corePalette.grey30}`,
             p: 0,
-          } },
+          },
+        },
         popper: {
           modifiers: [
             {

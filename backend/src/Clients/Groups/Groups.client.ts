@@ -6,7 +6,7 @@ import { KNEX_CONNECTION } from 'src/Modules/Knex/constants';
 export class GroupsClient {
   constructor(@Inject(KNEX_CONNECTION) private readonly knex: Knex) {}
 
-  async getAllGroups(query?: any): Promise<any[]> {
+  async getAllGroups(): Promise<any[]> {
     return this.knex('zcc_group').select('id', 'name');
   }
 

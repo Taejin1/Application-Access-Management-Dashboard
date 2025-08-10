@@ -56,7 +56,6 @@ const mapSizes = (size: SizeVariant): CSSProperties => {
   }
 };
 
-// eslint-disable-next-line @typescript-eslint/naming-convention
 const Avatar = styled(MuiAvatar)<IAvatarProps>(
   ({ theme, size = 'medium', background, colour, border }) => ({
     backgroundColor: background || theme.colours.core.grey30,

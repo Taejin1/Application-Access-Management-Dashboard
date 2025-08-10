@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/naming-convention */
 import { styled } from '@mui/material';
 import { CSSProperties } from 'react';
 import SimpleBar, { Props as ISimpleBarProps } from 'simplebar-react';
