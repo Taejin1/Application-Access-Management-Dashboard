@@ -108,10 +108,12 @@ const SampleCell = styled(Box)({
   padding: '16px',
   alignItems: 'center',
   gap: '8px',
-  flex: '1 0 0',
+  flex: '1 1 0',
   alignSelf: 'stretch',
   borderRight: '1px solid #CED8E2',
   borderBottom: '1px solid #CED8E2',
+  minWidth: 0,
+  overflow: 'hidden',
 });
 
 // Sample checkbox with label
@@ -122,6 +124,9 @@ const SampleIdContainer = styled(Box)({
   display: 'flex',
   alignItems: 'center',
   gap: '4px',
+  flex: '1 1 auto',
+  minWidth: 0,
+  overflow: 'hidden',
 });
 
 // Interface for study change tracking
@@ -132,9 +137,9 @@ interface StudyChangeData {
   removedSamples: string[];
 }
 
-// Sample data structure
-interface Sample {
+interface DropdownSample {
   id: string;
+  patient_id: string;
   selected: boolean;
 }
 
@@ -146,7 +151,7 @@ interface StudySampleDropdownProps {
   sampleCount: string;
   totalSamples: string;
   iconSrc: string;
-  samples: Sample[];
+  samples: DropdownSample[];
   onAccessChange?: (studyId: string, hasChanges: boolean, changeData?: StudyChangeData) => void;
   pendingToggle?: boolean;
   onSampleToggle?: (studyId: string, sampleId: string, selected: boolean) => void;
@@ -162,59 +167,23 @@ const useHighlightRegex = (term: string) =>
     return new RegExp(`(${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
   }, [term]);
 
-// Highlight matching text with background colour
-const highlightText = (text: string, regex: RegExp | null) => {
-  if (!regex) return text;
-  const parts = text.split(regex);
-  return parts.map((part, i) =>
-    regex.test(part) ? (
-      <span key={i} style={{ backgroundColor: '#d0fce6', fontWeight: 'bold' }}>
-        {part}
-      </span>
-    ) : (
-      part
-    ),
-  );
-};
-
-// Format sample ID with optional highlighting
-const formatSampleId = (sampleId: string, regex: RegExp | null) => {
-  const spaceIndex = sampleId.indexOf(' ');
-  const underscoreIndex = sampleId.indexOf('_');
-  let splitIndex = -1;
-
-  // Find the first space or underscore to split the ID
-  if (spaceIndex !== -1 && underscoreIndex !== -1)
-    splitIndex = Math.min(spaceIndex, underscoreIndex);
-  else if (spaceIndex !== -1) splitIndex = spaceIndex;
-  else if (underscoreIndex !== -1) splitIndex = underscoreIndex;
-
-  // Split sample ID into primary and secondary parts
-  if (splitIndex !== -1) {
-    const primary = sampleId.substring(0, splitIndex);
-    const secondary = sampleId.substring(splitIndex);
-    return (
-      <SampleIdContainer>
-        <CustomTypography variant="bodySmall" fontWeight="medium" letterSpacing="0.14px" truncate>
-          {highlightText(primary, regex)}
-        </CustomTypography>
-        <CustomTypography
-          variant="bodySmall"
-          fontWeight="medium"
-          letterSpacing="0.14px"
-          color={corePalette.grey100}
-          truncate
-        >
-          {highlightText(secondary, regex)}
-        </CustomTypography>
-      </SampleIdContainer>
-    );
-  }
-  // Return single part if no separator found
+const formatSampleId = (sampleId: string, patientId: string) => {
   return (
-    <CustomTypography variant="bodySmall" fontWeight="medium" letterSpacing="0.14px">
-      {highlightText(sampleId, regex)}
-    </CustomTypography>
+    <SampleIdContainer>
+      <CustomTypography variant="bodySmall" fontWeight="medium" letterSpacing="0.14px">
+        {patientId}
+      </CustomTypography>
+      <CustomTypography
+        variant="bodySmall"
+        fontWeight="medium"
+        letterSpacing="0.14px"
+        color={corePalette.grey100}
+        truncate
+        tooltipText={sampleId}
+      >
+        {sampleId}
+      </CustomTypography>
+    </SampleIdContainer>
   );
 };
 
@@ -228,18 +197,21 @@ const StudySampleDropdown = ({
   clearPendingToggle,
   searchValue = '',
 }: StudySampleDropdownProps): JSX.Element => {
-  // Local sample state for immediate UI updates
-  const [samples, setSamples] = useState<Sample[]>(() =>
-    samplesProp.map((s) => ({ id: s.id, selected: s.selected })),
+  const [samples, setSamples] = useState<DropdownSample[]>(() =>
+    samplesProp.map((s: any) => ({ id: s.id, patient_id: s.patient_id, selected: s.selected })),
   );
-  // Initial snapshot for tracking changes
-  const [initialSamples, setInitialSamples] = useState<Sample[]>(() =>
-    samplesProp.map((s) => ({ id: s.id, selected: s.selected })),
+  // initial snapshot for diffs
+  const [initialSamples, setInitialSamples] = useState<DropdownSample[]>(() =>
+    samplesProp.map((s: any) => ({ id: s.id, patient_id: s.patient_id, selected: s.selected })),
   );
 
   // Sync with prop changes from parent
   useEffect(() => {
-    const next = samplesProp.map((s) => ({ id: s.id, selected: s.selected }));
+    const next = samplesProp.map((s: any) => ({
+      id: s.id,
+      patient_id: s.patient_id,
+      selected: s.selected,
+    }));
     setSamples(next);
     setInitialSamples(next);
   }, [samplesProp]);
@@ -421,7 +393,7 @@ const StudySampleDropdown = ({
                       onChange={() => handleSampleToggle(sample.id, originalIndex)}
                     />
                   }
-                  label={formatSampleId(sample.id, highlightRegex)}
+                  label={formatSampleId(sample.id, sample.patient_id)}
                 />
               </SampleCell>
             );

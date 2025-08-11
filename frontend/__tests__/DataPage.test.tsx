@@ -278,7 +278,7 @@ describe('ConfirmAccessModal', () => {
               icon: 'icon.png',
               oldCount: 1,
               newCount: 2,
-              addedSamples: ['A2'],
+              addedSamples: [{ id: 'A2', patient_id: 'P2' }],
               removedSamples: [],
             },
             {
@@ -288,7 +288,7 @@ describe('ConfirmAccessModal', () => {
               oldCount: 3,
               newCount: 2,
               addedSamples: [],
-              removedSamples: ['B1'],
+              removedSamples: [{ id: 'B1', patient_id: 'P3' }],
             },
           ]}
         />
@@ -330,8 +330,8 @@ describe('StudySampleDropdown', () => {
           totalSamples="2"
           iconSrc="icon.png"
           samples={[
-            { id: 'A1', selected: true },
-            { id: 'A2', selected: false },
+            { id: 'A1', patient_id: 'P1', selected: true },
+            { id: 'A2', patient_id: 'P2', selected: false },
           ]}
           onSampleToggle={onSampleToggle}
         />

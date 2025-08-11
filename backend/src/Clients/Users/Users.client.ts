@@ -139,24 +139,29 @@ export class UsersClient {
 
     // get all biosamples
     const allSamples = await this.knex
-      .select('study_id', 'biosample_id')
+      .select('study_id', 'biosample_id', 'patient_id')
       .from('zcc_user_access_control')
-      .whereNotNull('biosample_id');
+      .whereNotNull('biosample_id')
+      .whereNotNull('patient_id');
 
     // get samples the user has access to
     const userSamples = await this.knex
-      .select('study_id', 'biosample_id')
+      .select('study_id', 'biosample_id', 'patient_id')
       .from('zcc_user_access_control')
       .where({
         user_id: userId,
         is_readonly: 0,
       })
-      .whereNotNull('biosample_id');
+      .whereNotNull('biosample_id')
+      .whereNotNull('patient_id');
 
     const userSampleSet = new Set(userSamples.map((s) => s.biosample_id));
 
-    // group all samples by study
-    const studySampleMap = new Map<string, { id: string; selected: boolean }[]>();
+    // Group all samples by study
+    const studySampleMap = new Map<
+      string,
+      { id: string; patient_id: string; selected: boolean }[]
+    >();
     for (const s of allSamples) {
       if (!studySampleMap.has(s.study_id)) {
         studySampleMap.set(s.study_id, []);
@@ -165,6 +170,7 @@ export class UsersClient {
       if (!sampleArray.find((sample) => sample.id === s.biosample_id)) {
         sampleArray.push({
           id: s.biosample_id,
+          patient_id: s.patient_id,
           selected: userSampleSet.has(s.biosample_id),
         });
       }
@@ -363,6 +369,14 @@ export class UsersClient {
 
     try {
       for (const { biosample_id, is_readonly } of samples) {
+        // First, get the patient_id from the existing access control data
+        const existingAccessRow = await trx('zcc_user_access_control')
+          .where({ study_id: studyId, biosample_id })
+          .whereNotNull('patient_id')
+          .first();
+
+        const patient_id = existingAccessRow?.patient_id;
+
         const existingRow = await trx('zcc_user_access_control')
           .where({ user_id: userId, study_id: studyId, biosample_id })
           .first();
@@ -373,12 +387,13 @@ export class UsersClient {
             .where({ user_id: userId, study_id: studyId, biosample_id })
             .update({ is_readonly: is_readonly ? 1 : 0 });
         } else {
-          // insert new row
+          // insert new row with patient_id
           await trx('zcc_user_access_control').insert({
             id: randomUUID(),
             user_id: userId,
             study_id: studyId,
             biosample_id,
+            patient_id,
             is_readonly: is_readonly ? 1 : 0,
           });
         }

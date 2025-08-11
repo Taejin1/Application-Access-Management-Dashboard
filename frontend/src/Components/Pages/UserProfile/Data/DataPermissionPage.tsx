@@ -30,6 +30,7 @@ const ConfirmAccessModalLazy = lazy(() => import('./ConfirmAccessModal'));
 // Sample data structure interface
 interface Sample {
   id: string;
+  patient_id: string;
   selected: boolean;
   [key: string]: unknown;
 }
@@ -852,6 +853,27 @@ const DataPermissionPage = (): JSX.Element => {
       setModifiedStudies(new Set());
       setStudyChanges(new Map());
       setPendingToggle(new Map());
+
+      // Update the studies state to reflect new selected values
+      setStudies((prevStudies) =>
+        prevStudies.map((study) => {
+          const change = studyChanges.get(study.id);
+          if (!change) return study;
+
+          // Get the updated selected set for this study
+          const updatedSelectedSet = toggledSamplesMap.get(study.id) || new Set<string>();
+
+          const newSampleLists = study.sampleLists.map((list) => ({
+            ...list,
+            samples: list.samples.map((sample) => ({
+              ...sample,
+              selected: updatedSelectedSet.has(sample.id),
+            })),
+          }));
+          return { ...study, sampleLists: newSampleLists };
+        }),
+      );
+
       setRefreshTrigger((prev) => prev + 1);
     });
   }, [id, studies, modifiedStudies, studyChanges]);
@@ -1082,14 +1104,27 @@ const DataPermissionPage = (): JSX.Element => {
             onConfirm={handleConfirmAccess}
             studyChanges={Array.from(studyChanges.entries()).map(([studyId, changeData]) => {
               const study = studies.find((s) => s.id === studyId)!;
+              const list = (study.sampleLists?.[0]?.samples ?? []) as Array<{
+                id: string;
+                [key: string]: any;
+              }>;
+              const byId = new Map(list.map((s) => [s.id, s]));
+              const addedWithPatient = changeData.addedSamples.map((id) => ({
+                id,
+                patient_id: (byId.get(id)?.patient_id as string) ?? '',
+              }));
+              const removedWithPatient = changeData.removedSamples.map((id) => ({
+                id,
+                patient_id: (byId.get(id)?.patient_id as string) ?? '',
+              }));
               return {
                 id: studyId.toLowerCase(),
                 name: study?.name,
                 icon: logoMiniSrc,
                 oldCount: changeData.oldCount,
                 newCount: changeData.newCount,
-                addedSamples: changeData.addedSamples,
-                removedSamples: changeData.removedSamples,
+                addedSamples: addedWithPatient,
+                removedSamples: removedWithPatient,
               };
             })}
           />

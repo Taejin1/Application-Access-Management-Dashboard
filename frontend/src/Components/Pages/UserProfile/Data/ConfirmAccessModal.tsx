@@ -225,8 +225,8 @@ interface StudyChange {
   icon: string;
   oldCount: number;
   newCount: number;
-  addedSamples: string[];
-  removedSamples: string[];
+  addedSamples: { patient_id: string; id: string }[];
+  removedSamples: { patient_id: string; id: string }[];
 }
 
 // Types for modal data
@@ -290,7 +290,7 @@ export default function ConfirmAccessModal({
   const renderSampleSection = (
     title: string,
     count: number,
-    samples: string[],
+    samples: { patient_id: string; id: string }[],
     isAdded: boolean,
     columnPosition?: 'left' | 'right',
   ) => {
@@ -300,15 +300,12 @@ export default function ConfirmAccessModal({
     const columns = Math.ceil(samples.length / maxRows) || 1;
     const totalCells = maxRows * columns;
     const sampleCells = samples.map((sample, index) => {
-      const [first, ...restParts] = sample.split('_');
-      const rest = restParts.join('_');
-
       return (
         <SampleCell key={index}>
           <span style={{ color: corePalette.offBlack100, display: 'inline', marginLeft: 12 }}>
-            {first}
+            {sample.patient_id}
           </span>
-          <span style={{ color: corePalette.grey100, display: 'inline' }}>{rest}</span>
+          <span style={{ color: corePalette.grey100, display: 'inline' }}>{sample.id}</span>
         </SampleCell>
       );
     });
