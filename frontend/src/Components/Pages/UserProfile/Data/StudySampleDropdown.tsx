@@ -167,21 +167,41 @@ const useHighlightRegex = (term: string) =>
     return new RegExp(`(${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
   }, [term]);
 
-const formatSampleId = (sampleId: string, patientId: string) => {
+// Highlight matching text with background colour
+const highlightText = (text: string, regex: RegExp | null) => {
+  if (!regex) return text;
+  const parts = text.split(regex);
+  return parts.map((part, i) =>
+    regex.test(part) ? (
+      <span key={i} style={{ backgroundColor: '#d0fce6', fontWeight: 'bold' }}>
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+};
+
+const formatSampleId = (sampleId: string, patientId: string, regex: RegExp | null) => {
   return (
-    <SampleIdContainer>
-      <CustomTypography variant="bodySmall" fontWeight="medium" letterSpacing="0.14px">
-        {patientId}
-      </CustomTypography>
-      <CustomTypography
-        variant="bodySmall"
-        fontWeight="medium"
-        letterSpacing="0.14px"
-        color={corePalette.grey100}
-        truncate
-        tooltipText={sampleId}
-      >
-        {sampleId}
+    <SampleIdContainer paddingRight="6px">
+      <CustomTypography truncate tooltipText={patientId + ' ' + sampleId} fontSize="12px">
+        <CustomTypography
+          variant="bodySmall"
+          fontWeight="medium"
+          letterSpacing="0.14px"
+          paddingRight="6px"
+        >
+          {highlightText(patientId, regex)}
+        </CustomTypography>
+        <CustomTypography
+          variant="bodySmall"
+          fontWeight="medium"
+          letterSpacing="0.14px"
+          color={corePalette.grey100}
+        >
+          {highlightText(sampleId, regex)}
+        </CustomTypography>
       </CustomTypography>
     </SampleIdContainer>
   );
@@ -212,8 +232,9 @@ const StudySampleDropdown = ({
       patient_id: s.patient_id,
       selected: s.selected,
     }));
-    setSamples(next);
-    setInitialSamples(next);
+    const sorted = next.sort((a, b) => a.id.localeCompare(b.id));
+    setSamples(sorted);
+    setInitialSamples(sorted);
   }, [samplesProp]);
 
   // Apply bulk toggle operations from parent (full/revoke access)
@@ -241,7 +262,9 @@ const StudySampleDropdown = ({
   const filteredSamples = useMemo(() => {
     const q = (deferredQuery || '').trim().toLowerCase();
     if (!q) return samples;
-    return samples.filter((s) => s.id.toLowerCase().includes(q));
+    return samples.filter(
+      (s) => s.id.toLowerCase().includes(q) || s.patient_id.toLowerCase().includes(q),
+    );
   }, [samples, deferredQuery]);
 
   // Count selected samples
@@ -382,6 +405,7 @@ const StudySampleDropdown = ({
               <SampleCell
                 key={sample.id}
                 sx={{
+                  marginRight: '8px',
                   borderRight: isLastCol ? 'none' : '1px solid #CED8E2',
                   borderBottom: isLastRow ? 'none' : '1px solid #CED8E2',
                 }}
@@ -393,7 +417,7 @@ const StudySampleDropdown = ({
                       onChange={() => handleSampleToggle(sample.id, originalIndex)}
                     />
                   }
-                  label={formatSampleId(sample.id, sample.patient_id)}
+                  label={formatSampleId(sample.id, sample.patient_id, highlightRegex)}
                 />
               </SampleCell>
             );

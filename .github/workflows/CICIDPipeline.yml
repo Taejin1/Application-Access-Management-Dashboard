@@ -26,20 +26,23 @@ jobs:
         run: |
           cd backend
           npm ci
+
       - name: Install frontend dependencies
         run: |
           cd frontend
           npm ci
+
       - name: Run prettier check
         run: npx prettier --check .
 
       - name: Run lint
-      run: npm run lint
+        run: npm run lint
 
       - name: Build backend
         run: |
           cd backend
           npm run build
+
       - name: Build frontend
         run: |
           # cd frontend

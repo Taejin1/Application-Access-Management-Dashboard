@@ -571,7 +571,11 @@ const DataPermissionPage = (): JSX.Element => {
     const q = searchTerm.toLowerCase();
     const samples = study.sampleLists?.[0]?.samples || [];
     for (let i = 0; i < samples.length; i++) {
-      if (String(samples[i].id).toLowerCase().includes(q)) return true;
+      if (
+        String(samples[i].id).toLowerCase().includes(q) ||
+        String(samples[i].patient_id).toLowerCase().includes(q)
+      )
+        return true;
     }
     return false;
   }, []);
@@ -656,28 +660,42 @@ const DataPermissionPage = (): JSX.Element => {
           return newMap;
         });
 
-        setModifiedStudies((prev) => {
-          const next = new Set(prev);
-          next.add(studyId);
-          return next;
-        });
-
         // Calculate change data for tracking
         const originalSelectedSet = originalSamplesMap.get(studyId) || new Set<string>();
         const sampleIds = study.sampleLists?.[0]?.samples?.map((s: Sample) => s.id) ?? [];
         const oldCount = originalSelectedSet.size;
         const newCount = giveFullAccess ? sampleIds.length : 0;
 
-        const addedSamples = giveFullAccess
-          ? sampleIds.filter((id) => !originalSelectedSet.has(id))
-          : [];
-        const removedSamples = giveFullAccess ? [] : Array.from(originalSelectedSet);
+        if (oldCount !== newCount) {
+          setModifiedStudies((prev) => {
+            const next = new Set(prev);
+            next.add(studyId);
+            return next;
+          });
 
-        setStudyChanges((prev) => {
-          const next = new Map(prev);
-          next.set(studyId, { oldCount, newCount, addedSamples, removedSamples });
-          return next;
-        });
+          const addedSamples = giveFullAccess
+            ? sampleIds.filter((id) => !originalSelectedSet.has(id))
+            : [];
+          const removedSamples = giveFullAccess ? [] : Array.from(originalSelectedSet);
+
+          setStudyChanges((prev) => {
+            const next = new Map(prev);
+            next.set(studyId, { oldCount, newCount, addedSamples, removedSamples });
+            return next;
+          });
+        } else {
+          // If no changes, remove from modifiedStudies
+          setModifiedStudies((prev) => {
+            const next = new Set(prev);
+            next.delete(studyId);
+            return next;
+          });
+          setStudyChanges((prev) => {
+            const next = new Map(prev);
+            next.delete(studyId);
+            return next;
+          });
+        }
       });
     },
     [studies, originalSamplesMap],

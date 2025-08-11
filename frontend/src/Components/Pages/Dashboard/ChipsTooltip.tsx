@@ -49,11 +49,11 @@ export default function GroupChipsTooltip({
         ) : (
           groups.map((item) => {
             const chip = getChipProps?.(item) ?? {};
-            const label = (
-              <CustomTypography variant="label" fontWeight="bold" sx={{ lineHeight: 1 }}>
-                {item}
-              </CustomTypography>
-            );
+            // const label = (
+            //   <CustomTypography variant="label" fontWeight="bold" sx={{ lineHeight: 1 }}>
+            //     {item}
+            //   </CustomTypography>
+            // );
             return (
               <CustomChip
                 key={item}

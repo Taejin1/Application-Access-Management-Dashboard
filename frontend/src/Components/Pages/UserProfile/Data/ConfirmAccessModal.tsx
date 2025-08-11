@@ -302,10 +302,23 @@ export default function ConfirmAccessModal({
     const sampleCells = samples.map((sample, index) => {
       return (
         <SampleCell key={index}>
-          <span style={{ color: corePalette.offBlack100, display: 'inline', marginLeft: 12 }}>
-            {sample.patient_id}
-          </span>
-          <span style={{ color: corePalette.grey100, display: 'inline' }}>{sample.id}</span>
+          <CustomTypography
+            truncate
+            tooltipText={sample.patient_id + ' ' + sample.id}
+            fontSize="12px"
+          >
+            <span
+              style={{
+                color: corePalette.offBlack100,
+                display: 'inline',
+                marginLeft: 12,
+                marginRight: 8,
+              }}
+            >
+              {sample.patient_id}
+            </span>
+            <span style={{ color: corePalette.grey100, display: 'inline' }}>{sample.id}</span>
+          </CustomTypography>
         </SampleCell>
       );
     });
