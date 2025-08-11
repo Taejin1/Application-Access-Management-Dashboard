@@ -1,4 +1,5 @@
 import { Tooltip as MuiTooltip, TooltipProps, Box, Divider } from '@mui/material';
+import type { Modifier } from '@popperjs/core';
 import CustomTypography from '../../Common/Typography';
 import CustomChip from '../../Common/Chip';
 import { corePalette } from '../../../Themes/colours';
@@ -13,6 +14,8 @@ type Props = Omit<TooltipProps, 'title' | 'children' | 'placement'> & {
     icon?: ReactNode;
   };
   children: ReactNode;
+  matchAnchorWidth?: boolean;
+  tooltipMaxWidth?: number | string;
 };
 
 export default function GroupChipsTooltip({
@@ -20,11 +23,13 @@ export default function GroupChipsTooltip({
   titleText = 'GROUPS',
   getChipProps,
   children,
+  matchAnchorWidth = true,
+  tooltipMaxWidth = 'none',
 }: Props) {
   const content = (
     <Box sx={{ backgroundColor: '#FFFFFF' }}>
       <Box sx={{ px: '16px', pt: '12px', pb: '8px' }}>
-        <CustomTypography variant="label" color={corePalette.grey100}>
+        <CustomTypography variant="label" fontWeight="bold" color={corePalette.grey100}>
           {titleText}
         </CustomTypography>
       </Box>
@@ -34,15 +39,21 @@ export default function GroupChipsTooltip({
       <Box sx={{ p: '12px 16px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
         {groups.length === 0 ? (
           <CustomTypography
-            variant="bodySmall"
+            variant="label"
+            fontWeight="bold"
             color={corePalette.grey100}
-            style={{ fontStyle: 'italic' }}
+            sx={{ fontStyle: 'italic' }}
           >
             No {titleText.toLowerCase()}
           </CustomTypography>
         ) : (
           groups.map((item) => {
             const chip = getChipProps?.(item) ?? {};
+            const label = (
+              <CustomTypography variant="label" fontWeight="bold" sx={{ lineHeight: 1 }}>
+                {item}
+              </CustomTypography>
+            );
             return (
               <CustomChip
                 key={item}
@@ -68,6 +79,25 @@ export default function GroupChipsTooltip({
     </Box>
   );
 
+  // strictly typed Popper modifier so TS doesn't get mad
+  const sameWidthModifier: Partial<Modifier<'sameWidth', any>> | undefined = matchAnchorWidth
+    ? {
+        name: 'sameWidth',
+        enabled: true,
+        phase: 'beforeWrite',
+        requires: ['computeStyles'],
+        fn: ({ state }) => {
+          state.styles.popper.width = `${state.rects.reference.width}px`;
+        },
+        effect: ({ state }) => {
+          const ref = state.elements.reference as HTMLElement;
+          const pop = state.elements.popper as HTMLElement;
+          pop.style.width = `${ref.offsetWidth}px`;
+          return () => {};
+        },
+      }
+    : undefined;
+
   return (
     <MuiTooltip
       placement="bottom-start"
@@ -75,33 +105,15 @@ export default function GroupChipsTooltip({
       slotProps={{
         tooltip: {
           sx: {
-            maxWidth: 'none',
             backgroundColor: '#FFFFFF',
             color: corePalette.offBlack100,
             boxShadow: '0px 8px 32px rgba(0,0,0,0.12)',
             border: `1px solid ${corePalette.grey30}`,
             p: 0,
+            maxWidth: tooltipMaxWidth,
           },
         },
-        popper: {
-          modifiers: [
-            {
-              name: 'sameWidth',
-              enabled: true,
-              phase: 'beforeWrite',
-              requires: ['computeStyles'],
-              fn: ({ state }) => {
-                state.styles.popper.width = `${state.rects.reference.width}px`;
-              },
-              effect: ({ state }) => {
-                const ref = state.elements.reference as HTMLElement;
-                const pop = state.elements.popper as HTMLElement;
-                pop.style.width = `${ref.offsetWidth}px`;
-                return () => {};
-              },
-            },
-          ],
-        },
+        ...(sameWidthModifier ? { popper: { modifiers: [sameWidthModifier] } } : {}),
       }}
     >
       {children as any}
