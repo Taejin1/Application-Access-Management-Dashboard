@@ -220,6 +220,7 @@ export const ApplicationsCell = styled(Box)({
   alignItems: 'center',
   overflow: 'hidden',
   width: '100%',
+  paddingLeft: 2,    
   '& .MuiChip-label .MuiTypography-root': {
     textTransform: 'none',
   },
@@ -231,6 +232,7 @@ export const StudiesCell = styled(Box)({
   alignItems: 'center',
   overflow: 'hidden',
   width: '100%',
+  paddingLeft: 8,    
   '& .MuiChip-label .MuiTypography-root': {
     textTransform: 'none',
   },

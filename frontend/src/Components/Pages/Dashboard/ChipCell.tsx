@@ -4,6 +4,7 @@ import CustomChip from '../../Common/Chip';
 import { corePalette } from '../../../Themes/colours';
 import type { ReactNode } from 'react';
 import type { JSX } from 'react/jsx-runtime';
+import CustomTypography from '../../Common/Typography';
 
 const GAP = 4;
 
@@ -176,10 +177,14 @@ export default function ChipCell({
                   props.icon ? (
                     <Box display="flex" alignItems="center" gap="4px">
                       {props.icon}
-                      {item}
+                      <CustomTypography variant="label" fontWeight="bold">
+                        {item}
+                      </CustomTypography>
                     </Box>
                   ) : (
-                    item
+                    <CustomTypography variant="label" fontWeight="bold">
+                      {item}
+                    </CustomTypography>
                   )
                 }
                 colour={props.colour || corePalette.grey200}
@@ -208,10 +213,14 @@ export default function ChipCell({
                     props.icon ? (
                       <Box display="flex" alignItems="center" gap="4px">
                         {props.icon}
-                        {item}
+                        <CustomTypography variant="label" fontWeight="bold">
+                          {item}
+                        </CustomTypography>
                       </Box>
                     ) : (
-                      item
+                      <CustomTypography variant="label" fontWeight="bold">
+                        {item}
+                      </CustomTypography>
                     )
                   }
                   colour={props.colour || corePalette.grey200}

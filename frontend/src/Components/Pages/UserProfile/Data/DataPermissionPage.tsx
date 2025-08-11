@@ -1030,8 +1030,8 @@ const DataPermissionPage = (): JSX.Element => {
                   />
                 </StudyChipIcon>
                 <CustomTypography
-                  variant="bodySmall"
-                  fontWeight="medium"
+                  variant="label"
+                  fontWeight="bold"
                   sx={{ color: corePalette.offBlack100 }}
                 >
                   {name}
@@ -1044,6 +1044,8 @@ const DataPermissionPage = (): JSX.Element => {
               <GroupChipsTooltip
                 titleText="STUDIES"
                 groups={orderedStudies}
+                matchAnchorWidth={false}
+                tooltipMaxWidth={360} // can be removed to make horizontal instead of vertical
                 getChipProps={() => ({
                   icon: (
                     <Box component="img" src={logoMiniSrc} alt="" sx={{ width: 12, height: 12 }} />
