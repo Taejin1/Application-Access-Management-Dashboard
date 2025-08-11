@@ -158,18 +158,24 @@ const DashboardPage: React.FC = (): JSX.Element => {
   const getStatusChip = (status: string) =>
     status === 'Active' ? (
       <CustomChip
-        label={status}
+        label={
+          <CustomTypography variant="label" fontWeight="bold">
+            {status}
+          </CustomTypography>
+        }
         colour={chipColours.chipGreenText}
         backgroundColour={chipColours.chipGreenBg}
-        fontWeight="bold"
         size="small"
       />
     ) : (
       <CustomChip
-        label={status}
+        label={
+          <CustomTypography variant="label" fontWeight="bold">
+            {status}
+          </CustomTypography>
+        }
         colour={corePalette.red200}
         backgroundColour={corePalette.red10}
-        fontWeight="bold"
         size="small"
       />
     );
