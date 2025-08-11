@@ -17,6 +17,7 @@ import CustomTypography from '../../../Common/Typography';
 import { corePalette } from '../../../../Themes/colours';
 import { ScrollableSection } from '../../../Common/ScrollableSection';
 
+// Styled dialog container
 const StyledDialog = styled(Dialog)({
   '& .MuiDialog-paper': {
     borderRadius: '16px',
@@ -26,6 +27,7 @@ const StyledDialog = styled(Dialog)({
   },
 });
 
+// Dialog title layout
 const StyledDialogTitle = styled(DialogTitle)({
   display: 'flex',
   justifyContent: 'space-between',
@@ -36,16 +38,19 @@ const StyledDialogTitle = styled(DialogTitle)({
   color: corePalette.offBlack100,
 });
 
+// Main content area
 const StyledDialogContent = styled(DialogContent)({
   padding: '12px',
 });
 
+// Action buttons container
 const StyledDialogActions = styled(DialogActions)({
   padding: '12px',
   gap: '16px',
   justifyContent: 'flex-end',
 });
 
+// Individual study accordion with custom styling
 const StudyAccordion = styled(Accordion)({
   backgroundColor: corePalette.grey10,
   border: `1px solid ${corePalette.grey30}`,
@@ -60,6 +65,7 @@ const StudyAccordion = styled(Accordion)({
   },
 });
 
+// Study accordion header
 const StudyAccordionSummary = styled(AccordionSummary)({
   padding: '12px',
   minHeight: '64px',
@@ -78,6 +84,7 @@ const StudyAccordionSummary = styled(AccordionSummary)({
   },
 });
 
+// Study icon container
 const StudyIcon = styled(Box)({
   width: 32,
   height: 32,
@@ -91,6 +98,7 @@ const StudyIcon = styled(Box)({
   marginRight: '16px',
 });
 
+// Study information layout
 const StudyInfo = styled(Box)({
   display: 'flex',
   alignItems: 'center',
@@ -98,11 +106,13 @@ const StudyInfo = styled(Box)({
   gap: '16px',
 });
 
+// Sample change count text styling
 const SampleChangeText = styled(CustomTypography)({
   color: corePalette.grey100,
   fontSize: '16px',
 });
 
+// Net change indictator text styling
 const NetChangeText = styled(CustomTypography)<{ isPositive?: boolean }>(({ isPositive }) => ({
   color: isPositive ? corePalette.green150 : corePalette.red200,
   fontSize: '14px',
@@ -110,6 +120,7 @@ const NetChangeText = styled(CustomTypography)<{ isPositive?: boolean }>(({ isPo
   marginLeft: 'auto',
 }));
 
+// Container for net change when both added and removed samples exist
 const NetChangeContainer = styled(Box)({
   marginLeft: 'auto',
   display: 'flex',
@@ -118,18 +129,21 @@ const NetChangeContainer = styled(Box)({
   gap: '8px',
 });
 
+// Green text for added samples count
 const AddedText = styled(CustomTypography)({
   color: corePalette.green150,
   fontSize: '14px',
   fontWeight: 500,
 });
 
+// Red text for removed samples count
 const RemovedText = styled(CustomTypography)({
   color: corePalette.red200,
   fontSize: '14px',
   fontWeight: 500,
 });
 
+// Sample section container
 const SampleSection = styled(Box)<{ columnPosition?: 'left' | 'right' }>(({ columnPosition }) => ({
   margin: '0px',
   backgroundColor: corePalette.white,
@@ -146,6 +160,7 @@ const SampleSection = styled(Box)<{ columnPosition?: 'left' | 'right' }>(({ colu
   }),
 }));
 
+// Header for sample sections
 const SampleSectionHeader = styled(Box)<{ isAdded?: boolean }>(({ isAdded }) => ({
   display: 'flex',
   alignItems: 'center',
@@ -157,6 +172,7 @@ const SampleSectionHeader = styled(Box)<{ isAdded?: boolean }>(({ isAdded }) => 
   minHeight: '40px',
 }));
 
+// Sample count pill for added/removed samples
 const SampleCountPill = styled(Box)<{ isAdded?: boolean }>(({ isAdded }) => ({
   backgroundColor: isAdded ? corePalette.green10 : corePalette.red10,
   border: `1px solid ${isAdded ? corePalette.green150 : corePalette.red30}`,
@@ -169,6 +185,7 @@ const SampleCountPill = styled(Box)<{ isAdded?: boolean }>(({ isAdded }) => ({
   textAlign: 'center',
 }));
 
+// Grid layout for sample cells
 const SampleGrid = styled(Box)<{ columns?: number }>(({ columns }) => ({
   display: 'grid',
   gridTemplateColumns: `repeat(${columns || 5}, 1fr)`,
@@ -178,6 +195,7 @@ const SampleGrid = styled(Box)<{ columns?: number }>(({ columns }) => ({
   overflowY: 'auto',
 }));
 
+// Sample cell styling
 const SampleCell = styled(Box)({
   backgroundColor: corePalette.white,
   fontSize: '12px',
@@ -191,6 +209,7 @@ const SampleCell = styled(Box)({
   height: '40px',
 });
 
+// Custom typography component for consistent styling
 const TwoColumnContainer = styled(Box)({
   display: 'grid',
   gridTemplateColumns: '1fr 1fr',
@@ -226,7 +245,7 @@ export default function ConfirmAccessModal({
 }: ConfirmAccessModalProps): JSX.Element {
   const [expandedStudy, setExpandedStudy] = useState<string | null>(null);
 
-  // makes sure modal returns to closed state when modal closes
+  // Makes sure modal returns to closed state when modal closes
   useEffect(() => {
     if (!open) {
       setExpandedStudy(null);
@@ -247,7 +266,7 @@ export default function ConfirmAccessModal({
   ) => {
     const diff = newCount - oldCount;
 
-    // if equal things are added and removed
+    // If equal things are added and removed
     if (addedCount > 0 && removedCount > 0) {
       return {
         value: diff,
@@ -258,6 +277,7 @@ export default function ConfirmAccessModal({
       };
     }
 
+    // If only added or removed
     return {
       value: diff,
       text: diff > 0 ? `+${diff} Samples` : `${diff} Samples`,
@@ -293,7 +313,7 @@ export default function ConfirmAccessModal({
       );
     });
 
-    // to fill up the empty cells otherwise it fills up weirdly
+    // Fill empty cells to maintain grid layout
     const emptyCells = Array.from({ length: totalCells - sampleCells.length }).map((_, index) => (
       <SampleCell key={`emptycell-${index}`} />
     ));
@@ -313,7 +333,8 @@ export default function ConfirmAccessModal({
       </SampleSection>
     );
   };
-  // Render the modal with study changes
+
+  // Main modal render with study changes display
   return (
     <StyledDialog open={open} onClose={onClose} maxWidth={false}>
       <StyledDialogTitle>
@@ -361,6 +382,7 @@ export default function ConfirmAccessModal({
                     <SampleChangeText>
                       {study.oldCount} → {study.newCount} Samples
                     </SampleChangeText>
+                    {/* Display net change with formatting */}
                     {netChange.hasAddedAndRemoved ? (
                       <NetChangeContainer>
                         <AddedText>{netChange.addedText}</AddedText>
@@ -374,6 +396,7 @@ export default function ConfirmAccessModal({
                   </StudyInfo>
                 </StudyAccordionSummary>
 
+                {/* Display added/removed samples */}
                 <AccordionDetails sx={{ padding: '0px 0px 0px 0px' }}>
                   {hasAddedSamples && hasRemovedSamples ? (
                     <TwoColumnContainer>
@@ -419,6 +442,7 @@ export default function ConfirmAccessModal({
         </ScrollableSection>
       </StyledDialogContent>
 
+      {/* Confirm/Cancel buttons */}
       <StyledDialogActions>
         <CustomButton variant="subtle" size="small" label="Cancel" onClick={onClose} />
         <CustomButton variant="bold" size="small" label="Confirm" onClick={onConfirm} />

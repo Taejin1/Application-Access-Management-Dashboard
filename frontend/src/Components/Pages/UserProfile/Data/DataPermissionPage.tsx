@@ -22,20 +22,25 @@ import type { JSX } from 'react/jsx-runtime';
 import GroupChipsTooltip from '../../Dashboard/ChipsTooltip';
 import { Accordion, AccordionSummary, AccordionDetails } from '@mui/material';
 import Connecter from '../../../Icons/connector.svg';
+
+// Lazy load heavy components to improve initial page load
 const StudySampleDropdownLazy = lazy(() => import('./StudySampleDropdown'));
 const ConfirmAccessModalLazy = lazy(() => import('./ConfirmAccessModal'));
 
+// Sample data structure interface
 interface Sample {
   id: string;
   selected: boolean;
   [key: string]: unknown;
 }
 
+// Sample data structure interface
 interface SampleList {
   samples: Sample[];
   [key: string]: unknown;
 }
 
+// Study change tracking data structure
 interface StudyChangeData {
   oldCount: number;
   newCount: number;
@@ -43,6 +48,7 @@ interface StudyChangeData {
   removedSamples: string[];
 }
 
+// Main study data structure
 interface Study {
   id: string;
   name: string;
@@ -53,6 +59,7 @@ interface Study {
   sampleLists: SampleList[];
 }
 
+// Role data structure from API
 interface Role {
   studies: Array<{
     studyId: string;
@@ -61,6 +68,7 @@ interface Role {
   }>;
 }
 
+// Main page container with background and padding
 const PageContainer = styled(Box)({
   display: 'flex',
   flexDirection: 'column',
@@ -72,6 +80,7 @@ const PageContainer = styled(Box)({
   minHeight: 'calc(100vh - 200px)',
 });
 
+// Centered search input container
 const SearchContainer = styled(Box)({
   display: 'flex',
   justifyContent: 'center',
@@ -79,20 +88,27 @@ const SearchContainer = styled(Box)({
   boxShadow: '0 0 0 0 rgba(0, 0, 0, 0.05)',
 });
 
+// Styled search input
 const SearchInput = styled(OutlinedInput)({
   width: '500px',
   height: '54px',
   backgroundColor: corePalette.white,
+  borderRadius: '8px',
+  boxShadow: '0 0 20px 0 rgba(0, 0, 0, 0.05)',
   '& .MuiOutlinedInput-input': {
     padding: '8px 12px',
-    fontSize: '14px',
+    fontSize: '16px',
     textAlign: 'left',
     '&::placeholder': { color: corePalette.grey100 },
   },
   '& .MuiInputAdornment-root': { alignSelf: 'center', marginRight: '8px' },
-  '& .MuiOutlinedInput-notchedOutline': { border: `1px solid ${corePalette.grey50}` },
+  '& .MuiOutlinedInput-notchedOutline': {
+    border: `1px solid ${corePalette.grey50}`,
+    borderRadius: '8px',
+  },
 });
 
+// Study accordion container style
 const StudyAccordionContainer = styled(Accordion)({
   display: 'block',
   flexDirection: 'column',
@@ -104,6 +120,7 @@ const StudyAccordionContainer = styled(Accordion)({
   backdropFilter: 'blur(50px)',
 });
 
+// Study row header style
 const StudyRow = styled(AccordionSummary)({
   display: 'flex',
   padding: '16px',
@@ -118,6 +135,7 @@ const StudyRow = styled(AccordionSummary)({
   },
 });
 
+// Expanded content area with border separator
 const ExpandedContent = styled(AccordionDetails)({
   display: 'flex',
   padding: '16px',
@@ -129,6 +147,7 @@ const ExpandedContent = styled(AccordionDetails)({
   borderTop: `1px solid ${corePalette.grey50}`,
 });
 
+// Styled study icon
 const StudyIcon = styled(Box)({
   width: '32px',
   height: '32px',
@@ -139,6 +158,7 @@ const StudyIcon = styled(Box)({
   flexShrink: 0,
 });
 
+// Styled study information section
 const StudyInfo = styled(Box)({
   display: 'flex',
   alignItems: 'center',
@@ -146,17 +166,20 @@ const StudyInfo = styled(Box)({
   flex: 1,
 });
 
+// Study details section layout
 const StudyDetails = styled(Box)({
   display: 'flex',
   alignItems: 'center',
   gap: '12px',
 });
 
+// Container for partial access display elements
 const PartialAccessContainer = styled(Box)({
   display: 'flex',
   alignItems: 'center',
 });
 
+// Partial access text box styling
 const PartialAccessBox = styled(Box)({
   backgroundColor: corePalette.grey30,
   borderRadius: '4px',
@@ -166,6 +189,7 @@ const PartialAccessBox = styled(Box)({
   alignItems: 'center',
 });
 
+// Action buttons container
 const ActionButtons = styled(Box)({
   display: 'flex',
   alignItems: 'center',
@@ -173,6 +197,7 @@ const ActionButtons = styled(Box)({
   marginLeft: 'auto',
 });
 
+// Icon container for study icons
 const IconContainer = styled(Box)({
   width: 32,
   height: 32,
@@ -185,6 +210,7 @@ const IconContainer = styled(Box)({
   justifyContent: 'center',
 });
 
+// Custom styled footer that sticks to the bottom of the page
 const StickyFooter = styled(Box)<{ visible: boolean }>(({ visible }) => ({
   position: 'fixed',
   bottom: 0,
@@ -202,12 +228,14 @@ const StickyFooter = styled(Box)<{ visible: boolean }>(({ visible }) => ({
   backdropFilter: 'blur(0px)',
 }));
 
+// Updates container in footer
 const UpdatesContainer = styled(Box)({
   display: 'flex',
   alignItems: 'center',
   gap: '12px',
 });
 
+// Container for study chips with highlighted border
 const ChipsContainer = styled(Box)({
   display: 'flex',
   alignItems: 'center',
@@ -220,12 +248,14 @@ const ChipsContainer = styled(Box)({
   boxShadow: '0 0 0 4px rgba(255, 193, 7, 0.1)',
 });
 
+// Footer action buttons container
 const FooterActions = styled(Box)({
   display: 'flex',
   alignItems: 'center',
   gap: '12px',
 });
 
+// Individual study chip styling
 const StudyChip = styled(Box)({
   display: 'flex',
   alignItems: 'center',
@@ -236,6 +266,7 @@ const StudyChip = styled(Box)({
   border: `1px solid ${corePalette.grey50}`,
 });
 
+// Study chip icon container
 const StudyChipIcon = styled(Box)({
   width: '16px',
   height: '16px',
@@ -247,6 +278,7 @@ const StudyChipIcon = styled(Box)({
   justifyContent: 'center',
 });
 
+// Empty state container for no search results
 const EmptyStateContainer = styled(Box)({
   display: 'flex',
   flexDirection: 'column',
@@ -256,6 +288,7 @@ const EmptyStateContainer = styled(Box)({
   textAlign: 'center',
 });
 
+// Generates access level display based on sample selection
 const getAccessDisplayJSX = (
   studyId: string,
   totalSamples: string,
@@ -269,6 +302,7 @@ const getAccessDisplayJSX = (
         ? 'FULL ACCESS'
         : 'PARTIAL ACCESS';
 
+  // If Partial Access, show the count and connector
   if (displayAccessLevel === 'PARTIAL ACCESS') {
     return (
       <PartialAccessContainer>
@@ -295,6 +329,7 @@ const getAccessDisplayJSX = (
     );
   }
 
+  // Full access chip
   if (displayAccessLevel === 'FULL ACCESS') {
     return (
       <CustomChip
@@ -307,6 +342,7 @@ const getAccessDisplayJSX = (
     );
   }
 
+  // No access chip
   return (
     <CustomChip
       label="NO ACCESS"
@@ -318,6 +354,7 @@ const getAccessDisplayJSX = (
   );
 };
 
+// Memoized study row component for performance
 const StudyRowItem = memo(
   function StudyRowItem(props: {
     study: Study;
@@ -390,6 +427,7 @@ const StudyRowItem = memo(
             <StudyDetails>{getAccessDisplayJSX(study.id, totalSamples, selectedSet)}</StudyDetails>
           </StudyInfo>
 
+          {/* Action buttons with conditional reset button */}
           <ActionButtons onClick={(e) => e.stopPropagation()}>
             {hasChanges && (
               <>
@@ -415,6 +453,7 @@ const StudyRowItem = memo(
               </>
             )}
 
+            {/* Give full access button with conditional styling */}
             <CustomButton
               variant="outline"
               size="small"
@@ -438,6 +477,7 @@ const StudyRowItem = memo(
               onClick={onFull}
             />
 
+            {/* Revoke access button with conditional styling */}
             <CustomButton
               variant="outline"
               size="small"
@@ -512,6 +552,7 @@ const DataPermissionPage = (): JSX.Element => {
 
   const MAX_UPDATES_CHIPS = 5;
 
+  // Get ordered list of modified study names for display
   const orderedStudies = useMemo(
     () =>
       Array.from(modifiedStudies)
@@ -523,6 +564,7 @@ const DataPermissionPage = (): JSX.Element => {
   const visibleStudies = orderedStudies.slice(0, MAX_UPDATES_CHIPS);
   const hiddenCount = Math.max(0, orderedStudies.length - visibleStudies.length);
 
+  // Check if study has samples matching search term
   const studyHasMatchingSamples = useCallback((study: Study, searchTerm: string): boolean => {
     if (!searchTerm.trim()) return true;
     const q = searchTerm.toLowerCase();
@@ -533,12 +575,13 @@ const DataPermissionPage = (): JSX.Element => {
     return false;
   }, []);
 
+  // Filter studies based on search term
   const filteredStudies = useMemo(() => {
     if (!deferredSearch.trim()) return studies;
     return studies.filter((study) => studyHasMatchingSamples(study, deferredSearch));
   }, [studies, deferredSearch, studyHasMatchingSamples]);
 
-  // fetch
+  // Fetch studies data from API
   useEffect(() => {
     let isMounted = true;
     async function fetchStudies() {
@@ -551,6 +594,7 @@ const DataPermissionPage = (): JSX.Element => {
       const originalMap = new Map<string, Set<string>>();
       const processedStudyIds = new Set<string>();
 
+      // Process API response and build study data structures
       data.forEach((role: Role) => {
         role.studies.forEach((study) => {
           if (!processedStudyIds.has(study.studyId)) {
@@ -588,19 +632,20 @@ const DataPermissionPage = (): JSX.Element => {
     };
   }, [id, refreshTrigger]);
 
+  // Handle bulk sample access updates (full access or revoke)
   const handleUpdateSampleAccess = useCallback(
     (studyId: string, giveFullAccess: boolean) => {
       const study = studies.find((s) => s.id === studyId);
       if (!study) return;
 
-      // inform dropdown first
+      // Set pending toggle state
       setPendingToggle((prev) => {
         const newMap = new Map(prev);
         newMap.set(studyId, giveFullAccess);
         return newMap;
       });
 
-      // update selected sets in a transition (big state change)
+      // Update selected sets in a transition to avoid flickering
       startTransition(() => {
         setToggledSamplesMap((prev) => {
           const newMap = new Map(prev);
@@ -616,6 +661,7 @@ const DataPermissionPage = (): JSX.Element => {
           return next;
         });
 
+        // Calculate change data for tracking
         const originalSelectedSet = originalSamplesMap.get(studyId) || new Set<string>();
         const sampleIds = study.sampleLists?.[0]?.samples?.map((s: Sample) => s.id) ?? [];
         const oldCount = originalSelectedSet.size;
@@ -636,6 +682,7 @@ const DataPermissionPage = (): JSX.Element => {
     [studies, originalSamplesMap],
   );
 
+  // Reset individual study to original state
   const handleResetStudy = useCallback(
     (studyId: string) => {
       const originalSet = originalSamplesMap.get(studyId) || new Set<string>();
@@ -647,6 +694,7 @@ const DataPermissionPage = (): JSX.Element => {
           return next;
         });
 
+        // Update study sample lists to reflect reset state
         setStudies((prevStudies) =>
           prevStudies.map((study) => {
             if (study.id !== studyId) return study;
@@ -661,6 +709,7 @@ const DataPermissionPage = (): JSX.Element => {
           }),
         );
 
+        // Clear tracking states for this study
         setPendingToggle((prev) => {
           const next = new Map(prev);
           next.delete(studyId);
@@ -681,6 +730,7 @@ const DataPermissionPage = (): JSX.Element => {
     [originalSamplesMap],
   );
 
+  // Handle access change notifications from child components
   const handleAccessChange = useCallback(
     (studyId: string, hasChanges: boolean, changeData?: StudyChangeData) => {
       setModifiedStudies((prev) => {
@@ -700,6 +750,7 @@ const DataPermissionPage = (): JSX.Element => {
     [],
   );
 
+  // Reset all changes to original state
   const handleResetAllChanges = useCallback(() => {
     startTransition(() => {
       setToggledSamplesMap(new Map(originalSamplesMap));
@@ -722,16 +773,21 @@ const DataPermissionPage = (): JSX.Element => {
     });
   }, [originalSamplesMap]);
 
+  // Show updated access modal
   const handleUpdateAccess = useCallback(() => {
     setShowConfirmModal(true);
   }, []);
+
+  // Cancel confirm modal
   const handleCancelConfirm = useCallback(() => {
     setShowConfirmModal(false);
   }, []);
 
+  // Confirm and apply access changes
   const handleConfirmAccess = useCallback(async () => {
     const userId = id ?? 'your-default-user-id';
 
+    // Send API requests for all modified studies
     await Promise.all(
       studies
         .filter((study) => modifiedStudies.has(study.id))
@@ -752,7 +808,7 @@ const DataPermissionPage = (): JSX.Element => {
         }),
     );
 
-    // sync local with new state
+    // Sync local state with new server state
     startTransition(() => {
       setToggledSamplesMap((prev) => {
         const next = new Map(prev);
@@ -800,6 +856,7 @@ const DataPermissionPage = (): JSX.Element => {
     });
   }, [id, studies, modifiedStudies, studyChanges]);
 
+  // Handle individual sample toggle
   const handleSampleToggle = useCallback(
     (studyId: string, sampleId: string, selected: boolean) => {
       setToggledSamplesMap((prev) => {
@@ -809,7 +866,7 @@ const DataPermissionPage = (): JSX.Element => {
         else currentSet.delete(sampleId);
         newMap.set(studyId, currentSet);
 
-        // track diff vs original
+        // Track difference from original state
         const originalSamples = originalSamplesMap.get(studyId) || new Set<string>();
         const addedSamples = Array.from(currentSet).filter((id) => !originalSamples.has(id));
         const removedSamples = Array.from(originalSamples).filter((id) => !currentSet.has(id));
@@ -851,7 +908,7 @@ const DataPermissionPage = (): JSX.Element => {
     [originalSamplesMap, toggledSamplesMap],
   );
 
-  // row-level callbacks to keep props stable
+  // Create callback for clearing pending toggle state
   const makeClearPendingToggle = useCallback(
     (sid: string) => () => {
       setPendingToggle((prev) => {
@@ -865,6 +922,7 @@ const DataPermissionPage = (): JSX.Element => {
 
   return (
     <>
+      {/* Main content */}
       <PageContainer>
         <SearchContainer>
           <SearchInput
@@ -879,6 +937,7 @@ const DataPermissionPage = (): JSX.Element => {
           />
         </SearchContainer>
 
+        {/* Empty state */}
         {filteredStudies.length === 0 && deferredSearch.trim() ? (
           <EmptyStateContainer>
             <CustomTypography
@@ -925,6 +984,7 @@ const DataPermissionPage = (): JSX.Element => {
         )}
       </PageContainer>
 
+      {/* Show sticky footer */}
       <StickyFooter visible={modifiedStudies.size > 0}>
         <UpdatesContainer>
           <CustomTypography
@@ -935,6 +995,7 @@ const DataPermissionPage = (): JSX.Element => {
             Updates made to:
           </CustomTypography>
 
+          {/* Show visible studies */}
           <ChipsContainer>
             {visibleStudies.map((name, idx) => (
               <StudyChip key={`${name}-${idx}`}>
@@ -956,6 +1017,7 @@ const DataPermissionPage = (): JSX.Element => {
               </StudyChip>
             ))}
 
+            {/* Show count of hidden studies */}
             {hiddenCount > 0 && (
               <GroupChipsTooltip
                 titleText="STUDIES"
@@ -986,6 +1048,7 @@ const DataPermissionPage = (): JSX.Element => {
           </ChipsContainer>
         </UpdatesContainer>
 
+        {/* Footer actions */}
         <FooterActions>
           {modifiedStudies.size > 0 && (
             <CustomButton
@@ -1000,6 +1063,7 @@ const DataPermissionPage = (): JSX.Element => {
               }}
             />
           )}
+          {/* Update access */}
           <CustomButton
             variant="bold"
             size="medium"
@@ -1009,6 +1073,7 @@ const DataPermissionPage = (): JSX.Element => {
         </FooterActions>
       </StickyFooter>
 
+      {/* Confirm access modal */}
       {showConfirmModal && (
         <Suspense fallback={null}>
           <ConfirmAccessModalLazy

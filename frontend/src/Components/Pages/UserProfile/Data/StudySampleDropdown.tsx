@@ -21,6 +21,7 @@ import CustomTypography from '../../../Common/Typography';
 import { corePalette } from '../../../../Themes/colours';
 import type { JSX } from 'react/jsx-runtime';
 
+// Main dropdwon container
 const DropdownContainer = styled(Box)({
   display: 'flex',
   flexDirection: 'column',
@@ -29,6 +30,7 @@ const DropdownContainer = styled(Box)({
   borderRadius: '0px 0px 8px 8px ',
 });
 
+// Header section for sample selection
 const SampleSectionHeader = styled(Box)({
   display: 'flex',
   justifyContent: 'space-between',
@@ -36,6 +38,7 @@ const SampleSectionHeader = styled(Box)({
   alignSelf: 'stretch',
 });
 
+// Sample list accordion container
 const StyledAccordion = styled(Accordion)({
   display: 'block',
   flexDirection: 'column',
@@ -50,6 +53,7 @@ const StyledAccordion = styled(Accordion)({
   '&.Mui-expanded': { margin: 0 },
 });
 
+// Accordion header with select all checkbox
 const StyledAccordionSummary = styled(AccordionSummary)({
   display: 'flex',
   padding: '12px 16px',
@@ -69,6 +73,7 @@ const StyledAccordionSummary = styled(AccordionSummary)({
   },
 });
 
+// Grid layout for sample checkboxes
 const StyledAccordionDetails = styled(AccordionDetails)({
   display: 'grid',
   alignSelf: 'stretch',
@@ -82,6 +87,7 @@ const StyledAccordionDetails = styled(AccordionDetails)({
   flexWrap: 'wrap',
 });
 
+// Header container for sample list with checkbox
 const SampleListHeader = styled(Box)({
   display: 'flex',
   alignItems: 'center',
@@ -89,12 +95,14 @@ const SampleListHeader = styled(Box)({
   order: 1,
 });
 
+// Checkbox with indeterminate state styling
 const IndeterminateCheckbox = styled(Checkbox)({
   padding: 0,
   '&.MuiCheckbox-indeterminate': { color: corePalette.grey100 },
   '& .MuiSvgIcon-root': { fontSize: '20px' },
 });
 
+// Individual sample cell in the grid
 const SampleCell = styled(Box)({
   display: 'flex',
   padding: '16px',
@@ -106,14 +114,17 @@ const SampleCell = styled(Box)({
   borderBottom: '1px solid #CED8E2',
 });
 
+// Sample checkbox with label
 const SampleItem = styled(FormControlLabel)({});
 
+// Container for sample ID
 const SampleIdContainer = styled(Box)({
   display: 'flex',
   alignItems: 'center',
   gap: '4px',
 });
 
+// Interface for study change tracking
 interface StudyChangeData {
   oldCount: number;
   newCount: number;
@@ -121,11 +132,13 @@ interface StudyChangeData {
   removedSamples: string[];
 }
 
+// Sample data structure
 interface Sample {
   id: string;
   selected: boolean;
 }
 
+// Props interface for the dropdown component
 interface StudySampleDropdownProps {
   studyId: string;
   studyName: string;
@@ -141,7 +154,7 @@ interface StudySampleDropdownProps {
   searchValue?: string;
 }
 
-// pre-escape once per query
+// Create regex for highlighting search terms in sample IDs
 const useHighlightRegex = (term: string) =>
   useMemo(() => {
     const t = (term || '').trim();
@@ -149,6 +162,7 @@ const useHighlightRegex = (term: string) =>
     return new RegExp(`(${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
   }, [term]);
 
+// Highlight matching text with background colour
 const highlightText = (text: string, regex: RegExp | null) => {
   if (!regex) return text;
   const parts = text.split(regex);
@@ -163,15 +177,19 @@ const highlightText = (text: string, regex: RegExp | null) => {
   );
 };
 
+// Format sample ID with optional highlighting
 const formatSampleId = (sampleId: string, regex: RegExp | null) => {
   const spaceIndex = sampleId.indexOf(' ');
   const underscoreIndex = sampleId.indexOf('_');
   let splitIndex = -1;
+
+  // Find the first space or underscore to split the ID
   if (spaceIndex !== -1 && underscoreIndex !== -1)
     splitIndex = Math.min(spaceIndex, underscoreIndex);
   else if (spaceIndex !== -1) splitIndex = spaceIndex;
   else if (underscoreIndex !== -1) splitIndex = underscoreIndex;
 
+  // Split sample ID into primary and secondary parts
   if (splitIndex !== -1) {
     const primary = sampleId.substring(0, splitIndex);
     const secondary = sampleId.substring(splitIndex);
@@ -192,6 +210,7 @@ const formatSampleId = (sampleId: string, regex: RegExp | null) => {
       </SampleIdContainer>
     );
   }
+  // Return single part if no separator found
   return (
     <CustomTypography variant="bodySmall" fontWeight="medium" letterSpacing="0.14px">
       {highlightText(sampleId, regex)}
@@ -209,22 +228,23 @@ const StudySampleDropdown = ({
   clearPendingToggle,
   searchValue = '',
 }: StudySampleDropdownProps): JSX.Element => {
+  // Local sample state for immediate UI updates
   const [samples, setSamples] = useState<Sample[]>(() =>
     samplesProp.map((s) => ({ id: s.id, selected: s.selected })),
   );
-  // initial snapshot for diffs
+  // Initial snapshot for tracking changes
   const [initialSamples, setInitialSamples] = useState<Sample[]>(() =>
     samplesProp.map((s) => ({ id: s.id, selected: s.selected })),
   );
 
-  // sync to prop changes
+  // Sync with prop changes from parent
   useEffect(() => {
     const next = samplesProp.map((s) => ({ id: s.id, selected: s.selected }));
     setSamples(next);
     setInitialSamples(next);
   }, [samplesProp]);
 
-  // apply full/revoke from parent once, but keep visuals the same
+  // Apply bulk toggle operations from parent (full/revoke access)
   useEffect(() => {
     if (typeof pendingToggle === 'boolean') {
       startTransition(() => {
@@ -234,30 +254,37 @@ const StudySampleDropdown = ({
     }
   }, [pendingToggle, clearPendingToggle]);
 
+  // Create index map for efficient sample lookups
   const idIndexMap = useMemo(() => {
     const m = new Map<string, number>();
     samples.forEach((s, i) => m.set(s.id, i));
     return m;
   }, [samples]);
 
+  // Deferred search value for performance
   const deferredQuery = useDeferredValue(searchValue);
   const highlightRegex = useHighlightRegex(deferredQuery);
 
+  // Filter samples based on search query
   const filteredSamples = useMemo(() => {
     const q = (deferredQuery || '').trim().toLowerCase();
     if (!q) return samples;
     return samples.filter((s) => s.id.toLowerCase().includes(q));
   }, [samples, deferredQuery]);
 
+  // Count selected samples
   const selectedCount = useMemo(
     () => samples.reduce((acc, s) => acc + (s.selected ? 1 : 0), 0),
     [samples],
   );
+
+  // Count initially selected samples
   const initialSelectedCount = useMemo(
     () => initialSamples.reduce((acc, s) => acc + (s.selected ? 1 : 0), 0),
     [initialSamples],
   );
 
+  // Check if any changes have been made
   const hasChanges = useMemo(() => {
     for (let i = 0; i < samples.length; i++) {
       if (samples[i].selected !== initialSamples[i]?.selected) return true;
@@ -265,6 +292,7 @@ const StudySampleDropdown = ({
     return false;
   }, [samples, initialSamples]);
 
+  // Calculate checkbox state for select all functionality
   const checkboxState = useMemo(() => {
     const len = filteredSamples.length;
     if (len === 0) return { checked: false, indeterminate: false };
@@ -274,6 +302,7 @@ const StudySampleDropdown = ({
     return { checked: false, indeterminate: true };
   }, [filteredSamples]);
 
+  // Calculate change data for parent component
   const changeData: StudyChangeData | undefined = useMemo(() => {
     if (!hasChanges) return undefined;
     const added: string[] = [];
@@ -292,12 +321,13 @@ const StudySampleDropdown = ({
     };
   }, [hasChanges, samples, initialSamples, initialSelectedCount, selectedCount]);
 
-  // notify parent only when the summary actually changes
+  // Notify parent of changes
   useEffect(() => {
     if (changeData) onAccessChange?.(studyId, true, changeData);
     else onAccessChange?.(studyId, false);
   }, [studyId, changeData]);
 
+  // Handle individual sample checkbox toggle
   const handleSampleToggle = useCallback(
     (sampleId: string, indexInFull: number) => {
       const nextChecked = !samples[indexInFull].selected;
@@ -309,6 +339,7 @@ const StudySampleDropdown = ({
     [samples, onSampleToggle, studyId],
   );
 
+  // Handle select all checkbox toggle
   const handleSelectAll = useCallback(
     (event: React.MouseEvent) => {
       event.stopPropagation();
@@ -321,6 +352,7 @@ const StudySampleDropdown = ({
         );
       });
 
+      // Ntofiy parent of all visible sample toggles
       if (onSampleToggle) {
         filteredSamples.forEach((s) => onSampleToggle(studyId, s.id, newSelected));
       }
@@ -328,6 +360,7 @@ const StudySampleDropdown = ({
     [checkboxState, filteredSamples, onSampleToggle, studyId],
   );
 
+  // Track sample list accordion expansion state
   const [sampleListExpanded, setSampleListExpanded] = useState(true);
   const handleToggleSampleList = useCallback(() => {
     setSampleListExpanded((p) => !p);
@@ -335,6 +368,7 @@ const StudySampleDropdown = ({
 
   return (
     <DropdownContainer>
+      {/* Header with instructions and selection count */}
       <SampleSectionHeader>
         <CustomTypography variant="bodySmall" color={corePalette.grey100}>
           To provide access to specific sample select from the list below.
@@ -349,9 +383,11 @@ const StudySampleDropdown = ({
         </CustomTypography>
       </SampleSectionHeader>
 
+      {/* Sample list accordion */}
       <StyledAccordion expanded={sampleListExpanded} onChange={handleToggleSampleList}>
         <StyledAccordionSummary expandIcon={<ChevronDown size={20} />}>
           <SampleListHeader>
+            {/* Select all checkbox with indeterminate state */}
             <IndeterminateCheckbox
               checked={checkboxState.checked}
               indeterminate={checkboxState.indeterminate}
@@ -363,6 +399,7 @@ const StudySampleDropdown = ({
           </SampleListHeader>
         </StyledAccordionSummary>
 
+        {/* Sample grid with checkboxes */}
         <StyledAccordionDetails>
           {filteredSamples.map((sample, index) => {
             const originalIndex = idIndexMap.get(sample.id)!;
