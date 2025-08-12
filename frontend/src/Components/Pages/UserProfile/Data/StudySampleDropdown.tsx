@@ -184,24 +184,17 @@ const highlightText = (text: string, regex: RegExp | null) => {
 
 const formatSampleId = (sampleId: string, patientId: string, regex: RegExp | null) => {
   return (
-    <SampleIdContainer paddingRight="6px">
-      <CustomTypography truncate tooltipText={patientId + ' ' + sampleId} fontSize="12px">
-        <CustomTypography
-          variant="bodySmall"
-          fontWeight="medium"
-          letterSpacing="0.14px"
-          paddingRight="6px"
-        >
-          {highlightText(patientId, regex)}
-        </CustomTypography>
-        <CustomTypography
-          variant="bodySmall"
-          fontWeight="medium"
-          letterSpacing="0.14px"
-          color={corePalette.grey100}
-        >
-          {highlightText(sampleId, regex)}
-        </CustomTypography>
+    <SampleIdContainer>
+      <CustomTypography
+        truncate
+        tooltipText={`${patientId} ${sampleId}`}
+        variant="bodySmall"
+        fontWeight="medium"
+        letterSpacing="0.14px"
+        fontSize="12px"
+      >
+        <span>{highlightText(patientId, regex)} </span>
+        <span style={{ color: corePalette.grey100 }}>{highlightText(sampleId, regex)}</span>
       </CustomTypography>
     </SampleIdContainer>
   );

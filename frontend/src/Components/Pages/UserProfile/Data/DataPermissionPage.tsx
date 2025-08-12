@@ -116,7 +116,7 @@ const StudyAccordionContainer = styled(Accordion)({
   alignItems: 'flex-start',
   alignSelf: 'stretch',
   borderRadius: '8px',
-  border: '1px solid #CED8E2',
+  border: `1px solid ${corePalette.grey50}`,
   background: corePalette.white,
   backdropFilter: 'blur(50px)',
 });
@@ -184,7 +184,7 @@ const PartialAccessContainer = styled(Box)({
 const PartialAccessBox = styled(Box)({
   backgroundColor: corePalette.grey30,
   borderRadius: '4px',
-  padding: '4px 8px',
+  padding: '4px 6px',
   height: '24px',
   display: 'flex',
   alignItems: 'center',
@@ -203,7 +203,7 @@ const IconContainer = styled(Box)({
   width: 32,
   height: 32,
   borderRadius: 8,
-  backgroundColor: '#FFFFFF',
+  backgroundColor: corePalette.white,
   border: '1px solid #E0E6ED',
   boxShadow: '0px 1px 2px rgba(16, 24, 40, 0.05)',
   display: 'flex',
@@ -271,7 +271,7 @@ const StudyChipIcon = styled(Box)({
   width: '16px',
   height: '16px',
   borderRadius: '50%',
-  backgroundColor: '#FFFFFF',
+  backgroundColor: corePalette.white,
   border: '1px solid #E0E6ED',
   display: 'flex',
   alignItems: 'center',
@@ -346,8 +346,8 @@ const getAccessDisplayJSX = (
   return (
     <CustomChip
       label="NO ACCESS"
-      colour={corePalette.red200}
-      backgroundColour={corePalette.red10}
+      colour={chipColours.chipRedText}
+      backgroundColour={chipColours.chipRedBg}
       fontWeight="bold"
       size="small"
     />

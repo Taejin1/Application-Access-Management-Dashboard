@@ -30,7 +30,7 @@ const BottomBorder = styled(Box)({
     left: 0,
     width: '100%',
     height: '1px',
-    backgroundColor: '#CED8E2',
+    backgroundColor: corePalette.grey50,
     zIndex: -1,
   },
 });

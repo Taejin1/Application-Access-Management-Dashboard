@@ -4,7 +4,10 @@ import { NAVBAR_HEIGHT } from '../../../Constants/Common/Dimensions.constants';
 import CustomButton from '../../Common/Button';
 
 // Main containers
-const GRID_MIN_WIDTH = 1440;
+
+const VIEWPORT_MIN = 1440;
+const SECTION_X_PAD = 32;
+const GRID_MIN_WIDTH = VIEWPORT_MIN - SECTION_X_PAD * 2;
 
 export const PageContainer = styled(Box)({
   display: 'flex',

@@ -517,7 +517,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
                 size="small"
                 sx={{ gap: '4px' }}
                 colour={corePalette.offBlack100}
-                backgroundColour="#ECF0F3"
+                backgroundColour={corePalette.grey30}
               />
             ))
           )}
