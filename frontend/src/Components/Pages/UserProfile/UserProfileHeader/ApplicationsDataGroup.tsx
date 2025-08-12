@@ -70,7 +70,7 @@ export default function ApplicationsDataGroup(): JSX.Element {
         return {
           icon: LogoMini, //todo
           name: app.name,
-          roles: userApp ? userApp.roles.map((r) => r.roleName) : ['NO ACCESS'],
+          roles: userApp ? userApp.roles.map((r) => r.roleName) : [],
         };
       });
       setApps(appsData);

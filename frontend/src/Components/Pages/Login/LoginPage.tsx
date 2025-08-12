@@ -48,7 +48,7 @@ export default function LoginPage(): JSX.Element {
       height="100vh"
     >
       <CustomTypography variant="h1" style={{ marginBottom: '100px' }}>
-        Application Title
+        Admin Dashboard
       </CustomTypography>
       <CustomButton
         variant="bold"

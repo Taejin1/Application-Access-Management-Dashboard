@@ -1,15 +1,13 @@
 import { Box, styled, FormControlLabel, Checkbox } from '@mui/material';
+import { Accordion, AccordionSummary, AccordionDetails } from '@mui/material';
 import { ChevronDown } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { chipColours, corePalette, significanceColours } from '../../../../Themes/colours';
 import CustomTypography from '../../../Common/Typography';
 import CustomChip from '../../../Common/Chip';
-import { useEffect } from 'react';
-import { usersClient } from '../../apiClients';
+import CustomTooltip from '../../../Common/Tooltip';
+import { usersClient, scopesClient } from '../../apiClients';
 import { useParams } from 'react-router-dom';
-import { scopesClient } from '../../apiClients';
-
-import { Accordion, AccordionSummary, AccordionDetails } from '@mui/material';
 
 interface ApplicationsScopesDropdownProps {
   icon: string;
@@ -38,7 +36,6 @@ const ApplicationHeader = styled(AccordionSummary)({
   alignItems: 'center',
   alignSelf: 'stretch',
   borderRadius: '8px 8px 0px 0px',
-
   '& .MuiAccordionSummary-expandIconWrapper': {
     order: 0,
     marginLeft: 'auto',
@@ -71,8 +68,7 @@ const StyledAccordionDetails = styled(AccordionDetails)({
   gap: '38px',
   alignSelf: 'stretch',
   borderRadius: '0px 0px 8px 8px',
-
-  borderTop: `1px solid ${corePalette.grey50}`, //todo: fix
+  borderTop: `1px solid ${corePalette.grey50}`,
 });
 
 const RoleScope = styled(Box)({
@@ -80,7 +76,6 @@ const RoleScope = styled(Box)({
   justifyContent: 'space-between',
   alignItems: 'flex-start',
   alignSelf: 'stretch',
-
   flexDirection: 'column',
   gap: '16px',
 });
@@ -91,17 +86,13 @@ const AllScopes = styled(Box)({
   alignItems: 'flex-start',
   alignSelf: 'stretch',
   borderRadius: '8px',
-  border: '1px solid #CED8E2', // todo
-  //background: 'rgba(255, 255, 255, 0.50)',
+  border: '1px solid #CED8E2',
   backdropFilter: 'blur(50px)',
 });
 
 const ScopeDropdown = styled(Accordion)({
-  //borderBottom: '1px solid #CED8E2',
   width: '100%',
-  '&:last-of-type': {
-    borderBottom: 'none',
-  },
+  '&:last-of-type': { borderBottom: 'none' },
 });
 
 const ScopeHeader = styled(AccordionSummary)({
@@ -110,7 +101,6 @@ const ScopeHeader = styled(AccordionSummary)({
   justifyContent: 'space-between',
   alignItems: 'center',
   alignSelf: 'stretch',
-
   '& .MuiAccordionSummary-expandIconWrapper': {
     order: 0,
     marginLeft: 'auto',
@@ -120,16 +110,14 @@ const ScopeHeader = styled(AccordionSummary)({
 
 const ScopeGrid = styled(AccordionDetails)({
   display: 'grid',
-  gridTemplateColumns: 'repeat(4, 1fr)', //todo fix to be responsive
-
+  gridTemplateColumns: 'repeat(4, 1fr)',
   alignItems: 'flex-start',
   alignContent: 'flex-start',
   alignSelf: 'stretch',
   flexWrap: 'wrap',
   background: corePalette.grey10,
-
   borderTop: '1px solid #CED8E2',
-  padding: '0px',
+  padding: 0,
 });
 
 const ScopeItem = styled(Box)({
@@ -138,73 +126,108 @@ const ScopeItem = styled(Box)({
   flexDirection: 'column',
   justifyContent: 'center',
   alignItems: 'center',
-  //gap: '12px',
 });
 
 export default function ApplicationsScopesDropdown({
   icon,
   name,
   appId,
-  reloadTrigger = 0, // Add default value
+  reloadTrigger = 0,
 }: ApplicationsScopesDropdownProps) {
   const [expanded, setExpanded] = useState(false);
-  const [scopes, setScopes] = useState<any[]>([]);
-  const [userRoles, setUserRoles] = useState<string[]>([]);
 
+  // app and roles for all apps
+  const [appsWithRoles, setAppsWithRoles] = useState<any[]>([]);
+  const [userRoles, setUserRoles] = useState<string[] | null>(null);
+
+  // direct user grants
   const [selectedScopes, setSelectedScopes] = useState<Record<string, boolean>>({});
+
+  // full catalog for this app
   const [allAppScopes, setAllAppScopes] = useState<any[]>([]);
-
-  // gets ALL scopes
-  useEffect(() => {
-    if (expanded) {
-      scopesClient.getAllScopes().then((data) => {
-        console.log('[AllAppScopes]', data);
-        const filteredByApp = data.filter((scope) => scope.applicationId === appId);
-
-        setAllAppScopes(filteredByApp);
-      });
-    }
-  }, [expanded, name]);
 
   const { id: userId } = useParams();
 
-  // get scopes that are ticked and disabled for user
+  // prefetch roles for this user
   useEffect(() => {
-    // Gets all the scopes AVAILABLE for access for the user
-    if (expanded && userId) {
-      usersClient.getUserAppRoleScopes(userId).then((data) => {
-        setScopes(data || []);
+    if (!userId) return;
+    let cancelled = false;
+    usersClient.getUserAppRoleScopes(userId).then((data) => {
+      if (cancelled) return;
+      const arr = data || [];
+      setAppsWithRoles(arr);
+      const app = arr.find((a: any) => a.appId === appId || a.appName === name);
+      setUserRoles(app ? app.roles.map((r: any) => r.roleName) : []);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, appId, name, reloadTrigger]);
 
-        // roles for this specific application
-        const app = data?.find((a: any) => a.appName === name);
-        if (app) {
-          const roleNames = app.roles.map((role: any) => role.roleName);
-          setUserRoles(roleNames);
-        } else {
-          setUserRoles([]);
-        }
-      });
-    }
-  }, [expanded, userId, name, reloadTrigger]);
-
+  // prefetch direct user scope access
   useEffect(() => {
-    if (userId) {
-      usersClient.getUserScopeAccess(userId).then((data) => {
-        // record is like key value pair
-        const initialSelected: Record<string, boolean> = {};
-        (data || []).forEach((scope: any) => {
-          initialSelected[scope.scope_id] = true;
-        });
-        setSelectedScopes(initialSelected);
+    if (!userId) return;
+    let cancelled = false;
+    usersClient.getUserScopeAccess(userId).then((data) => {
+      if (cancelled) return;
+      const initialSelected: Record<string, boolean> = {};
+      (data || []).forEach((s: any) => {
+        const sid = String(s.scopeId ?? s.scope_id ?? s.id);
+        if (sid) initialSelected[sid] = true;
       });
-    }
+      setSelectedScopes(initialSelected);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [userId, reloadTrigger]);
 
-  const CATEGORY_KEYS = ['common', 'curation', 'clinical', 'report', 'evidence', 'file'];
+  // load application when expanded
+  useEffect(() => {
+    if (!expanded) return;
+    let cancelled = false;
+    scopesClient.getAllScopes().then((data) => {
+      if (cancelled) return;
+      const filteredByApp = (data || []).filter((scope: any) => scope.applicationId === appId);
+      setAllAppScopes(filteredByApp);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [expanded, appId, name]);
 
-  //group each scope by category
-  function groupScopesByCategory(scopes: any[]) {
-    const grouped: { [key: string]: any[] } = {
+  const appForThis = useMemo(
+    () => appsWithRoles.find((a: any) => a.appId === appId) ?? appsWithRoles.find((a: any) => a.appName === name),
+    [appsWithRoles, appId, name]
+  );
+
+  // inherited
+  const rolesByScopeId = useMemo(() => {
+    const m = new Map<string, string[]>();
+    for (const r of appForThis?.roles || []) {
+      for (const s of r.scopes || []) {
+        const sid = String(s.scopeId);
+        if (!m.has(sid)) m.set(sid, []);
+        m.get(sid)!.push(r.roleName);
+      }
+    }
+    return m;
+  }, [appForThis]);
+
+  const allCombinedScopes = useMemo(
+    () =>
+      (allAppScopes || []).map((s: any) => ({
+        scopeId: String(s.id),
+        scopeName: s.name,
+      })),
+    [allAppScopes]
+  );
+
+  // group by category prefix
+  const CATEGORY_KEYS = ['common', 'curation', 'clinical', 'report', 'evidence', 'file'] as const;
+
+  const groupedScopes = useMemo(() => {
+    const grouped: Record<(typeof CATEGORY_KEYS)[number], any[]> = {
       common: [],
       curation: [],
       clinical: [],
@@ -212,49 +235,30 @@ export default function ApplicationsScopesDropdown({
       evidence: [],
       file: [],
     };
-
-    scopes.forEach((scope) => {
-      const prefix = scope.scopeName.split('.')[0];
-      if (CATEGORY_KEYS.includes(prefix)) {
-        grouped[prefix].push(scope);
-      }
+    allCombinedScopes.forEach((scope) => {
+      const prefix = (scope.scopeName || '').split('.')[0] as (typeof CATEGORY_KEYS)[number];
+      if (CATEGORY_KEYS.includes(prefix)) grouped[prefix].push(scope);
     });
-
     return grouped;
-  }
+  }, [allCombinedScopes]);
 
-  //get all scopes from current application
-  const app = scopes.find((a: any) => a.appName === name);
-
-  const roleScopes = app?.roles.flatMap((r: any) => r.scopes) || [];
-
-  // check for duplicated scopes
-  const deduplicatedUserRoleScopes = Array.from(
-    new Map(roleScopes.map((s) => [s.scopeId, s])).values(),
-  );
-  const allCombinedScopes = allAppScopes.map((s) => ({
-    scopeId: s.id,
-    scopeName: s.name,
-  }));
-
-  const groupedScopes = groupScopesByCategory(allCombinedScopes);
+  const isScopeInherited = (scopeId: string) => rolesByScopeId.has(scopeId);
+  const isScopeChecked = (scopeId: string) => !!selectedScopes[scopeId] || isScopeInherited(scopeId);
 
   const handleToggleScope = async (scopeId: string, scopeName: string) => {
     if (!userId) return;
+    if (isScopeInherited(scopeId)) return;
     const newAccess = !selectedScopes[scopeId];
     try {
       await usersClient.updateUserScopes(userId, scopeName, newAccess);
-      setSelectedScopes((prev) => ({
-        ...prev,
-        [scopeId]: newAccess,
-      }));
-    } catch (error) {
-      console.error('Failed to update user scope:', error);
+      setSelectedScopes((prev) => ({ ...prev, [scopeId]: newAccess }));
+    } catch (err) {
+      console.error('Failed to update user scope:', err);
     }
   };
 
   return (
-    <ApplicationWrapper expanded={expanded} onChange={() => setExpanded(!expanded)}>
+    <ApplicationWrapper expanded={expanded} onChange={() => setExpanded((v) => !v)}>
       <ApplicationHeader expandIcon={<ChevronDown color={corePalette.offBlack200} size={20} />}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: '16px', flex: 1 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -267,26 +271,38 @@ export default function ApplicationsScopesDropdown({
           </Box>
 
           <ChipsRow>
-            {userRoles.map((role) => (
+            {userRoles === null ? null : userRoles.length === 0 ? (
               <CustomChip
-                key={role}
-                backgroundColour={
-                  role === 'NO ACCESS' ? chipColours.chipRedBg : chipColours.chipGreyBg
-                }
+                backgroundColour={chipColours.chipRedBg}
                 label={
                   <CustomTypography
                     variant="label"
                     fontWeight="bold"
-                    color={
-                      role === 'NO ACCESS' ? chipColours.chipRedText : chipColours.chipGreyText
-                    }
+                    color={chipColours.chipRedText}
                     letterSpacing="0.24px"
                   >
-                    {role}
+                    NO ACCESS
                   </CustomTypography>
                 }
               />
-            ))}
+            ) : (
+              userRoles.map((role) => (
+                <CustomChip
+                  key={role}
+                  backgroundColour={chipColours.chipGreyBg}
+                  label={
+                    <CustomTypography
+                      variant="label"
+                      fontWeight="bold"
+                      color={chipColours.chipGreyText}
+                      letterSpacing="0.24px"
+                    >
+                      {role}
+                    </CustomTypography>
+                  }
+                />
+              ))
+            )}
           </ChipsRow>
         </Box>
       </ApplicationHeader>
@@ -298,38 +314,24 @@ export default function ApplicationsScopesDropdown({
           </CustomTypography>
 
           <AllScopes>
-            {CATEGORY_KEYS.map((category) => {
-              const items = groupedScopes[category] || [];
+            {(CATEGORY_KEYS as readonly string[]).map((category) => {
+              const items = groupedScopes[category as (typeof CATEGORY_KEYS)[number]] || [];
+              const selectedCount = items.filter((s) => isScopeChecked(s.scopeId)).length;
+              const allSelected = items.length > 0 && items.every((s) => isScopeChecked(s.scopeId));
+
               return (
                 <ScopeDropdown key={category}>
-                  <ScopeHeader
-                    expandIcon={<ChevronDown color={corePalette.offBlack200} size={20} />}
-                  >
+                  <ScopeHeader expandIcon={<ChevronDown color={corePalette.offBlack100} size={20} />}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <CustomTypography
-                        variant="bodyRegular"
-                        fontWeight="medium"
-                        letterSpacing="0.32px"
-                      >
+                      <CustomTypography variant="bodyRegular" fontWeight="medium" letterSpacing="0.32px">
                         {category.charAt(0).toUpperCase() + category.slice(1)} scopes
                       </CustomTypography>
 
                       <CustomChip
-                        label={`${items.filter((scope) => selectedScopes[scope.scopeId]).length}/${items.length}`}
-                        backgroundColour={
-                          items.length > 0 && items.every((scope) => selectedScopes[scope.scopeId])
-                            ? significanceColours.green0
-                            : chipColours.chipGreyBg
-                        }
-                        colour={
-                          items.length > 0 && items.every((scope) => selectedScopes[scope.scopeId])
-                            ? chipColours.chipGreenText
-                            : corePalette.offBlack200
-                        }
-                        sx={{
-                          borderRadius: '24px',
-                          //todo //padding: '4px 8px'
-                        }}
+                        label={`${selectedCount}/${items.length}`}
+                        backgroundColour={allSelected ? significanceColours.green0 : chipColours.chipGreyBg}
+                        colour={allSelected ? chipColours.chipGreenText : corePalette.offBlack200}
+                        sx={{ borderRadius: '24px' }}
                       />
                     </Box>
                   </ScopeHeader>
@@ -339,9 +341,38 @@ export default function ApplicationsScopesDropdown({
                       const isLastCol = (index + 1) % 4 === 0;
                       const isLastRow = index >= items.length - (items.length % 4 || 4);
 
-                      const isInRoleScope = (
-                        deduplicatedUserRoleScopes as { scopeId: string }[]
-                      ).some((r) => r.scopeId === scope.scopeId);
+                      const rolesContainingScope = rolesByScopeId.get(scope.scopeId) || [];
+                      const inherited = rolesContainingScope.length > 0;
+                      const checked = isScopeChecked(scope.scopeId);
+
+                      const checkboxEl = (
+                        <Checkbox
+                          checked={checked}
+                          disabled={inherited}
+                          onChange={() => handleToggleScope(scope.scopeId, scope.scopeName)}
+                          sx={{
+                            '&.Mui-disabled.Mui-checked': { opacity: 0.5, color: corePalette.green150 },
+                            '&.Mui-disabled': { cursor: 'not-allowed' },
+                          }}
+                        />
+                      );
+
+                      const controlWithTooltip =
+                        inherited && checked ? (
+                          <CustomTooltip
+                            title={
+                              rolesContainingScope.length
+                                ? `This scope is inherited from ${[...new Set(rolesContainingScope)].join(', ')} and cannot be modified`
+                                : 'This scope is inherited and cannot be modified'
+                            }
+                            placement="top"
+                            arrow
+                          >
+                            <span style={{ display: 'inline-flex' }}>{checkboxEl}</span>
+                          </CustomTooltip>
+                        ) : (
+                          checkboxEl
+                        );
 
                       return (
                         <ScopeItem
@@ -352,33 +383,14 @@ export default function ApplicationsScopesDropdown({
                           }}
                         >
                           <FormControlLabel
-                            control={
-                              <Checkbox
-                                checked={!!selectedScopes[scope.scopeId]}
-                                disabled={isInRoleScope}
-                                onChange={() => handleToggleScope(scope.scopeId, scope.scopeName)}
-                                sx={{
-                                  '&.Mui-disabled.Mui-checked': {
-                                    opacity: 0.5,
-                                    color: corePalette.green150,
-                                  },
-                                }}
-                              />
-                            }
+                            control={controlWithTooltip}
                             label={
-                              <CustomTypography
-                                variant="bodySmall"
-                                fontWeight="medium"
-                                color="#1F313D"
-                                letterSpacing="0.14px"
-                              >
+                              <CustomTypography variant="bodySmall" fontWeight="medium" color="#1F313D" letterSpacing="0.14px">
                                 {scope.scopeName}
                               </CustomTypography>
                             }
                             labelPlacement="top"
-                            sx={{
-                              gap: '12px',
-                            }}
+                            sx={{ gap: '12px' }}
                           />
                         </ScopeItem>
                       );
