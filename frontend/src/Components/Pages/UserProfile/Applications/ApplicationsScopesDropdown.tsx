@@ -197,8 +197,10 @@ export default function ApplicationsScopesDropdown({
   }, [expanded, appId, name]);
 
   const appForThis = useMemo(
-    () => appsWithRoles.find((a: any) => a.appId === appId) ?? appsWithRoles.find((a: any) => a.appName === name),
-    [appsWithRoles, appId, name]
+    () =>
+      appsWithRoles.find((a: any) => a.appId === appId) ??
+      appsWithRoles.find((a: any) => a.appName === name),
+    [appsWithRoles, appId, name],
   );
 
   // inherited
@@ -220,7 +222,7 @@ export default function ApplicationsScopesDropdown({
         scopeId: String(s.id),
         scopeName: s.name,
       })),
-    [allAppScopes]
+    [allAppScopes],
   );
 
   // group by category prefix
@@ -243,7 +245,8 @@ export default function ApplicationsScopesDropdown({
   }, [allCombinedScopes]);
 
   const isScopeInherited = (scopeId: string) => rolesByScopeId.has(scopeId);
-  const isScopeChecked = (scopeId: string) => !!selectedScopes[scopeId] || isScopeInherited(scopeId);
+  const isScopeChecked = (scopeId: string) =>
+    !!selectedScopes[scopeId] || isScopeInherited(scopeId);
 
   const handleToggleScope = async (scopeId: string, scopeName: string) => {
     if (!userId) return;
@@ -321,15 +324,23 @@ export default function ApplicationsScopesDropdown({
 
               return (
                 <ScopeDropdown key={category}>
-                  <ScopeHeader expandIcon={<ChevronDown color={corePalette.offBlack100} size={20} />}>
+                  <ScopeHeader
+                    expandIcon={<ChevronDown color={corePalette.offBlack100} size={20} />}
+                  >
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <CustomTypography variant="bodyRegular" fontWeight="medium" letterSpacing="0.32px">
+                      <CustomTypography
+                        variant="bodyRegular"
+                        fontWeight="medium"
+                        letterSpacing="0.32px"
+                      >
                         {category.charAt(0).toUpperCase() + category.slice(1)} scopes
                       </CustomTypography>
 
                       <CustomChip
                         label={`${selectedCount}/${items.length}`}
-                        backgroundColour={allSelected ? significanceColours.green0 : chipColours.chipGreyBg}
+                        backgroundColour={
+                          allSelected ? significanceColours.green0 : chipColours.chipGreyBg
+                        }
                         colour={allSelected ? chipColours.chipGreenText : corePalette.offBlack200}
                         sx={{ borderRadius: '24px' }}
                       />
@@ -351,7 +362,10 @@ export default function ApplicationsScopesDropdown({
                           disabled={inherited}
                           onChange={() => handleToggleScope(scope.scopeId, scope.scopeName)}
                           sx={{
-                            '&.Mui-disabled.Mui-checked': { opacity: 0.5, color: corePalette.green150 },
+                            '&.Mui-disabled.Mui-checked': {
+                              opacity: 0.5,
+                              color: corePalette.green150,
+                            },
                             '&.Mui-disabled': { cursor: 'not-allowed' },
                           }}
                         />
@@ -385,7 +399,12 @@ export default function ApplicationsScopesDropdown({
                           <FormControlLabel
                             control={controlWithTooltip}
                             label={
-                              <CustomTypography variant="bodySmall" fontWeight="medium" color="#1F313D" letterSpacing="0.14px">
+                              <CustomTypography
+                                variant="bodySmall"
+                                fontWeight="medium"
+                                color="#1F313D"
+                                letterSpacing="0.14px"
+                              >
                                 {scope.scopeName}
                               </CustomTypography>
                             }
