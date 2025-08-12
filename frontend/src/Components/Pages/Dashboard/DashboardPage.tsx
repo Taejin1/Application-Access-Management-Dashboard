@@ -64,6 +64,8 @@ const DashboardPage: React.FC = (): JSX.Element => {
   const [editingUser, setEditingUser] = useState<any>(null);
   const [groupColumnAnchorEl, setGroupColumnAnchorEl] = useState<null | HTMLElement>(null);
 
+  const [menuStatusLabel, setMenuStatusLabel] = useState('');
+
   // Map of refs to each user's group column, for the EditUserGroupsModal
   const groupColumnRefs = useRef<Map<string, HTMLElement | null>>(new Map());
 
@@ -98,6 +100,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
     e.stopPropagation();
     setAnchorEl(e.currentTarget);
     setSelectedUserId(userId);
+    setMenuStatusLabel(getUserStatus(userId));
   };
 
   // Close the 3-dot menu
@@ -477,7 +480,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
       >
         <MenuItem onClick={() => handleUpdateUserStatus(selectedUserId!)}>
           <UserCheck size={16} style={{ marginRight: 8 }} />
-          <CustomTypography variant="bodySmall">{getUserStatus(selectedUserId!)}</CustomTypography>
+          <CustomTypography variant="bodySmall">{menuStatusLabel}</CustomTypography>
         </MenuItem>
 
         <Divider sx={{ width: '100%', borderColor: corePalette.grey30, my: 0 }} />
