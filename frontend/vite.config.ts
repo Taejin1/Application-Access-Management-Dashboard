@@ -23,6 +23,14 @@ const config = ({ mode }): UserConfigExport => {
               },
             }
           : undefined,
+      // uncomment the below and comment the proxy: object above for finalised build / working docker compose up
+      //   proxy: {
+      //     '/api': {
+      //       target: process.env.VITE_BASE_URL,
+      //       changeOrigin: true,
+      //       rewrite: (path): string => path.replace(/^\/api/, ''),
+      //     },
+      //   },
     },
     build: {
       outDir: 'build',
