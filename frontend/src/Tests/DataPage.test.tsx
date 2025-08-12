@@ -43,8 +43,8 @@ const FIRST_FETCH = [
         sampleLists: [
           {
             samples: [
-              { id: 'A1', selected: true },
-              { id: 'A2', selected: false },
+              { id: 'A1', patient_id: 'P1', selected: true },
+              { id: 'A2', patient_id: 'P2', selected: false },
             ],
           },
         ],
@@ -55,8 +55,8 @@ const FIRST_FETCH = [
         sampleLists: [
           {
             samples: [
-              { id: 'B1', selected: false },
-              { id: 'B2', selected: false },
+              { id: 'B1', patient_id: 'P3', selected: false },
+              { id: 'B2', patient_id: 'P4', selected: false },
             ],
           },
         ],
@@ -87,7 +87,7 @@ describe('DataPage Testing', () => {
     const containerA = summaryA.closest('.MuiAccordion-root') as HTMLElement;
     const regionA = within(containerA);
 
-    const a2 = await regionA.findByRole('checkbox', { name: 'A2' });
+    const a2 = await regionA.findByRole('checkbox', { name: /P2.*A2/i });
     expect(a2).not.toBeChecked();
     await userEvent.click(a2);
 
@@ -114,7 +114,7 @@ describe('DataPage Testing', () => {
     const containerA = summaryA.closest('.MuiAccordion-root') as HTMLElement;
     const regionA = within(containerA);
 
-    const a1 = await regionA.findByRole('checkbox', { name: 'A1' });
+    const a1 = await regionA.findByRole('checkbox', { name: /P1.*A1/i });
     expect(a1).toBeChecked();
     await userEvent.click(a1);
     expect(a1).not.toBeChecked();
@@ -124,7 +124,7 @@ describe('DataPage Testing', () => {
     const containerB = summaryB.closest('.MuiAccordion-root') as HTMLElement;
     const regionB = within(containerB);
 
-    const b1 = await regionB.findByRole('checkbox', { name: 'B1' });
+    const b1 = await regionB.findByRole('checkbox', { name: /P3.*B1/i });
     expect(b1).not.toBeChecked();
     await userEvent.click(b1);
     expect(b1).toBeChecked();
@@ -160,7 +160,7 @@ describe('DataPage Testing', () => {
     const containerA = summaryA.closest('.MuiAccordion-root') as HTMLElement;
     const regionA = within(containerA);
 
-    const a1 = await regionA.findByRole('checkbox', { name: 'A1' });
+    const a1 = await regionA.findByRole('checkbox', { name: /P1.*A1/i });
     expect(a1).toBeChecked();
     await userEvent.click(a1);
     expect(a1).not.toBeChecked();
@@ -201,8 +201,8 @@ describe('DataPage Testing', () => {
             sampleLists: [
               {
                 samples: [
-                  { id: 'A1', selected: true },
-                  { id: 'A2', selected: true }, // now checked
+                  { id: 'A1', patient_id: 'P1', selected: true },
+                  { id: 'A2', patient_id: 'P2', selected: true }, // now checked
                 ],
               },
             ],
@@ -213,8 +213,8 @@ describe('DataPage Testing', () => {
             sampleLists: [
               {
                 samples: [
-                  { id: 'B1', selected: false },
-                  { id: 'B2', selected: false },
+                  { id: 'B1', patient_id: 'P3', selected: false },
+                  { id: 'B2', patient_id: 'P4', selected: false },
                 ],
               },
             ],
@@ -238,7 +238,7 @@ describe('DataPage Testing', () => {
     await userEvent.click(summaryA);
     const containerA = summaryA.closest('.MuiAccordion-root') as HTMLElement;
     const regionA = within(containerA);
-    const a2 = await regionA.findByRole('checkbox', { name: 'A2' });
+    const a2 = await regionA.findByRole('checkbox', { name: /P2.*A2/i });
     expect(a2).not.toBeChecked();
     await userEvent.click(a2);
     expect(a2).toBeChecked();
