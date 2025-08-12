@@ -468,6 +468,14 @@ const StudyRowItem = memo(
                   color: corePalette.green300,
                   borderColor: corePalette.green300,
                 },
+
+                '&:disabled': {
+                  cursor: 'default',
+                  pointerEvents: 'auto',
+                  color: corePalette.grey50,
+                  borderColor: corePalette.grey50,
+                  backgroundColor: corePalette.white,
+                },
               }}
               onClick={onFull}
             />
@@ -486,6 +494,14 @@ const StudyRowItem = memo(
                   backgroundColor: corePalette.red10,
                   borderColor: corePalette.red300,
                   color: corePalette.red300,
+                },
+
+                '&:disabled': {
+                  cursor: 'default',
+                  pointerEvents: 'auto',
+                  color: corePalette.grey50,
+                  borderColor: corePalette.grey50,
+                  backgroundColor: corePalette.white,
                 },
               }}
               onClick={onNone}

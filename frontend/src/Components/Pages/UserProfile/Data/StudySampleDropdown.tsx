@@ -85,6 +85,8 @@ const StyledAccordionDetails = styled(AccordionDetails)({
   alignItems: 'flex-start',
   alignContent: 'flex-start',
   flexWrap: 'wrap',
+
+  gap: 0,
 });
 
 // Header container for sample list with checkbox
@@ -114,6 +116,8 @@ const SampleCell = styled(Box)({
   borderBottom: '1px solid #CED8E2',
   minWidth: 0,
   overflow: 'hidden',
+
+  margin: 0,
 });
 
 // Sample checkbox with label
