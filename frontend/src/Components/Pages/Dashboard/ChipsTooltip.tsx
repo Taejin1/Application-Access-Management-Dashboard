@@ -107,9 +107,11 @@ export default function GroupChipsTooltip({
           sx: {
             backgroundColor: '#FFFFFF',
             color: corePalette.offBlack100,
-            boxShadow: '0px 8px 32px rgba(0,0,0,0.12)',
+            boxShadow: '0 12px 28px 0 rgba(18, 47, 92, 0.12)',
             border: `1px solid ${corePalette.grey30}`,
             p: 0,
+            borderRadius: '6px',
+            overflow: 'hidden',
             maxWidth: tooltipMaxWidth,
           },
         },

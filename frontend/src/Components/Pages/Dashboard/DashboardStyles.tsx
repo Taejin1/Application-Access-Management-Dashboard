@@ -74,6 +74,7 @@ export const MenuFooter = styled(Box)({
 export const SearchInput = styled(OutlinedInput)({
   width: '380px',
   height: '40px',
+  paddingLeft: '0',
   backgroundColor: corePalette.white,
   '& .MuiOutlinedInput-input': {
     padding: '4px 12px',
@@ -90,7 +91,7 @@ export const FilterControls = styled(Box)({
   display: 'flex',
   flexDirection: 'row',
   alignItems: 'center',
-  gap: '12px',
+  gap: '24px',
   position: 'relative',
   paddingLeft: '12px',
   '&::before': {
@@ -136,7 +137,7 @@ export const TableHeader = styled(Box)({
   gridTemplateColumns: '300px 100px 380px 320px 330px',
   backgroundColor: corePalette.white,
   borderBottom: `1px solid ${corePalette.grey50}`,
-  height: 38,
+  height: 40,
   '& > *': {
     position: 'relative',
     display: 'flex',
@@ -146,7 +147,7 @@ export const TableHeader = styled(Box)({
       content: '""',
       position: 'absolute',
       top: 0,
-      bottom: 5,
+      bottom: 2,
       right: 0,
       width: 1,
       backgroundColor: corePalette.grey50,
@@ -162,8 +163,8 @@ export const TableFooter = styled(Box)({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'flex-end',
-  gap: '21px',
-  padding: '16px 24px',
+  gap: '8px',
+  padding: '16px 0px',
   backgroundColor: corePalette.white,
 });
 

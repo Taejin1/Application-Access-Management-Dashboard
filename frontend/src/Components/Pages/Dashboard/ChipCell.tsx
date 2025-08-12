@@ -13,7 +13,7 @@ const CellContainer = styled(Box)<{ isHovered?: boolean }>(({ isHovered }) => ({
   alignItems: 'center',
   width: '100%',
   minHeight: 40,
-  padding: '8px 0',
+  padding: '8px 0px',
   backgroundColor: isHovered ? '#FAFBFC' : 'transparent',
   transition: 'background-color 0.2s ease',
   overflow: 'hidden',
@@ -235,19 +235,15 @@ export default function ChipCell({
 
           {/* Only show indicator if it actually fits*/}
           {hiddenCount > 0 && (
-            <Box
-              component="span"
-              sx={{
-                color: corePalette.grey100,
-                fontSize: '14px',
-                fontWeight: 500,
-                whiteSpace: 'nowrap',
-                flexShrink: 0,
-                marginLeft: `${GAP}px`,
-              }}
+            <CustomTypography
+              fontSize="12px"
+              fontWeight="bold"
+              color={corePalette.grey200}
+              lineHeight="130%"
+              sx={{ whiteSpace: 'nowrap', flexShrink: 0 }}
             >
               +{hiddenCount}
-            </Box>
+            </CustomTypography>
           )}
         </ChipsWrapper>
       )}

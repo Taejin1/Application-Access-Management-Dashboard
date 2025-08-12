@@ -223,7 +223,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
           }}
           startAdornment={
             <InputAdornment position="start">
-              <Search size={20} color="#000000" />
+              <Search size={24} color="#000000" />
             </InputAdornment>
           }
         />
@@ -235,12 +235,8 @@ const DashboardPage: React.FC = (): JSX.Element => {
             label="Filter"
             sx={{ border: 'none', color: '#000000' }}
             onClick={openFilterMenu}
-            startIcon={<SlidersHorizontal size={16} color="#000000" />}
-            endIcon={
-              <Box component="span">
-                <ChevronDown size={16} color="#000000" />
-              </Box>
-            }
+            startIcon={<SlidersHorizontal size={20} color="#000000" />}
+            endIcon={<ChevronDown size={24} color="#000000" />}
           />
           <CustomButton
             variant="outline"
@@ -248,12 +244,8 @@ const DashboardPage: React.FC = (): JSX.Element => {
             label="Sort by"
             sx={{ border: 'none', color: '#000000' }}
             onClick={openSortMenu}
-            startIcon={<ArrowDownUp size={16} color="#000000" />}
-            endIcon={
-              <Box component="span">
-                <ChevronDown size={16} color="#000000" />
-              </Box>
-            }
+            startIcon={<ArrowDownUp size={20} color="#000000" />}
+            endIcon={<ChevronDown size={24} color="#000000" />}
           />
         </S.FilterControls>
       </S.HeaderSection>
@@ -397,14 +389,29 @@ const DashboardPage: React.FC = (): JSX.Element => {
 
           <S.TableFooter>
             <S.RowsPerPageContainer>
-              <CustomTypography variant="bodySmall" color={corePalette.grey100}>
+              <CustomTypography fontSize={12} fontWeight={500} color={corePalette.offBlack100}>
                 Rows per page
               </CustomTypography>
-              <FormControl size="small">
+
+              <FormControl sx={{ width: 100, height: 40 }}>
                 <Select
                   value={rowsPerPage}
                   onChange={(e) => setRowsPerPage(Number(e.target.value))}
-                  sx={{ '& .MuiSelect-select': { padding: '0px 8px', fontSize: '14px' } }}
+                  sx={{
+                    '& .MuiSelect-select': { padding: '0px 8px', fontSize: '14px' },
+                    '& .MuiSelect-icon': { color: corePalette.offBlack200 },
+                  }}
+                  MenuProps={{
+                    slotProps: {
+                      paper: {
+                        sx: {
+                          '& .MuiMenu-list': {
+                            p: 0,
+                          },
+                        },
+                      },
+                    },
+                  }}
                 >
                   <MenuItem value={10}>10</MenuItem>
                   <MenuItem value={20}>20</MenuItem>
@@ -418,7 +425,15 @@ const DashboardPage: React.FC = (): JSX.Element => {
               page={currentPage}
               onChange={(_, page) => setCurrentPage(page)}
               shape="rounded"
-              sx={{ '& .MuiPaginationItem-root': { fontSize: '14px', minWidth: '32px' } }}
+              sx={{
+                '& .MuiPaginationItem-root': {
+                  fontSize: '14px',
+                  fontWeight: '500',
+                  color: corePalette.grey200,
+                  minWidth: '32px',
+                },
+                '& .MuiSvgIcon-root': { color: corePalette.offBlack200 },
+              }}
             />
           </S.TableFooter>
         </S.TableContainer>
@@ -435,14 +450,21 @@ const DashboardPage: React.FC = (): JSX.Element => {
           paper: {
             sx: {
               display: 'flex',
+              width: '191px',
               flexDirection: 'column',
               alignItems: 'flex-start',
               alignSelf: 'stretch',
+              borderRadius: '8px',
               backgroundColor: corePalette.white,
-              boxShadow: '0px 0px 12px rgba(0,0,0,0.08)',
+              boxShadow: '0 4px 24px 0 rgba(18, 47, 92, 0.12)',
+              '& .MuiMenu-list': {
+                p: 0,
+                width: '100%',
+              },
+              '& .MuiMenu-list .MuiDivider-root': { my: 0 },
               '& .MuiMenuItem-root': {
                 width: '100%',
-                padding: '12px 16px',
+                padding: '10px 8px',
                 '&:hover': {
                   backgroundColor: corePalette.grey30,
                 },
@@ -456,7 +478,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
           <CustomTypography variant="bodySmall">{getUserStatus(selectedUserId!)}</CustomTypography>
         </MenuItem>
 
-        <Divider sx={{ width: '100%', borderColor: corePalette.grey30, margin: 0 }} />
+        <Divider sx={{ width: '100%', borderColor: corePalette.grey30, my: 0 }} />
 
         <MenuItem onClick={() => handleEditUserGroups(selectedUserId!)}>
           <Pencil size={16} style={{ marginRight: 8 }} />

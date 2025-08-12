@@ -75,7 +75,7 @@ const PageContainer = styled(Box)({
   flexDirection: 'column',
   width: '100%',
   backgroundColor: corePalette.grey10,
-  padding: '32px 32px 0 32px',
+  padding: '32px 32px 32px 32px',
   gap: '24px',
   position: 'relative',
   minHeight: 'calc(100vh - 200px)',
@@ -217,14 +217,13 @@ const StickyFooter = styled(Box)<{ visible: boolean }>(({ visible }) => ({
   bottom: 0,
   left: 0,
   right: 0,
-  borderTop: `1px solid ${corePalette.grey50}`,
   padding: '20px 32px',
   display: visible ? 'flex' : 'none',
   alignItems: 'center',
   justifyContent: 'space-between',
   zIndex: 1000,
   minHeight: '80px',
-  backgroundColor: 'rgba(255, 255, 255, 0.85)',
+  backgroundColor: 'rgba(255, 255, 255, 1)',
   boxShadow: '0 1px 24px 0 rgba(39, 57, 87, 0.08), 0 0 28px 0 rgba(39, 57, 87, 0.15)',
   backdropFilter: 'blur(0px)',
 }));
@@ -461,18 +460,13 @@ const StudyRowItem = memo(
               label="Give full access"
               disabled={hasFullAccess}
               sx={{
-                color: hasFullAccess ? corePalette.grey100 : corePalette.green200,
-                borderColor: hasFullAccess ? corePalette.grey50 : corePalette.green200,
+                color: corePalette.green200,
+                borderColor: corePalette.green200,
                 backgroundColor: corePalette.white,
                 '&:hover': {
-                  backgroundColor: hasFullAccess ? corePalette.white : corePalette.green10,
-                  borderColor: hasFullAccess ? corePalette.grey50 : corePalette.green200,
-                  color: hasFullAccess ? corePalette.grey100 : corePalette.green200,
-                },
-                '&:disabled': {
-                  backgroundColor: corePalette.white,
-                  borderColor: corePalette.grey50,
-                  color: corePalette.grey100,
+                  backgroundColor: corePalette.green10,
+                  color: corePalette.green300,
+                  borderColor: corePalette.green300,
                 },
               }}
               onClick={onFull}
@@ -485,18 +479,13 @@ const StudyRowItem = memo(
               label="Revoke access"
               disabled={hasNoAccess}
               sx={{
-                color: hasNoAccess ? corePalette.grey50 : corePalette.red200,
-                borderColor: hasNoAccess ? corePalette.grey50 : corePalette.red200,
+                color: corePalette.red200,
+                borderColor: corePalette.red200,
                 backgroundColor: corePalette.white,
                 '&:hover': {
-                  backgroundColor: hasNoAccess ? corePalette.white : corePalette.red10,
-                  borderColor: hasNoAccess ? corePalette.grey50 : corePalette.red300,
-                  color: hasNoAccess ? corePalette.grey100 : corePalette.red300,
-                },
-                '&:disabled': {
-                  backgroundColor: corePalette.white,
-                  borderColor: corePalette.grey50,
-                  color: corePalette.grey50,
+                  backgroundColor: corePalette.red10,
+                  borderColor: corePalette.red300,
+                  color: corePalette.red300,
                 },
               }}
               onClick={onNone}

@@ -30,7 +30,6 @@ const ProfileContentWrapper = styled(Box)({
   background: corePalette.grey10,
   //marginBottom: '27px',
   //position: 'relative',
-  //height: `calc(100vh - ${NAVBAR_HEIGHT}px)`,
   minHeight: 'calc(100vh - 200px)', //todo: check
 });
 

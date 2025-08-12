@@ -14,14 +14,13 @@ import { Accordion, AccordionSummary, AccordionDetails } from '@mui/material';
 interface ApplicationsScopesDropdownProps {
   icon: string;
   name: string;
-  appId: string; // new
+  appId: string;
   roles: string[];
   idx: number;
   reloadTrigger?: number;
 }
 
 const ApplicationWrapper = styled(Accordion)({
-  //display: 'flex',
   display: 'block',
   flexDirection: 'column',
   alignItems: 'flex-start',

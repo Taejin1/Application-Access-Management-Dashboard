@@ -1,6 +1,6 @@
 import { AppBar, Box, styled } from '@mui/material';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { CustomAvatar } from '../../../Common/Avatar';
 import { corePalette } from '../../../../Themes/colours';
 import BackButton from '../../../Icons/AllUsersBackButton.svg';
@@ -9,7 +9,7 @@ import { chipColours } from '../../../../Themes/colours';
 import CustomTypography from '../../../Common/Typography';
 import CustomButton from '../../../Common/Button';
 import { getInitials } from '../../../../Utils/Misc/strings';
-
+import { useSnackbar } from 'notistack';
 import { usersClient } from '../../apiClients';
 
 const HeaderWrapper = styled(AppBar)({
@@ -72,8 +72,10 @@ export default function UserProfileHeader(): JSX.Element {
   const { id } = useParams();
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const { enqueueSnackbar } = useSnackbar();
 
-  useEffect(() => {
+  //todo: remove if works fine
+  /*useEffect(() => {
     async function fetchUser() {
       try {
         // Use userId from params if available, else fallback to a default/test id
@@ -86,6 +88,47 @@ export default function UserProfileHeader(): JSX.Element {
       setLoading(false);
     }
     fetchUser();
+  }, [id]);*/
+
+  // Ensures snackbar message only appears once
+  const notifiedRef = useRef(false);
+  const notifyOnceAndGo = (msg: string, to = '/dashboard') => {
+    if (notifiedRef.current) return;
+    notifiedRef.current = true;
+    enqueueSnackbar(msg, { variant: 'error' });
+    navigate(to, { replace: true });
+  };
+
+  // Automatically redirects back to dashboard if id is invalid or returns no details
+  useEffect(() => {
+    let cancelled = false;
+
+    async function fetchUser() {
+      setLoading(true);
+      try {
+        if (!id) {
+          notifyOnceAndGo('Missing user id.');
+          return;
+        }
+        const details = await usersClient.getUserDetails(id);
+        if (cancelled) return;
+
+        if (!details) {
+          notifyOnceAndGo('User not found.');
+          return;
+        }
+        setUser(details);
+      } catch {
+        notifyOnceAndGo('Failed to load user.');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    fetchUser();
+
+    return () => {
+      cancelled = true;
+    };
   }, [id]);
 
   if (loading) {

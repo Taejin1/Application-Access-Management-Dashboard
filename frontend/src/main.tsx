@@ -19,6 +19,7 @@ import { zccTheme } from './Themes/zccTheme';
 import DashboardPage from './Components/Pages/Dashboard/DashboardPage';
 import NavBar from './Components/NavBar/NavBar';
 import UserProfilePage from './Components/Pages/UserProfile/UserProfilePage';
+import { Navigate } from 'react-router-dom';
 
 const msalInstance = new PublicClientApplication(msalConfig);
 
@@ -43,6 +44,17 @@ const router = createBrowserRouter([
         <NavBar />
         <UserProfilePage />
       </>
+    ),
+  },
+
+  {
+    path: '/dashboard/users',
+    element: (
+      <Navigate
+        to="/dashboard"
+        replace
+        state={{ snack: { message: 'Missing user id.', variant: 'error' } }}
+      />
     ),
   },
 ]);

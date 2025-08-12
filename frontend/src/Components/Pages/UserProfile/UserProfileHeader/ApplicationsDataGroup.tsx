@@ -37,7 +37,6 @@ const BottomBorder = styled(Box)({
 
 const ContentWrapper = styled(Box)({
   width: '100%',
-  //height: `calc(100vh - ${NAVBAR_HEIGHT}px - ${PROFILE_HEADER_HEIGHT}px)` //todo: check
 });
 
 type Role = {
@@ -54,8 +53,10 @@ type AppData = {
 export default function ApplicationsDataGroup(): JSX.Element {
   const [tab, setTab] = useState('applications');
   const [apps, setApps] = useState<AppData[]>([]);
-  const { id } = useParams();
 
+  //todo:
+
+  const { id } = useParams();
   useEffect(() => {
     async function fetchApps() {
       const userId = id ?? '159803e-ce66-46aa-ac6a-a5a543f7feef';
@@ -67,7 +68,7 @@ export default function ApplicationsDataGroup(): JSX.Element {
       const appsData = allApplications.map((app) => {
         const userApp = userRoles.find((r) => r.appId === app.id);
         return {
-          icon: LogoMini, // or use a mapping if you have icons per app
+          icon: LogoMini, //todo
           name: app.name,
           roles: userApp ? userApp.roles.map((r) => r.roleName) : ['NO ACCESS'],
         };
@@ -77,6 +78,7 @@ export default function ApplicationsDataGroup(): JSX.Element {
     fetchApps();
   }, []);
 
+  // Render content based on the currently selected tab - applications or data
   const renderTabContent = () => {
     switch (tab) {
       case 'data':
