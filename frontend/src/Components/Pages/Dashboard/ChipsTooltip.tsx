@@ -27,7 +27,7 @@ export default function GroupChipsTooltip({
   tooltipMaxWidth = 'none',
 }: Props) {
   const content = (
-    <Box sx={{ backgroundColor: '#FFFFFF' }}>
+    <Box sx={{ backgroundColor: corePalette.white }}>
       <Box sx={{ px: '16px', pt: '12px', pb: '8px' }}>
         <CustomTypography variant="label" fontWeight="bold" color={corePalette.grey100}>
           {titleText}

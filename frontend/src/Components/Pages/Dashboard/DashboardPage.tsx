@@ -159,11 +159,8 @@ const DashboardPage: React.FC = (): JSX.Element => {
 
   // Renders coloured chips for user status
   const getStatusChip = (status: string) => {
-    const baseColour =
-      status === 'Active'
-        ? 'var(--Base-colours-green-green-300, #015831)'
-        : 'var(--Chips-and-badges-chip-red-text, #B00047)';
-    const baseBg = status === 'Active' ? chipColours.chipGreenBg : corePalette.red10;
+    const baseColour = status === 'Active' ? chipColours.chipGreenText : chipColours.chipRedText;
+    const baseBg = status === 'Active' ? chipColours.chipGreenBg : chipColours.chipRedBg;
 
     return (
       <CustomChip
@@ -172,9 +169,9 @@ const DashboardPage: React.FC = (): JSX.Element => {
         backgroundColour={baseBg}
         size="small"
         sx={{
-          '&[aria-describedby]': { color: '#fff' },
-          '&[aria-describedby] .MuiChip-label': { color: '#fff' },
-          '&[aria-describedby] .MuiChip-label .MuiTypography-root': { color: '#fff' },
+          '&[aria-describedby]': { color: corePalette.white },
+          '&[aria-describedby] .MuiChip-label': { color: corePalette.white },
+          '&[aria-describedby] .MuiChip-label .MuiTypography-root': { color: corePalette.white },
         }}
         label={
           <CustomTypography variant="label" fontWeight="bold" sx={{ color: baseColour }}>
@@ -238,7 +235,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
             variant="outline"
             size="small"
             label="Filter"
-            sx={{ border: 'none', color: '#000000' }}
+            sx={{ border: 'none', color: '#000' }}
             onClick={openFilterMenu}
             startIcon={<SlidersHorizontal size={20} color="#000000" />}
             endIcon={<ChevronDown size={24} color="#000000" />}
@@ -247,7 +244,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
             variant="outline"
             size="small"
             label="Sort by"
-            sx={{ border: 'none', color: '#000000' }}
+            sx={{ border: 'none', color: '#000' }}
             onClick={openSortMenu}
             startIcon={<ArrowDownUp size={20} color="#000000" />}
             endIcon={<ChevronDown size={24} color="#000000" />}
@@ -498,7 +495,11 @@ const DashboardPage: React.FC = (): JSX.Element => {
         onClose={closeFilterMenu}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
         transformOrigin={{ vertical: 'top', horizontal: 'left' }}
-        slotProps={{ paper: { sx: { width: 385, borderRadius: 2 } } }}
+        slotProps={{
+          paper: {
+            sx: { width: 385, borderRadius: 2, padding: '8px 0', '& .MuiMenu-list': { p: 0 } },
+          },
+        }}
       >
         {/* Header shows tempFilters immediately as you click but only changes on save*/}
         <S.HeaderChips>
@@ -522,8 +523,8 @@ const DashboardPage: React.FC = (): JSX.Element => {
           )}
         </S.HeaderChips>
 
-        <ScrollableSection style={{ maxHeight: 436, maxWidth: 380 }}>
-          <Box display="flex" flexDirection="column" gap="2px" p="16px 0px">
+        <ScrollableSection style={{ maxHeight: 276, marginBottom: 8, padding: '0px 8px' }}>
+          <Box display="flex" flexDirection="column" gap="4px">
             {groups.map((group) => {
               const checked = tempFilters.includes(group.name);
               return (
@@ -561,12 +562,10 @@ const DashboardPage: React.FC = (): JSX.Element => {
                     sx={{ p: 0, '&.Mui-checked': { color: '#19A55F' } }}
                     inputProps={{ 'aria-label': group.name }}
                   />
-                  <Box
-                    component="span"
-                    sx={{ fontFamily: 'Roboto', fontSize: 14, color: '#273957' }}
-                  >
+
+                  <CustomTypography variant="bodySmall" fontWeight="default">
                     {group.name}
-                  </Box>
+                  </CustomTypography>
                 </Box>
               );
             })}
@@ -574,7 +573,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
         </ScrollableSection>
 
         <S.MenuFooter>
-          <S.CancelBtn variant="text" onClick={closeFilterMenu} label="Cancel" />
+          <S.CancelBtn variant="subtle" size="small" onClick={closeFilterMenu} label="Cancel" />
           <S.SaveBtn
             onClick={() => {
               setSelectedFilters(tempFilters);
@@ -582,6 +581,8 @@ const DashboardPage: React.FC = (): JSX.Element => {
               closeFilterMenu();
             }}
             label="Save"
+            variant="bold"
+            size="small"
           />
         </S.MenuFooter>
       </Menu>
@@ -595,8 +596,8 @@ const DashboardPage: React.FC = (): JSX.Element => {
         transformOrigin={{ vertical: 'top', horizontal: 'left' }}
         slotProps={{ paper: { sx: { width: 385, borderRadius: 2 } } }}
       >
-        <ScrollableSection style={{ maxHeight: 436, width: '100%' }}>
-          <Box p="16px 20px">
+        <ScrollableSection style={{ maxHeight: 276, marginBottom: 8, padding: '12px' }}>
+          <Box>
             <RadioGroup
               value={tempSort}
               onChange={(e) => setTempSort(e.target.value as 'fullName' | 'status' | 'name')}
@@ -642,7 +643,12 @@ const DashboardPage: React.FC = (): JSX.Element => {
         </ScrollableSection>
 
         <S.MenuFooter>
-          <S.CancelBtn variant="text" onClick={closeSortMenu} label="Cancel"></S.CancelBtn>
+          <S.CancelBtn
+            variant="subtle"
+            size="small"
+            onClick={closeSortMenu}
+            label="Cancel"
+          ></S.CancelBtn>
           <S.SaveBtn
             onClick={() => {
               setSelectedSort(tempSort);
@@ -651,6 +657,8 @@ const DashboardPage: React.FC = (): JSX.Element => {
               closeSortMenu();
             }}
             label="Save"
+            variant="bold"
+            size="small"
           ></S.SaveBtn>
         </S.MenuFooter>
       </Menu>

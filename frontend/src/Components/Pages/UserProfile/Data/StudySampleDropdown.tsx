@@ -45,7 +45,7 @@ const StyledAccordion = styled(Accordion)({
   alignItems: 'flex-start',
   alignSelf: 'stretch',
   borderRadius: '8px',
-  border: '1px solid #CED8E2',
+  border: `1px solid ${corePalette.grey50}`,
   background: corePalette.white,
   backdropFilter: 'blur(50px)',
   boxShadow: 'none',
@@ -78,15 +78,13 @@ const StyledAccordionDetails = styled(AccordionDetails)({
   display: 'grid',
   alignSelf: 'stretch',
   gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
-  background: '#FAFBFC',
+  background: corePalette.grey10,
   borderRadius: '0px 0px 8px 8px',
   borderTop: `1px solid ${corePalette.grey50}`,
   padding: 0,
   alignItems: 'flex-start',
   alignContent: 'flex-start',
   flexWrap: 'wrap',
-
-  gap: 0,
 });
 
 // Header container for sample list with checkbox
@@ -112,12 +110,10 @@ const SampleCell = styled(Box)({
   gap: '8px',
   flex: '1 1 0',
   alignSelf: 'stretch',
-  borderRight: '1px solid #CED8E2',
-  borderBottom: '1px solid #CED8E2',
+  borderRight: `1px solid ${corePalette.grey50}`,
+  borderBottom: `1px solid ${corePalette.grey50}`,
   minWidth: 0,
   overflow: 'hidden',
-
-  margin: 0,
 });
 
 // Sample checkbox with label
@@ -177,7 +173,7 @@ const highlightText = (text: string, regex: RegExp | null) => {
   const parts = text.split(regex);
   return parts.map((part, i) =>
     regex.test(part) ? (
-      <span key={i} style={{ backgroundColor: '#d0fce6', fontWeight: 'bold' }}>
+      <span key={i} style={{ backgroundColor: corePalette.green10, fontWeight: 'bold' }}>
         {part}
       </span>
     ) : (
@@ -409,9 +405,8 @@ const StudySampleDropdown = ({
               <SampleCell
                 key={sample.id}
                 sx={{
-                  marginRight: '8px',
-                  borderRight: isLastCol ? 'none' : '1px solid #CED8E2',
-                  borderBottom: isLastRow ? 'none' : '1px solid #CED8E2',
+                  borderRight: isLastCol ? 'none' : `1px solid ${corePalette.grey50}`,
+                  borderBottom: isLastRow ? 'none' : `1px solid ${corePalette.grey50}`,
                 }}
               >
                 <SampleItem
