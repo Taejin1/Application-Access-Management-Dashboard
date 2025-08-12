@@ -56,13 +56,13 @@ export default function ApplicationsDataGroup(): JSX.Element {
 
   //todo:
 
-  const { id } = useParams();
+  const { id } = useParams<{ id: string }>();
   useEffect(() => {
     async function fetchApps() {
-      const userId = id ?? '159803e-ce66-46aa-ac6a-a5a543f7feef';
+      if (!id) return;
       const [allApplications, userRoles] = await Promise.all([
         applicationsClient.getAllApplications(),
-        usersClient.getUserAppRoleScopes(userId),
+        usersClient.getUserAppRoleScopes(id),
       ]);
       // Merge roles into applications
       const appsData = allApplications.map((app) => {

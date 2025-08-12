@@ -74,22 +74,6 @@ export default function UserProfileHeader(): JSX.Element {
   const [loading, setLoading] = useState(true);
   const { enqueueSnackbar } = useSnackbar();
 
-  //todo: remove if works fine
-  /*useEffect(() => {
-    async function fetchUser() {
-      try {
-        // Use userId from params if available, else fallback to a default/test id
-        const userId = id ?? ''; //TODO: Fix
-        const details = await usersClient.getUserDetails(userId);
-        setUser(details);
-      } catch {
-        setUser(null);
-      }
-      setLoading(false);
-    }
-    fetchUser();
-  }, [id]);*/
-
   // Ensures snackbar message only appears once
   const notifiedRef = useRef(false);
   const notifyOnceAndGo = (msg: string, to = '/dashboard') => {
