@@ -155,30 +155,32 @@ const DashboardPage: React.FC = (): JSX.Element => {
   };
 
   // Renders coloured chips for user status
-  const getStatusChip = (status: string) =>
-    status === 'Active' ? (
+  const getStatusChip = (status: string) => {
+    const baseColour =
+      status === 'Active'
+        ? 'var(--Base-colours-green-green-300, #015831)'
+        : 'var(--Chips-and-badges-chip-red-text, #B00047)';
+    const baseBg = status === 'Active' ? chipColours.chipGreenBg : corePalette.red10;
+
+    return (
       <CustomChip
+        tooltipText={status}
+        colour={baseColour}
+        backgroundColour={baseBg}
+        size="small"
+        sx={{
+          '&[aria-describedby]': { color: '#fff' },
+          '&[aria-describedby] .MuiChip-label': { color: '#fff' },
+          '&[aria-describedby] .MuiChip-label .MuiTypography-root': { color: '#fff' },
+        }}
         label={
-          <CustomTypography variant="label" fontWeight="bold">
+          <CustomTypography variant="label" fontWeight="bold" sx={{ color: baseColour }}>
             {status}
           </CustomTypography>
         }
-        colour={chipColours.chipGreenText}
-        backgroundColour={chipColours.chipGreenBg}
-        size="small"
-      />
-    ) : (
-      <CustomChip
-        label={
-          <CustomTypography variant="label" fontWeight="bold">
-            {status}
-          </CustomTypography>
-        }
-        colour={corePalette.red200}
-        backgroundColour={corePalette.red10}
-        size="small"
       />
     );
+  };
 
   // Save the selected user groups from the EditUserGroupsModal
   const handleSaveUserGroups = async (selectedGroups: string[]) => {
