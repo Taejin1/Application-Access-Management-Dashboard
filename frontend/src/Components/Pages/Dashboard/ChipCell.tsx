@@ -14,7 +14,7 @@ const CellContainer = styled(Box)<{ isHovered?: boolean }>(({ isHovered }) => ({
   width: '100%',
   minHeight: 40,
   padding: '8px 0px',
-  backgroundColor: isHovered ? '#FAFBFC' : 'transparent',
+  backgroundColor: isHovered ? corePalette.grey10 : 'transparent',
   transition: 'background-color 0.2s ease',
   overflow: 'hidden',
 }));

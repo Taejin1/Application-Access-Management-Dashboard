@@ -5,6 +5,10 @@ import CustomButton from '../../Common/Button';
 
 // Main containers
 
+const VIEWPORT_MIN = 1440;
+const SECTION_X_PAD = 32;
+const GRID_MIN_WIDTH = VIEWPORT_MIN - SECTION_X_PAD * 2;
+
 export const PageContainer = styled(Box)({
   display: 'flex',
   flexDirection: 'column',
@@ -26,38 +30,30 @@ export const HeaderSection = styled(Box)({
 export const HeaderChips = styled(Box)({
   display: 'flex',
   flexWrap: 'wrap',
-  padding: '4px',
+  padding: '8px',
   alignItems: 'center',
   gap: '4px',
   borderRadius: '4px',
-  border: '1px solid #CED8E2',
-  background: '#FFFFFF',
+  border: `1px solid ${corePalette.grey50}`,
+  background: corePalette.white,
   minHeight: 40,
-  maxWidth: 375,
-  marginLeft: 5,
+  //maxWidth: 375,
+  marginBottom: '16px',
+  marginLeft: '8px',
+  marginRight: '8px',
 });
 
 // Buttons used inside menus
 
 export const CancelBtn = styled(CustomButton)({
-  height: 32,
-  width: 77,
-  borderRadius: 90,
-  padding: '12px 16px',
-  background: '#ECF0F3',
-  color: '#000000',
+  color: corePalette.offBlack100,
   textTransform: 'none',
-  border: '1px solid transparent',
   '&:hover': { backgroundColor: corePalette.grey50 },
 });
 
 export const SaveBtn = styled(CustomButton)({
-  height: 32,
-  width: 64,
-  borderRadius: 90,
-  padding: '12px 16px',
   background: corePalette.yellow150,
-  color: '#000000',
+  color: corePalette.offBlack100,
   textTransform: 'none',
   '&:hover': { backgroundColor: corePalette.yellow200 },
 });
@@ -65,9 +61,10 @@ export const SaveBtn = styled(CustomButton)({
 export const MenuFooter = styled(Box)({
   display: 'flex',
   justifyContent: 'flex-end',
-  gap: '12px',
-  padding: '16px',
-  borderTop: '1px solid #ECF0F3',
+  gap: '8px',
+  padding: '12px 8px 4px',
+  borderTop: `1px solid ${corePalette.grey30}`,
+  minHeight: '56px',
 });
 
 // Inputs
@@ -114,7 +111,7 @@ export const TableSection = styled(Box)({
   flexDirection: 'column',
   alignItems: 'flex-start',
   gap: '32px',
-  background: '#FFF',
+  background: corePalette.white,
   marginTop: 22,
 });
 
@@ -122,7 +119,8 @@ export const DataTableBox = styled(Box)({
   width: '100%',
   border: `1px solid ${corePalette.grey50}`,
   borderRadius: '8px',
-  overflow: 'hidden',
+  overflowY: 'hidden',
+  overflowX: 'auto',
 });
 
 export const TableContainer = styled(Box)({
@@ -135,6 +133,7 @@ export const TableContainer = styled(Box)({
 export const TableHeader = styled(Box)({
   display: 'grid',
   gridTemplateColumns: '300px 100px 380px 320px 330px',
+  minWidth: GRID_MIN_WIDTH,
   backgroundColor: corePalette.white,
   borderBottom: `1px solid ${corePalette.grey50}`,
   height: 40,
@@ -171,6 +170,7 @@ export const TableFooter = styled(Box)({
 export const TableRow = styled(Box)<{ isHovered?: boolean }>(({ isHovered }) => ({
   display: 'grid',
   gridTemplateColumns: '300px 100px 380px 320px 330px',
+  minWidth: GRID_MIN_WIDTH,
   padding: '12px 8px',
   borderBottom: `1px solid ${corePalette.grey30}`,
   backgroundColor: isHovered ? corePalette.grey10 : corePalette.white,

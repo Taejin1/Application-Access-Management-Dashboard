@@ -49,11 +49,14 @@ export interface UserGroupsSectionProps {
   onEdit?: (e: React.MouseEvent<HTMLButtonElement>) => void;
 }
 
+// Row with a list of user groups for user
 export default function UserGroupsSection({ groups, onEdit }: UserGroupsSectionProps) {
   return (
     <RowWrapper>
+      {/* Left label */}
       <Label>User Groups</Label>
 
+      {/* Group chips */}
       <ChipsRow>
         {groups.map((group) => (
           <CustomChip
@@ -67,6 +70,7 @@ export default function UserGroupsSection({ groups, onEdit }: UserGroupsSectionP
         ))}
       </ChipsRow>
 
+      {/* Edit button for user groups*/}
       <EditButton variant="text" type="button" onClick={(e) => onEdit?.(e)}>
         EDIT
       </EditButton>

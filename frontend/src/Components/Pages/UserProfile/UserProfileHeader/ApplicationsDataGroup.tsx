@@ -30,7 +30,7 @@ const BottomBorder = styled(Box)({
     left: 0,
     width: '100%',
     height: '1px',
-    backgroundColor: '#CED8E2',
+    backgroundColor: corePalette.grey50,
     zIndex: -1,
   },
 });
@@ -50,13 +50,13 @@ type AppData = {
   roles: Role[];
 };
 
+// Applications and data tab
 export default function ApplicationsDataGroup(): JSX.Element {
   const [tab, setTab] = useState('applications');
   const [apps, setApps] = useState<AppData[]>([]);
-
-  //todo:
-
   const { id } = useParams<{ id: string }>();
+
+  // Fetch list of all apps and user's roles per app
   useEffect(() => {
     async function fetchApps() {
       if (!id) return;
@@ -68,7 +68,7 @@ export default function ApplicationsDataGroup(): JSX.Element {
       const appsData = allApplications.map((app) => {
         const userApp = userRoles.find((r) => r.appId === app.id);
         return {
-          icon: LogoMini, //todo
+          icon: LogoMini,
           name: app.name,
           roles: userApp ? userApp.roles.map((r) => r.roleName) : [],
         };
@@ -92,6 +92,7 @@ export default function ApplicationsDataGroup(): JSX.Element {
 
   return (
     <>
+      {/* Sub-navigation row */}
       <RowWrapper>
         <BottomBorder>
           <CustomTabs

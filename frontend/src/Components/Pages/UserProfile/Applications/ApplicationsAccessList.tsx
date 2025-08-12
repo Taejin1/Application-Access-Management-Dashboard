@@ -26,11 +26,8 @@ const ProfileContentWrapper = styled(Box)({
   flexDirection: 'column',
   alignItems: 'flex-start',
   gap: '32px',
-
   background: corePalette.grey10,
-  //marginBottom: '27px',
-  //position: 'relative',
-  minHeight: 'calc(100vh - 200px)', //todo: check
+  minHeight: 'calc(100vh - 200px)',
 });
 
 const ListWrapper = styled(Box)({
@@ -42,34 +39,39 @@ const ListWrapper = styled(Box)({
 
 export default function ApplicationsAccessList({ apps }) {
   const { id } = useParams<{ id: string }>();
-  const [userGroups, setUserGroups] = useState<string[]>([]);
-  const [editModalOpen, setEditModalOpen] = useState(false);
-  const [reloadTrigger, setReloadTrigger] = useState(0);
-  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
+  // current groups for user
+  const [userGroups, setUserGroups] = useState<string[]>([]);
+
+  // edit modal state
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+  const [reloadTrigger, setReloadTrigger] = useState(0);
+
+  // open edit modal, ancored to click element
   const handleOpenEdit = (e: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(e.currentTarget);
     setEditModalOpen(true);
   };
 
+  // close edit modal and clear anchor
   const handleCloseEdit = () => {
     setEditModalOpen(false);
     setAnchorEl(null);
   };
 
+  // persists after modal save
   const handleSaveGroups = async (newGroups: string[]) => {
     setUserGroups(newGroups);
-    // so that useEffect will run on save
     setReloadTrigger((prev) => prev + 1);
   };
 
-  // API request test useEffect
+  // fetch users current groups by id
   useEffect(() => {
     async function fetchUserGroups() {
       if (!id) return;
       try {
         const groups = await groupsClient.getGroupsByUserId(id);
-        // Assuming groups is an array of objects with a 'name' property:
         const groupNames = groups.map((g: { name: string }) => g.name);
         setUserGroups(groupNames);
       } catch (error) {
@@ -83,7 +85,10 @@ export default function ApplicationsAccessList({ apps }) {
 
   return (
     <ProfileContentWrapper>
+      {/* User groups row with "EDIT" button */}
       <UserGroupsSection groups={userGroups} onEdit={handleOpenEdit} />
+
+      {/* Edit modal for managing user group */}
       <EditUserGroupsModal
         open={editModalOpen}
         anchorEl={anchorEl}
@@ -93,6 +98,7 @@ export default function ApplicationsAccessList({ apps }) {
         userId={id ?? ''}
       />
 
+      {/* Per-application access accordions */}
       <ListWrapper>
         {apps.map(({ icon, name, roles, appId }, idx) => {
           return (

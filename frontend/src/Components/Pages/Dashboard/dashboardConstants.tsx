@@ -26,8 +26,8 @@ export const applicationIcons: Record<string, { src: string; sx: object }> = {
       height: 20,
       aspectRatio: '1 / 1',
       borderRadius: '4.8px',
-      border: '0.6px solid #FAFBFC',
-      background: '#000000',
+      border: `0.6px solid ${corePalette.grey10}`,
+      background: corePalette.offBlack100,
     },
   },
   INSIGHTS: {
@@ -43,8 +43,8 @@ export const applicationIcons: Record<string, { src: string; sx: object }> = {
       width: 20,
       height: 20,
       borderRadius: '4.8px',
-      border: '0.6px solid #FAFBFC',
-      background: '#FFF',
+      border: `0.6px solid ${corePalette.grey10}`,
+      background: corePalette.white,
     },
   },
 };

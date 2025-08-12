@@ -44,6 +44,7 @@ const NameStatus = styled(Box)({
   gap: '12px',
 });
 
+// Renders status chip for active or inactive
 const getStatusChip = (status: string) => {
   if (status === 'ACTIVE') {
     return (
@@ -115,6 +116,7 @@ export default function UserProfileHeader(): JSX.Element {
     };
   }, [id]);
 
+  // Loading and empty states inside user profile header
   if (loading) {
     return (
       <HeaderWrapper>
@@ -132,6 +134,7 @@ export default function UserProfileHeader(): JSX.Element {
 
   return (
     <HeaderWrapper>
+      {/* All users back button*/}
       <CustomButton
         variant="text"
         size="medium"
@@ -141,6 +144,7 @@ export default function UserProfileHeader(): JSX.Element {
       />
 
       <UserInfoWrapper>
+        {/* User avatar - image or initials if no image */}
         <CustomAvatar
           user={{
             id: user?.id ?? '',
@@ -163,6 +167,7 @@ export default function UserProfileHeader(): JSX.Element {
           }}
         />
 
+        {/* Displays user full name, email and status chip*/}
         <NameEmailStatus>
           <NameStatus>
             <CustomTypography variant="h2" fontWeight="medium" lineHeight="140%" letterSpacing="0">

@@ -14,7 +14,7 @@ import { X } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import CustomButton from '../../../Common/Button';
 import CustomTypography from '../../../Common/Typography';
-import { corePalette } from '../../../../Themes/colours';
+import { corePalette, significanceColours } from '../../../../Themes/colours';
 import { ScrollableSection } from '../../../Common/ScrollableSection';
 
 // Styled dialog container
@@ -89,7 +89,7 @@ const StudyIcon = styled(Box)({
   width: 32,
   height: 32,
   borderRadius: 8,
-  backgroundColor: '#FFFFFF',
+  backgroundColor: corePalette.white,
   border: '1px solid #E0E6ED',
   boxShadow: '0px 1px 2px rgba(16, 24, 40, 0.05)',
   display: 'flex',
@@ -165,7 +165,7 @@ const SampleSectionHeader = styled(Box)<{ isAdded?: boolean }>(({ isAdded }) => 
   display: 'flex',
   alignItems: 'center',
   gap: '8px',
-  backgroundColor: isAdded ? '#E8FFF2' : corePalette.red10,
+  backgroundColor: isAdded ? significanceColours.green0 : corePalette.red10,
   borderRadius: 0,
   padding: '12px',
   margin: 0,

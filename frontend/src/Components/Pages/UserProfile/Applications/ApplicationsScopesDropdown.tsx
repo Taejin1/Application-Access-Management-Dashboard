@@ -24,7 +24,7 @@ const ApplicationWrapper = styled(Accordion)({
   alignItems: 'flex-start',
   alignSelf: 'stretch',
   borderRadius: '12px',
-  border: '1px solid #CED8E2',
+  border: `1px solid ${corePalette.grey50}`,
   background: corePalette.white,
   backdropFilter: 'blur(50px)',
 });
@@ -86,7 +86,7 @@ const AllScopes = styled(Box)({
   alignItems: 'flex-start',
   alignSelf: 'stretch',
   borderRadius: '8px',
-  border: '1px solid #CED8E2',
+  border: `1px solid ${corePalette.grey50}`,
   backdropFilter: 'blur(50px)',
 });
 
@@ -116,7 +116,7 @@ const ScopeGrid = styled(AccordionDetails)({
   alignSelf: 'stretch',
   flexWrap: 'wrap',
   background: corePalette.grey10,
-  borderTop: '1px solid #CED8E2',
+  borderTop: `1px solid ${corePalette.grey50}`,
   padding: 0,
 });
 
@@ -136,19 +136,19 @@ export default function ApplicationsScopesDropdown({
 }: ApplicationsScopesDropdownProps) {
   const [expanded, setExpanded] = useState(false);
 
-  // app and roles for all apps
+  // roles for all apps and derived roles for app
   const [appsWithRoles, setAppsWithRoles] = useState<any[]>([]);
   const [userRoles, setUserRoles] = useState<string[] | null>(null);
 
-  // direct user grants
+  // user scope grants
   const [selectedScopes, setSelectedScopes] = useState<Record<string, boolean>>({});
 
-  // full catalog for this app
+  // all scopes for current app
   const [allAppScopes, setAllAppScopes] = useState<any[]>([]);
 
   const { id: userId } = useParams();
 
-  // prefetch roles for this user
+  // fetch roles for this user across apps and get roles for current app
   useEffect(() => {
     if (!userId) return;
     let cancelled = false;
@@ -164,7 +164,7 @@ export default function ApplicationsScopesDropdown({
     };
   }, [userId, appId, name, reloadTrigger]);
 
-  // prefetch direct user scope access
+  // fetch direct scope grants for user
   useEffect(() => {
     if (!userId) return;
     let cancelled = false;
@@ -182,7 +182,7 @@ export default function ApplicationsScopesDropdown({
     };
   }, [userId, reloadTrigger]);
 
-  // load application when expanded
+  // load scopes when expanded
   useEffect(() => {
     if (!expanded) return;
     let cancelled = false;
@@ -203,7 +203,7 @@ export default function ApplicationsScopesDropdown({
     [appsWithRoles, appId, name],
   );
 
-  // inherited
+  // inherited scopes
   const rolesByScopeId = useMemo(() => {
     const m = new Map<string, string[]>();
     for (const r of appForThis?.roles || []) {
@@ -216,6 +216,7 @@ export default function ApplicationsScopesDropdown({
     return m;
   }, [appForThis]);
 
+  // flatten app scopes
   const allCombinedScopes = useMemo(
     () =>
       (allAppScopes || []).map((s: any) => ({
@@ -244,10 +245,12 @@ export default function ApplicationsScopesDropdown({
     return grouped;
   }, [allCombinedScopes]);
 
+  // helpers for inherited and selected scopes
   const isScopeInherited = (scopeId: string) => rolesByScopeId.has(scopeId);
   const isScopeChecked = (scopeId: string) =>
     !!selectedScopes[scopeId] || isScopeInherited(scopeId);
 
+  // toggle direct scope grant
   const handleToggleScope = async (scopeId: string, scopeName: string) => {
     if (!userId) return;
     if (isScopeInherited(scopeId)) return;
@@ -263,16 +266,23 @@ export default function ApplicationsScopesDropdown({
   return (
     <ApplicationWrapper expanded={expanded} onChange={() => setExpanded((v) => !v)}>
       <ApplicationHeader expandIcon={<ChevronDown color={corePalette.offBlack200} size={20} />}>
+        {/* App icon and name */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: '16px', flex: 1 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <IconWrapper>
               <Box component="img" src={icon} alt={`${name} logo`} />
             </IconWrapper>
-            <CustomTypography variant="titleRegular" fontWeight="medium" letterSpacing="0.2px">
+            <CustomTypography
+              variant="titleRegular"
+              fontWeight="medium"
+              letterSpacing="0.2px"
+              tooltipText={name}
+            >
               {name}
             </CustomTypography>
           </Box>
 
+          {/* Role chips or NO ACCESS) */}
           <ChipsRow>
             {userRoles === null ? null : userRoles.length === 0 ? (
               <CustomChip
@@ -299,6 +309,7 @@ export default function ApplicationsScopesDropdown({
                       fontWeight="bold"
                       color={chipColours.chipGreyText}
                       letterSpacing="0.24px"
+                      textTransform="none"
                     >
                       {role}
                     </CustomTypography>
@@ -316,6 +327,7 @@ export default function ApplicationsScopesDropdown({
             Role scopes for <span style={{ color: corePalette.green150 }}>{name}</span>
           </CustomTypography>
 
+          {/* Category accordions */}
           <AllScopes>
             {(CATEGORY_KEYS as readonly string[]).map((category) => {
               const items = groupedScopes[category as (typeof CATEGORY_KEYS)[number]] || [];
@@ -336,6 +348,7 @@ export default function ApplicationsScopesDropdown({
                         {category.charAt(0).toUpperCase() + category.slice(1)} scopes
                       </CustomTypography>
 
+                      {/* Chip that shows how many of this category are enabled */}
                       <CustomChip
                         label={`${selectedCount}/${items.length}`}
                         backgroundColour={
@@ -347,6 +360,7 @@ export default function ApplicationsScopesDropdown({
                     </Box>
                   </ScopeHeader>
 
+                  {/* 4-col grid of scopes */}
                   <ScopeGrid>
                     {items.map((scope, index) => {
                       const isLastCol = (index + 1) % 4 === 0;
@@ -394,8 +408,8 @@ export default function ApplicationsScopesDropdown({
                         <ScopeItem
                           key={scope.scopeId}
                           sx={{
-                            borderRight: isLastCol ? 'none' : '1px solid #CED8E2',
-                            borderBottom: isLastRow ? 'none' : '1px solid #CED8E2',
+                            borderRight: isLastCol ? 'none' : `1px solid ${corePalette.grey50}`,
+                            borderBottom: isLastRow ? 'none' : `1px solid ${corePalette.grey50}`,
                           }}
                         >
                           <FormControlLabel
