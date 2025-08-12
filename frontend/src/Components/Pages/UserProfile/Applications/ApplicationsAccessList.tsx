@@ -41,7 +41,7 @@ const ListWrapper = styled(Box)({
 });
 
 export default function ApplicationsAccessList({ apps }) {
-  const { id } = useParams();
+  const { id } = useParams<{ id: string }>();
   const [userGroups, setUserGroups] = useState<string[]>([]);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [reloadTrigger, setReloadTrigger] = useState(0);
@@ -66,9 +66,9 @@ export default function ApplicationsAccessList({ apps }) {
   // API request test useEffect
   useEffect(() => {
     async function fetchUserGroups() {
-      const userId = id ?? ''; // TODO
+      if (!id) return;
       try {
-        const groups = await groupsClient.getGroupsByUserId(userId);
+        const groups = await groupsClient.getGroupsByUserId(id);
         // Assuming groups is an array of objects with a 'name' property:
         const groupNames = groups.map((g: { name: string }) => g.name);
         setUserGroups(groupNames);

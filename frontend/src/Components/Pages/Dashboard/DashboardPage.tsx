@@ -661,7 +661,7 @@ const DashboardPage: React.FC = (): JSX.Element => {
         }}
         onSave={handleSaveUserGroups}
         currentGroups={editingUser?.groups ?? []}
-        userId={editingUser?.id ?? ''}
+        userId={editingUser?.id}
       />
     </S.PageContainer>
   );

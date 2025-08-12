@@ -398,8 +398,8 @@ const StudyRowItem = memo(
       <StudyAccordionContainer
         expanded={expanded}
         onChange={onToggleExpanded}
-        // unmount collapsed details so dropdown doesn’t exist until needed
-        TransitionProps={{ unmountOnExit: true }}
+        // mount on entry for smooth navigation and button persistence
+        TransitionProps={{ mountOnEnter: true }}
       >
         <StudyRow expandIcon={<ChevronDown color={corePalette.offBlack200} size={20} />}>
           <StudyIcon>
@@ -531,7 +531,7 @@ const DataPermissionPage = (): JSX.Element => {
   const [studyChanges, setStudyChanges] = useState<Map<string, StudyChangeData>>(new Map());
   const [showConfirmModal, setShowConfirmModal] = useState<boolean>(false);
   const [studies, setStudies] = useState<Study[]>([]);
-  const { id } = useParams();
+  const { id } = useParams<{ id: string }>();
   const [expandedStudyId, setExpandedStudyId] = useState<string | null>(null);
   const [pendingToggle, setPendingToggle] = useState<Map<string, boolean>>(new Map());
   const [searchValue, setSearchValue] = useState('');
@@ -579,8 +579,8 @@ const DataPermissionPage = (): JSX.Element => {
   useEffect(() => {
     let isMounted = true;
     async function fetchStudies() {
-      const userId = id ?? 'your-default-user-id';
-      const data = await usersClient.getRolesStudiesSamples(userId);
+      if (!id) return;
+      const data = await usersClient.getRolesStudiesSamples(id);
       if (!isMounted) return;
 
       const studiesList: Study[] = [];
@@ -793,7 +793,7 @@ const DataPermissionPage = (): JSX.Element => {
 
   // Confirm and apply access changes
   const handleConfirmAccess = useCallback(async () => {
-    const userId = id ?? 'your-default-user-id';
+    if (!id) return;
 
     // Send API requests for all modified studies
     await Promise.all(
@@ -812,7 +812,7 @@ const DataPermissionPage = (): JSX.Element => {
               is_readonly: true,
             })),
           ];
-          return usersClient.updateUserSampleAccess(userId, study.id, payload);
+          return usersClient.updateUserSampleAccess(id, study.id, payload);
         }),
     );
 
