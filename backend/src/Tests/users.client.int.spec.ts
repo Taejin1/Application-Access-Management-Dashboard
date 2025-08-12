@@ -613,9 +613,59 @@ describe('UsersClient Database Integration Testing', () => {
   });
 
   afterEach(async () => {
+    // rollback any writes from the test
     await knex.raw('ROLLBACK');
 
-    await knex('zcc_user_access_control').where('biosample_id', 'like', `${RUN_TAG}_%`).delete();
+    // get all test data that i entered in the db to delete
+    const testApps = await knex('zcc_application')
+      .where('name', 'like', `${RUN_TAG}_%`)
+      .select('id');
+    const testRoles = await knex('zcc_role').where('name', 'like', `${RUN_TAG}_%`).select('id');
+    const testScopes = await knex('zcc_scope').where('name', 'like', `${RUN_TAG}_%`).select('id');
+    const testGroups = await knex('zcc_group').where('name', 'like', `${RUN_TAG}_%`).select('id');
+    const testStudies = await knex('zcc_study').where('name', 'like', `${RUN_TAG}_%`).select('id');
+    const testUsers = await knex('zcc_user').where('id', 'like', `${RUN_TAG}_%`).select('id');
+
+    const appIds = testApps.map((a) => a.id);
+    const roleIds = testRoles.map((r) => r.id);
+    const scopeIds = testScopes.map((s) => s.id);
+    const groupIds = testGroups.map((g) => g.id);
+    const studyIds = testStudies.map((s) => s.id);
+    const userIds = testUsers.map((u) => u.id);
+
+    if (userIds.length > 0) {
+      await knex('zcc_user_access_control').whereIn('user_id', userIds).delete();
+      await knex('zcc_user_role_xref').whereIn('user_id', userIds).delete();
+      await knex('zcc_user_scope_xref').whereIn('user_id', userIds).delete();
+      await knex('zcc_user_group_xref').whereIn('user_id', userIds).delete();
+    }
+
+    if (groupIds.length > 0) {
+      await knex('zcc_group_role_xref').whereIn('group_id', groupIds).delete();
+    }
+
+    if (roleIds.length > 0) {
+      await knex('zcc_role_scope_xref').whereIn('role_id', roleIds).delete();
+    }
+
+    if (scopeIds.length > 0) {
+      await knex('zcc_user_scope_xref').whereIn('scope_id', scopeIds).delete();
+    }
+
+    if (roleIds.length > 0) {
+      await knex('zcc_user_role_xref').whereIn('role_id', roleIds).delete();
+    }
+
+    if (groupIds.length > 0) {
+      await knex('zcc_user_group_xref').whereIn('group_id', groupIds).delete();
+    }
+
+    if (userIds.length > 0) await knex('zcc_user').whereIn('id', userIds).delete();
+    if (roleIds.length > 0) await knex('zcc_role').whereIn('id', roleIds).delete();
+    if (scopeIds.length > 0) await knex('zcc_scope').whereIn('id', scopeIds).delete();
+    if (groupIds.length > 0) await knex('zcc_group').whereIn('id', groupIds).delete();
+    if (studyIds.length > 0) await knex('zcc_study').whereIn('id', studyIds).delete();
+    if (appIds.length > 0) await knex('zcc_application').whereIn('id', appIds).delete();
   });
 
   it('When user is added to groups, roles and scopes are inherited', async () => {

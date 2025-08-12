@@ -382,7 +382,9 @@ export default function ApplicationsScopesDropdown({
                             placement="top"
                             arrow
                           >
-                            <span style={{ display: 'inline-flex' }}>{checkboxEl}</span>
+                            <span style={{ display: 'inline-flex', cursor: 'default' }}>
+                              {checkboxEl}
+                            </span>
                           </CustomTooltip>
                         ) : (
                           checkboxEl
