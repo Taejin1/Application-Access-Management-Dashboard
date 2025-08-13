@@ -10,14 +10,11 @@ A secure, responsive, and user-friendly dashboard to manage user access to genom
 - [Key Features](#key-features)
 - [Screenshots](#screenshots)
 - [Tech Stack](#tech-stack)
-- [Getting Started](#getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Installation](#installation)
-  - [Running the App](#running-the-app)
 - [Usage](#usage)
 - [Team](#team)
 - [Contributing](#contributing)
 - [License](#license)
+- [Installation Manual](#installation-manual)
 
 ---
 
@@ -80,26 +77,6 @@ To address these concerns, we developed a comprehensive Access Management Dashbo
 
 ---
 
-## 🚀 Getting Started
-
-### Prerequisites
-
-Ensure the following frameworks are installed:
-
-- Node.js
-- npm
-- MySQL
-
-### Installation
-
-1. Clone the Repository (Git)
-2. Install Dependecies (npm)
-3. Set up Environment Variables (.env)
-
-### Running the App
-
-- Run **npm run start:dev** in both the backend and frontend directories!
-
 ## 🧑‍💻 Usage
 
 1. Login as an administrator (Authentication is not applicable for this project)
@@ -146,6 +123,233 @@ This project is part of a course assignment and is not open to public contributi
 ## 📄 License
 
 This project is released under the terms of the UNSW COMP3900 educational license. For commercial or external use, please contact the authors or the Children’s Cancer Institute.
+
+---
+
+## Installation Manual
+
+### 1. Introduction
+
+#### 1.1 Purpose
+
+This manual provides step-by-step instructions to install and configure the **Application Access Management Dashboard**, a web-based tool for managing user access permissions to the Children’s Cancer Institute’s in-house clinical curation platform. The dashboard enables administrators to list users, view detailed profiles, and grant, revoke, or modify roles and permissions.
+
+#### 1.2 Intended Users
+
+- **System Administrators** — Responsible for deploying and maintaining the application.
+- **IT Support Staff** — Assists in troubleshooting installation issues.
+- **Authorised Developers** — Sets up local environments for development or testing.
+
+#### 1.3 Scope
+
+**Covers:**
+
+- Downloading and installing the project source code and MySQL database
+- Configuring environment variables
+- Running the application via Docker Compose
+
+**Does not cover:**
+
+- End-user operation of the dashboard
+- Advanced backend development workflows
+- Cloud deployment
+
+---
+
+### 2. Prerequisites
+
+#### 2.1 Software Requirements
+
+| **For Development** | Version / Notes                       |
+| ------------------- | ------------------------------------- |
+| Node.js             | v22.11.0 (LTS recommended)            |
+| npm                 | v10.x (bundled with Node.js v22.11.0) |
+| Git                 | Latest stable release                 |
+| MySQL Server        | v8.0 or later                         |
+| MySQL Client (CLI)  | Latest stable release                 |
+
+| **For Deployment** | Version / Notes       |
+| ------------------ | --------------------- |
+| Docker             | Latest stable release |
+| Docker Compose     | Latest stable release |
+
+**Check Versions:**
+| Command | Purpose |
+|---------|---------|
+| `node -v` | Check Node.js version |
+| `npm -v` | Check npm version |
+| `git --version` | Check Git version |
+
+#### 2.2 Permissions
+
+- Administrative privileges to install software and manage Docker containers.
+- MySQL user with privileges to create databases and manage tables.
+
+#### 2.3 Network Requirements
+
+- Ensure ports **3000**, **3001**, and **3307** are free before starting.
+
+---
+
+### 3. Installation Steps
+
+#### 3.1 Downloading and Obtaining the Software
+
+**Option A — Clone the Repository (Recommended)**  
+| Step | Command |
+|------|---------|
+| Clone repository | `git clone git@github.com:unsw-cse-comp99-3900/capstone-project-25t2-3900-w13a-date.git` |
+| Enter directory | `cd capstone-project-25t2-3900-w13a-date` |
+| Switch branch (if needed) | `git checkout main` |
+| Update to latest version | `git pull origin main` |
+
+**Option B — Download ZIP Archive**
+
+1. Visit the repository in a browser.
+2. Click **Code → Download ZIP**.
+3. Extract ZIP to a directory.
+4. Open terminal in the extracted folder.
+
+---
+
+#### 3.2 Running the Installer (Docker Setup)
+
+| Step | Action                           |
+| ---- | -------------------------------- |
+| 1    | Navigate to project root         |
+| 2    | Ensure Docker Desktop is running |
+
+---
+
+#### 3.3 Configuration Options
+
+**Root Environment Variables** (`.env`)
+
+```env
+DB_PASSWORD=your_db_password
+```
+
+**Frontend Environment Variables** (`frontend/.env`)
+_For development:_
+
+```env
+VITE_API_URL="/api"
+VITE_BASE_URL="http://localhost:3001"
+VITE_AUTH_URL="http://localhost:3001"
+VITE_ENV="local"
+```
+
+_For deployment:_
+
+```env
+VITE_API_URL="/api"
+VITE_BASE_URL="http://localhost:3001"
+VITE_AUTH_URL="http://localhost:3001"
+```
+
+**Backend Environment Variables** (`backend/.env`)
+
+_For development:_
+
+```env
+DB_HOST=db
+DB_NAME=zccauth
+DB_PORT=3306
+DB_USERNAME=root
+DB_PASSWORD=your_db_password
+```
+
+_For deployment:_
+
+```env
+DB_HOST=localhost
+DB_NAME=zccauth
+DB_PORT=3306
+DB_USERNAME=root
+DB_PASSWORD=your_db_password
+```
+
+---
+
+#### 3.4 Database Setup
+
+If using the provided schema:
+
+1. **Start MySQL**
+
+```bash
+mysql -u root -p
+```
+
+2. **Create the database**
+
+```sql
+CREATE DATABASE zccauth;
+SHOW DATABASES;
+EXIT;
+```
+
+3. **Load the schema**
+
+```bash
+mysql -h localhost -u root -p zccauth < schema.sql
+```
+
+**Note:** Replace `root` with your MySQL username if different.
+
+---
+
+#### 3.5 Development Stream
+
+| Step                                     | Command                       |
+| ---------------------------------------- | ----------------------------- |
+| Navigate to backend                      | `cd backend`                  |
+| Install dependencies                     | `npm install`                 |
+| Start backend                            | `npm run start:dev`           |
+| Open new terminal → navigate to frontend | `cd frontend`                 |
+| Install dependencies                     | `npm install`                 |
+| Start frontend                           | `npm run dev`                 |
+| Access app                               | Visit `http://localhost:3333` |
+
+---
+
+#### 3.6 Deployment Stream
+
+| Step                | Command                           |
+| ------------------- | --------------------------------- |
+| Stop containers     | `docker compose down`             |
+| Build without cache | `docker compose build --no-cache` |
+| Start containers    | `docker compose up`               |
+| Access Frontend     | `http://localhost:3000`           |
+| Access Backend API  | `http://localhost:3001`           |
+
+---
+
+### 4. Troubleshooting
+
+| Issue               | Cause                             | Solution                                |
+| ------------------- | --------------------------------- | --------------------------------------- |
+| Port conflict       | Ports 3000, 3001, or 3307 in use  | Stop other services using those ports   |
+| DB connection error | Incorrect `.env` config           | Verify credentials in both `.env` files |
+| Root access denied  | MySQL restricts root to localhost | Grant remote access in MySQL            |
+
+Grant root remote access:
+
+```sql
+ALTER USER 'root'@'%' IDENTIFIED WITH mysql_native_password BY 'your_root_password';
+GRANT ALL PRIVILEGES ON *.* TO 'root'@'%' WITH GRANT OPTION;
+FLUSH PRIVILEGES;
+```
+
+---
+
+### 5. FAQs
+
+**Q:** Can I run backend without Docker?  
+**A:** Yes, install Node.js, MySQL, and dependencies manually.
+
+**Q:** How do I reset the DB?  
+**A:** Drop and recreate `zccauth`, reload schema.
 
 ---
 
