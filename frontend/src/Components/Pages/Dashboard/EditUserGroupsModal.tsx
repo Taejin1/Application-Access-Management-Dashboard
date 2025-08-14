@@ -11,7 +11,6 @@ import { usersClient, groupsClient } from '../apiClients';
 
 const PopoverContent = styled(Box)({
   width: '400px',
-  maxHeight: '500px',
   backgroundColor: corePalette.white,
   borderRadius: '12px',
   boxShadow: ' 0 12px 28px 0 rgba(18, 47, 92, 0.12)',
