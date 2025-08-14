@@ -110,6 +110,7 @@ To ensure the reliability and stability of both the frontend and backend compone
 We used Vitest integrated with our frontend setup for unit and component testing. This allowed us to validate UI componeents, user interactions and state management without running the actual application in which we could test all the elements of our three key screens which are the clinical dashboard, applications, and data pages.
 
 **Run all frontend tests (Starting from root directory):**
+
 ```bash
 cd frontend
 npm run test
@@ -120,6 +121,7 @@ npm run test
 We used Jest to write integration and unit tests to be able to examine the logic of all our backend API routes, whilst also utilising blackbox testing to ensure that we were creating the correct structures for our database queries for all key pages.
 
 **Run all backend tests (Starting from root directory):**
+
 ```bash
 cd backend
 npm run test
